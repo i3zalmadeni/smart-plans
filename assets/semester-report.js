@@ -8,6 +8,7 @@
   var ID = 'sr-overlay';
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var ROWS_PER_PAGE = 40;
+  var SELPLANS = null; // معرّفات الخطط المختارة للطباعة (null = كل الخطط)
 
   var esc = function (v) { return v == null ? '' : String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var dmy = function (d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; };
@@ -46,6 +47,7 @@
     var scheduled = [], yearLong = [];
     (typeof P !== 'undefined' ? P : []).forEach(function (p) {
       if (p.status === 'ملغي') return;
+      if (SELPLANS && SELPLANS.indexOf(String(p.plan_id)) < 0) return;
       var s = startOf(p), e = endOf(p) || s;
       if (!s) { yearLong.push(p); return; }
       if (s > last || e < first) return;
@@ -147,7 +149,7 @@
     var data = build(term);
     if (!data) return '<div class="sr-empty">لا توجد أسابيع مسجلة لهذا الفصل.</div>';
     var all = data.scheduled.map(function (r) { return r; }).concat(data.yearLong.map(function (p) { return { p: p, long: true, active: [] }; }));
-    if (!all.length) return '<div class="sr-empty">لا توجد برامج في هذا الفصل.</div>';
+    if (!all.length) return '<div class="sr-empty">لا توجد برامج للخطط المختارة في هذا الفصل.</div>';
     var pages = [];
     for (var i = 0; i < all.length; i += ROWS_PER_PAGE) pages.push(all.slice(i, i + ROWS_PER_PAGE));
     return pages.map(function (rows, k) { return pageHTML(data, rows, k, pages.length, k * ROWS_PER_PAGE); }).join('');
@@ -175,7 +177,7 @@
     var data = build(term);
     if (!data) return '<div class="sr-empty">لا توجد أسابيع مسجلة لهذا الفصل.</div>';
     var weeks = data.weeks;
-    if (!data.scheduled.length && !data.yearLong.length) return '<div class="sr-empty">لا توجد برامج في هذا الفصل.</div>';
+    if (!data.scheduled.length && !data.yearLong.length) return '<div class="sr-empty">لا توجد برامج للخطط المختارة في هذا الفصل.</div>';
     var byWeek = weeks.map(function () { return []; });
     data.scheduled.forEach(function (r) {
       var i = -1;
@@ -246,6 +248,10 @@
     '.sr-bar button,.sr-bar select{font:inherit;font-size:.85rem;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}' +
     '.sr-bar button.p{background:#f0b429;color:#2b2000;font-weight:700}.sr-bar button.x{background:#ffffff22;color:#fff}' +
     '.sr-bar select{background:#fff;color:#14263a}' +
+    '.sr-pls{position:relative}.sr-pop{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:5;min-width:280px;max-width:86vw;background:#fff;color:#14263a;border-radius:10px;box-shadow:0 8px 28px #0004;padding:8px;font-size:.85rem}' +
+    '.sr-pop[hidden]{display:none}.sr-pop label{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer}.sr-pop label:hover{background:#eef6f6}' +
+    '.sr-pop label i{width:10px;height:10px;border-radius:50%;flex:none}.sr-pop input{accent-color:#0f8a94;width:16px;height:16px}' +
+    '.sr-pa{display:flex;gap:6px;padding:2px 2px 8px;border-bottom:1px solid #dbe5e8;margin-bottom:4px}.sr-pa button{background:#eef6f6;color:#0f3d44;padding:5px 10px;font-size:.78rem}' +
     '.sr-body{padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}' +
     '.sr-pg{width:297mm;height:209mm;box-sizing:border-box;padding:4.5mm 7mm 3.5mm;background:#fff;color:#14263a;display:flex;flex-direction:column;box-shadow:0 2px 14px #0002;page-break-after:always;overflow:hidden}' +
     '.sr-hd{display:grid;grid-template-columns:48mm 1fr 48mm;align-items:center;gap:4mm;padding-bottom:1.2mm;border-bottom:.6mm solid #0f8a94;margin-bottom:1.5mm}' +
@@ -323,6 +329,7 @@
     ov.setAttribute('aria-label', 'التقرير الفصلي');
     ov.innerHTML = '<div class="sr-bar"><b>التقرير الفصلي للبرامج</b>' +
       '<select id="sr-term" aria-label="الفصل الدراسي"><option value="1">الفصل الدراسي الأول</option><option value="2">الفصل الدراسي الثاني</option></select>' +
+      '<div class="sr-pls"><button type="button" class="x" id="sr-plb" aria-expanded="false"></button><div class="sr-pop" id="sr-pop" hidden></div></div>' +
       '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option></select>' +
       '<button type="button" class="p" id="sr-print">طباعة / حفظ PDF</button>' +
       '<button type="button" class="x" id="sr-close" aria-label="إغلاق">إغلاق ✕</button></div>' +
@@ -331,6 +338,23 @@
     document.body.classList.add('sr-open');
     var sel = ov.querySelector('#sr-term');
     sel.value = String(t);
+    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null; });
+    var plb = ov.querySelector('#sr-plb'), pop = ov.querySelector('#sr-pop');
+    var FUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:5px"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>';
+    var chosen = function () { return SELPLANS || plans.map(function (x) { return String(x.id); }); };
+    var label = function () { var n = chosen().length; plb.innerHTML = FUN + 'الخطط: ' + (n === plans.length ? 'الكل' : n + ' من ' + plans.length) + ' ▾'; };
+    var drawPop = function () {
+      var c = chosen();
+      pop.innerHTML = '<div class="sr-pa"><button type="button" data-all="1">تحديد الكل</button><button type="button" data-all="0">إلغاء الكل</button></div>' +
+        plans.map(function (x) {
+          return '<label><input type="checkbox" value="' + esc(x.id) + '"' + (c.indexOf(String(x.id)) >= 0 ? ' checked' : '') + '><i style="background:' + planColor(x.id) + '"></i>' + esc(x.name) + '</label>';
+        }).join('');
+    };
+    var setSel = function (arr) { SELPLANS = arr.length === plans.length ? null : arr; label(); drawPop(); draw(); };
+    pop.onchange = function () { setSel([].slice.call(pop.querySelectorAll('input:checked')).map(function (i) { return i.value; })); };
+    pop.onclick = function (e) { var b = e.target.closest('[data-all]'); if (b) setSel(b.getAttribute('data-all') === '1' ? plans.map(function (x) { return String(x.id); }) : []); };
+    plb.onclick = function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; plb.setAttribute('aria-expanded', String(!pop.hidden)); };
+    ov.addEventListener('click', function (e) { if (!e.target.closest('.sr-pls')) { pop.hidden = true; plb.setAttribute('aria-expanded', 'false'); } });
     var mdl = ov.querySelector('#sr-model');
     mdl.value = String(model || 1);
     var draw = function () { ov.querySelector('#sr-body').innerHTML = (+mdl.value === 2 ? reportHTML2 : reportHTML)(+sel.value); };
@@ -343,6 +367,7 @@
     var onKey = function (e) { if (e.key === 'Escape') close(); };
     ov.querySelector('#sr-close').onclick = close;
     document.addEventListener('keydown', onKey);
+    label(); drawPop();
     draw();
   }
 
