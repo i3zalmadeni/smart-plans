@@ -135,6 +135,78 @@
     return pages.map(function (rows, k) { return pageHTML(data, rows, k, pages.length, k * ROWS_PER_PAGE); }).join('');
   }
 
+
+  /* ---------- النموذج الثاني: بطاقات الأسابيع بالهوية الخضراء ---------- */
+  function hijriRange(a, b) {
+    var f = function (d, o) {
+      try { return new Date(d + 'T12:00:00').toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn', o); } catch (e) { return ''; }
+    };
+    var da = f(a, { day: 'numeric' }), db = f(b, { day: 'numeric' });
+    var ma = f(a, { month: 'long' }), mb = f(b, { month: 'long' });
+    var ya = f(a, { year: 'numeric' }).replace(/\D/g, ''), yb = f(b, { year: 'numeric' }).replace(/\D/g, '');
+    return da + (ma !== mb ? ' ' + ma : '') + (ya !== yb ? ' ' + ya : '') + ' – ' + db + ' ' + mb + ' ' + yb + 'هـ';
+  }
+  function gregRange(a, b) {
+    var f = function (d) { return (+d.slice(8, 10)) + ' ' + MONTHS[monthOf(d)]; };
+    return f(a) + ' – ' + f(b) + ' ' + b.slice(0, 4);
+  }
+
+  function reportHTML2(term) {
+    var data = build(term);
+    if (!data) return '<div class="sr-empty">لا توجد أسابيع مسجلة لهذا الفصل.</div>';
+    var weeks = data.weeks;
+    if (!data.scheduled.length && !data.yearLong.length) return '<div class="sr-empty">لا توجد برامج في هذا الفصل.</div>';
+    var byWeek = weeks.map(function () { return []; });
+    data.scheduled.forEach(function (r) {
+      var i = -1;
+      for (var k = 0; k < weeks.length; k++) { if (weeks[k].end_date >= r.s) { i = k; break; } }
+      if (i < 0) i = weeks.length - 1;
+      byWeek[i].push(r);
+    });
+    var chunks = [], sizes = [7, 6], at = 0, c = 0;
+    while (at < weeks.length) { var n = sizes[Math.min(c, sizes.length - 1)]; chunks.push([at, Math.min(at + n, weeks.length)]); at += n; c++; }
+    var cols = chunks[0][1] - chunks[0][0];
+
+    var bands = chunks.map(function (ch) {
+      var idx = []; for (var i = ch[0]; i < ch[1]; i++) idx.push(i);
+      var padTd = '', padTh = '';
+      for (var z = idx.length; z < cols; z++) { padTd += '<td class="g2-empty"></td>'; padTh += '<th class="g2-empty"></th>'; }
+      var th = idx.map(function (i) { return '<th>الأسبوع ' + weeks[i].number + '</th>'; }).join('') + padTh;
+      var dt = idx.map(function (i) {
+        var w = weeks[i];
+        return '<td class="g2-dt"><span>' + gregRange(w.start_date, w.end_date) + '</span><span>' + hijriRange(w.start_date, w.end_date) + '</span></td>';
+      }).join('') + padTd;
+      var ev = idx.map(function (i) {
+        var w = weeks[i], items = byWeek[i];
+        if (!items.length) return '<td class="g2-ev g2-none">—</td>';
+        return '<td class="g2-ev"><ul>' + items.map(function (r) {
+          var p = r.p, later = r.e > w.end_date ? '<em> (حتى ' + (+r.e.slice(8, 10)) + '/' + (+r.e.slice(5, 7)) + ')</em>' : '';
+          return '<li><i style="background:' + planColor(p.plan_id) + '"></i><b>' + esc(p.name) + '</b>' + later +
+            '<span class="ow">' + esc(ownerName(p)) + '</span></li>';
+        }).join('') + '</ul></td>';
+      }).join('') + padTd;
+      var hasAny = idx.some(function (i) { return byWeek[i].length; });
+      return '<table class="g2-t' + (hasAny ? '' : ' g2-slim') + '"><tbody>' +
+        '<tr class="g2-h"><th class="g2-lb">الأسابيع</th>' + th + '</tr>' +
+        '<tr><th class="g2-lb">التاريخ</th>' + dt + '</tr>' +
+        '<tr><th class="g2-lb">الفعاليات</th>' + ev + '</tr></tbody></table>';
+    }).join('');
+
+    var allItems = data.scheduled.concat(data.yearLong.map(function (p) { return { p: p }; }));
+    var notes = '';
+    if (data.yearLong.length) {
+      notes = '<p class="g2-note"><b>برامج تمتد على العام الدراسي:</b> ' + data.yearLong.map(function (p) {
+        return '<span><i style="background:' + planColor(p.plan_id) + '"></i>' + esc(p.name) + ' <small>(' + esc(ownerName(p)) + ')</small></span>';
+      }).join('') + '</p>';
+    }
+    return '<section class="sr-pg g2">' +
+      '<div class="g2-title"><h1>الخطة الفصلية للبرامج والفعاليات — الخطط الذكية</h1><span class="g2-tab"></span></div>' +
+      '<div class="g2-sub">توزيع البرامج والفعاليات حسب أسابيع ' + TERM_NAMES[term] + ' (' + allItems.length + ' برنامجًا):</div>' +
+      bands + notes +
+      '<div class="g2-ft"><div class="sr-lgs">' + legend(allItems) + '</div><span>المنفذ تحت اسم كل برنامج، والبرنامج مسجل في أسبوع بدايته مع تاريخ نهايته · متوسطة لبيد بن ربيعة · الخطط الذكية</span></div>' +
+      '</section>';
+  }
+
   var CSS = '' +
     '#' + ID + '{position:fixed;inset:0;z-index:9999;background:#e9eef2;overflow:auto;font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;direction:rtl}' +
     '.sr-bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#0f3d44;color:#fff}' +
@@ -164,6 +236,27 @@
     '.sr-lgs{display:flex;flex-wrap:wrap;gap:1mm 5mm;margin-bottom:1mm}.sr-lg{display:inline-flex;align-items:center;gap:1.2mm;font-weight:700;color:#24425a}' +
     '.sr-lg i{width:3mm;height:2mm;border-radius:.6mm;display:inline-block}' +
     '.sr-fm{display:flex;justify-content:space-between;color:#6b7f90;font-size:5.8pt;border-top:.2mm solid #d4dde4;padding-top:1mm}' +
+    '.g2{padding:5mm 7mm 4mm}' +
+    '.g2>*{flex-shrink:0}' +
+    '.g2-title{display:flex;align-items:center;justify-content:space-between;background:#eeeeee;border-radius:3mm;height:9mm;margin-bottom:1.8mm;overflow:hidden}' +
+    '.g2-title h1{margin:0;font-size:13pt;color:#1f6f63;padding-inline-start:5mm}.g2-tab{width:8mm;height:100%;background:#a69a7c;order:-1;border-radius:0 3mm 3mm 0}' +
+    '.g2-sub{background:#5a5f63;color:#fff;font-weight:700;font-size:9pt;padding:1.8mm 3mm;border:.2mm solid #5a5f63}' +
+    '.g2-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:6.5pt;direction:rtl}' +
+    '.g2-t+.g2-t{margin-top:1.2mm}' +
+    '.g2-t th,.g2-t td{border:.2mm solid #cdd9d6;padding:.8mm 1.4mm;vertical-align:top}' +
+    '.g2-t .g2-lb{width:15mm;background:#1f7a6c;color:#fff;font-size:7pt;text-align:center;vertical-align:middle}' +
+    '.g2-t tr.g2-h th:not(.g2-lb){background:#1f7a6c;color:#fff;font-size:7.2pt;text-align:center;padding:1mm}' +
+    '.g2-t tr.g2-h th.g2-empty{background:#fff;border-color:#fff}' +
+    '.g2-dt{text-align:center;color:#3a4a52;font-size:6pt;line-height:1.5}.g2-dt span{display:block}.g2-dt span+span{color:#6b7f90;font-size:5.6pt}' +
+    '.g2-ev ul{margin:0;padding:0;list-style:none}.g2-ev li{margin:0 0 .7mm;line-height:1.28;position:relative;padding-inline-start:2.6mm}' +
+    '.g2-ev li i{position:absolute;inset-inline-start:0;top:1mm;width:1.5mm;height:1.5mm;border-radius:50%}' +
+    '.g2-ev li b{color:#17323b;font-size:6.5pt}.g2-ev li em{font-style:normal;color:#6b7f90;font-size:5.6pt}' +
+    '.g2-ev li .ow{display:block;color:#4b6073;font-size:5.8pt}' +
+    '.g2-none{text-align:center;color:#9bb0ad;vertical-align:middle!important}' +
+    '.g2-slim .g2-ev{height:4.5mm}.g2-slim .g2-dt{padding:.4mm}' +
+    '.g2-note{margin:2mm 0 0;font-size:6.6pt;color:#24425a;line-height:1.7}.g2-note b{color:#1f6f63}.g2-note span{display:inline-block;margin-inline-start:3mm;font-weight:700}' +
+    '.g2-note i{display:inline-block;width:1.6mm;height:1.6mm;border-radius:50%;margin-inline-end:1mm}.g2-note small{font-weight:400;color:#4b6073}' +
+    '.g2-ft{margin-top:auto;padding-top:1mm;font-size:5.8pt;color:#6b7f90;border-top:.2mm solid #cdd9d6}.g2-ft .sr-lgs{margin-bottom:.6mm}' +
     '.sr-empty{background:#fff;padding:30px;border-radius:12px}' +
     '@media print{@page{size:A4 landscape;margin:0}' +
     'body.sr-open>*:not(#' + ID + '){display:none!important}' +
@@ -179,7 +272,7 @@
     document.head.appendChild(s);
   }
 
-  function open(term) {
+  function open(term, model) {
     ensureStyle();
     var old = document.getElementById(ID);
     if (old) old.remove();
@@ -190,6 +283,7 @@
     ov.setAttribute('aria-label', 'التقرير الفصلي');
     ov.innerHTML = '<div class="sr-bar"><b>التقرير الفصلي للبرامج</b>' +
       '<select id="sr-term" aria-label="الفصل الدراسي"><option value="1">الفصل الدراسي الأول</option><option value="2">الفصل الدراسي الثاني</option></select>' +
+      '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option></select>' +
       '<button type="button" class="p" id="sr-print">طباعة / حفظ PDF</button>' +
       '<button type="button" class="x" id="sr-close" aria-label="إغلاق">إغلاق ✕</button></div>' +
       '<div class="sr-body" id="sr-body"></div>';
@@ -197,8 +291,10 @@
     document.body.classList.add('sr-open');
     var sel = ov.querySelector('#sr-term');
     sel.value = String(t);
-    var draw = function () { ov.querySelector('#sr-body').innerHTML = reportHTML(+sel.value); };
-    sel.onchange = draw;
+    var mdl = ov.querySelector('#sr-model');
+    mdl.value = String(model || 1);
+    var draw = function () { ov.querySelector('#sr-body').innerHTML = (+mdl.value === 2 ? reportHTML2 : reportHTML)(+sel.value); };
+    sel.onchange = draw; mdl.onchange = draw;
     ov.querySelector('#sr-print').onclick = function () { window.print(); };
     var close = function () { ov.remove(); document.body.classList.remove('sr-open'); document.removeEventListener('keydown', onKey); };
     var onKey = function (e) { if (e.key === 'Escape') close(); };
@@ -210,6 +306,6 @@
   window.SP_semesterReport = open;
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-semrep]');
-    if (b) { e.preventDefault(); open(b.getAttribute('data-semrep') || 1); }
+    if (b) { e.preventDefault(); open(b.getAttribute('data-semrep') || 1, b.getAttribute('data-model') || 1); }
   });
 })();
