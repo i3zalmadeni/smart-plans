@@ -289,6 +289,18 @@
       var pct = Math.round(done.length / mine.length * 100);
       var coord = String(pl.owner || '').trim() || 'غير محدد';
       var col = planColor(pl.id);
+      var allP = (typeof P !== 'undefined' ? P : []).filter(function (x) { return String(x.plan_id) === String(pl.id) && x.status !== 'ملغي'; });
+      var starts = allP.map(startOf).filter(Boolean).sort(), ends = allP.map(endOf).filter(Boolean).sort();
+      var pS = starts[0] || '', pE = ends[ends.length - 1] || '';
+      var span = pS && pE ? Math.max(1, Math.ceil((new Date(pE) - new Date(pS)) / 604800000)) : 0;
+      var role = window.CD_role && coord !== 'غير محدد' ? window.CD_role(coord) : '';
+      var av = coord === 'غير محدد' ? '<span class="g4-av0">—</span>' : (window.CD_avatar ? window.CD_avatar(coord, 64) : '<span class="g4-av0">' + esc(coord.charAt(0)) + '</span>');
+      var desc = String(pl.desc || '').trim();
+      var info = '<section class="g4-info">' +
+        '<div class="g4-who"><span class="g4-av">' + av + '</span><div><small>منسق الخطة</small><b>' + esc(coord) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
+        '<div class="g4-ds"><small>وصف الخطة</small><p' + (desc ? '' : ' class="no"') + '>' + (desc ? esc(desc) : 'لم يُكتب وصف لهذه الخطة بعد.') + '</p></div>' +
+        '<div class="g4-pd"><div><small>بداية الخطة</small><b>' + (pS ? longDate(pS) : 'غير محدد') + '</b></div><div><small>نهاية الخطة</small><b>' + (pE ? longDate(pE) : 'غير محدد') + '</b></div>' +
+        (span ? '<span>' + span + ' أسبوعًا تقريبًا</span>' : '') + '</div></section>';
       var when = function (it) { return it.year ? 'طوال العام' : (it.s === it.e ? dmy(it.s) : dmy(it.s) + ' – ' + dmy(it.e)); };
       var row = function (it, k, isDone) {
         return '<tr><td class="g4-n">' + (k + 1) + '</td><td class="g4-pn">' + esc(it.p.name) + '</td><td class="g4-po">' + esc(ownerName(it.p)) + '</td><td class="g4-pw">' + when(it) +
@@ -300,7 +312,7 @@
         return '<div class="g4-col ' + cls + '"><div class="g4-ch"><b>' + title + '</b><span>' + total + '</span></div>' +
           '<table class="g4-lt"><colgroup><col class="a"><col class="b"><col class="c"><col class="d"></colgroup><thead><tr><th>#</th><th>البرنامج</th><th>المنفذ</th><th>الفترة</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
       };
-      var R1 = 14, R2 = 26;
+      var R1 = 11, R2 = 26;
       var maxLen = Math.max(done.length, todo.length);
       var extra = Math.max(0, Math.ceil((maxLen - R1) / R2));
       var total = 1 + extra;
@@ -311,8 +323,8 @@
       var head1 = '<header class="g4-hd" style="--pc:' + col + '">' +
         '<div class="g2-sc"><b>وزارة التعليم</b><span>متوسطة لبيد بن ربيعة</span><small>الخطط الذكية</small></div>' +
         '<div class="g4-ti"><small>تقرير الخطة</small><h1>' + esc(pl.name) + '</h1>' +
-        '<div class="g2-chips"><span class="g2-chip g4-co">منسق الخطة: ' + esc(coord) + '</span><span class="g2-chip">' + TERM_NAMES[term] + '</span></div></div>' +
-        '<div class="g4-dt"><b>1448هـ</b><span>' + (fy === ly ? fy : fy + ' – ' + ly) + 'م</span><small>تاريخ الإصدار: ' + longDate(today) + '</small></div></header>' +
+        '<div class="g2-chips"><span class="g2-chip g4-co">' + esc(pl.year || '1448هـ') + '</span><span class="g2-chip">' + TERM_NAMES[term] + '</span></div></div>' +
+        '<div class="g4-dt"><b>1448هـ</b><span>' + (fy === ly ? fy : fy + ' – ' + ly) + 'م</span><small>تاريخ الإصدار: ' + longDate(today) + '</small></div></header>' + info +
         '<section class="g4-stats">' + ring +
         tile(mine.length, 'إجمالي البرامج') + tile(done.length, 'منفذة', 'ok') + tile(todo.length, 'غير منفذة', 'wr') +
         tile(prog, 'قيد التنفيذ') + tile(late, 'متأخرة', late ? 'bad' : '') + tile(Object.keys(execs).length, 'عدد المنفذين') + '</section>';
@@ -402,6 +414,13 @@
     '.g4-co{background:var(--pc,#1f7a6c)!important}' +
     '.g4-dt{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:.25mm solid #cdd9d6;border-radius:2mm;padding:1.4mm 2mm}.g4-dt b{font-size:14pt;color:#1f6f63;line-height:1.1}.g4-dt span{font-size:8pt;color:#4b6073}.g4-dt small{font-size:6.6pt;color:#6b7f90;margin-top:.6mm}' +
     '.g4-stats{display:flex;align-items:center;gap:2.4mm;margin-bottom:2.2mm}.g4-ring{width:25mm;height:25mm;flex:none}' +
+    '.g4-info{display:grid;grid-template-columns:62mm 1fr 58mm;gap:3mm;margin-bottom:2.2mm}.g4-info>div{background:#fff;border:.25mm solid #cdd9d6;border-radius:2.5mm;padding:2mm 3mm}' +
+    '.g4-info small{display:block;font-size:7.4pt;color:#6b7f90;font-weight:700;margin-bottom:.6mm}' +
+    '.g4-who{display:flex;align-items:center;gap:3mm}.g4-who b{display:block;font-size:11pt;color:#14263a;line-height:1.3}.g4-who em{font-style:normal;font-size:7.6pt;color:#4b6073}' +
+    '.g4-av{width:17mm;height:17mm;border-radius:50%;overflow:hidden;flex:none;background:#e3f1ef;border:.5mm solid var(--pc,#1f7a6c);display:flex;align-items:center;justify-content:center}.g4-av img{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important;display:block}' +
+    '.g4-av0,.g4-av .cd-av0,.g4-av>span{font-size:15pt;font-weight:800;color:#1f6f63;display:flex;align-items:center;justify-content:center;width:100%;height:100%}' +
+    '.g4-ds p{margin:0;font-size:8.6pt;line-height:1.5;color:#24425a;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.g4-ds p.no{color:#8aa3a0}' +
+    '.g4-pd{display:grid;grid-template-columns:1fr 1fr;gap:1mm 3mm;align-content:center}.g4-pd b{font-size:9pt;color:#14263a}.g4-pd span{grid-column:1/-1;font-size:7.4pt;color:#6b7f90}' +
     '.g4-tl{flex:1;background:#fff;border:.25mm solid #cdd9d6;border-top:1mm solid #8aa3a0;border-radius:2mm;text-align:center;padding:1.6mm 1mm}.g4-tl b{display:block;font-size:19pt;line-height:1.1;color:#14263a}.g4-tl span{font-size:8pt;color:#4b6073;font-weight:700}' +
     '.g4-tl.ok{border-top-color:#1f7a6c}.g4-tl.ok b{color:#1f7a6c}.g4-tl.wr{border-top-color:#c27a10}.g4-tl.wr b{color:#b36b05}.g4-tl.bad{border-top-color:#b8434f}.g4-tl.bad b{color:#b8434f}' +
     '.g4-cols{display:flex;gap:3mm;flex:1 1 auto!important;min-height:0;align-items:flex-start}.g4-col{flex:1;min-width:0}' +
@@ -489,7 +508,7 @@
       if (+mdl.value === 2) {
         var n = 1, z;
         do { body.innerHTML = reportHTML2(+sel.value, n); z = fit(); n++; } while (z < .85 && n <= 4);
-      } else if (+mdl.value === 4) { body.innerHTML = reportHTML4(+sel.value); fit(); }
+      } else if (+mdl.value === 4) { body.innerHTML = reportHTML4(+sel.value); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
       else { draw0(); fit(); }
       scalePages();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); scalePages(); });
