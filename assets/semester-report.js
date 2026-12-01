@@ -168,6 +168,8 @@
     var f = function (d) { return (+d.slice(8, 10)) + ' ' + MONTHS[monthOf(d)]; };
     return f(a) + ' – ' + f(b) + ' ' + b.slice(0, 4);
   }
+  function longDate(d) { return (+d.slice(8, 10)) + ' ' + MONTHS[monthOf(d)] + ' ' + d.slice(0, 4); }
+  function todayISO() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
 
   function reportHTML2(term) {
     var data = build(term);
@@ -181,34 +183,40 @@
       if (i < 0) i = weeks.length - 1;
       byWeek[i].push(r);
     });
-    var chunks = [], sizes = [7, 6], at = 0, c = 0;
-    while (at < weeks.length) { var n = sizes[Math.min(c, sizes.length - 1)]; chunks.push([at, Math.min(at + n, weeks.length)]); at += n; c++; }
-    var cols = chunks[0][1] - chunks[0][0];
+    /* الجدول الرئيسي: الأسابيع حتى آخر أسبوع فيه بداية برنامج، وعرض كل عمود بقدر برامجه؛ والباقي في شريط مختصر */
+    var last = 0;
+    byWeek.forEach(function (a, i) { if (a.length) last = i; });
+    var mainN = Math.max(last + 1, Math.min(weeks.length, 6));
+    var main = [], rest = [];
+    weeks.forEach(function (w, i) { (i < mainN ? main : rest).push(i); });
 
-    var bands = chunks.map(function (ch) {
-      var idx = []; for (var i = ch[0]; i < ch[1]; i++) idx.push(i);
-      var padTd = '', padTh = '';
-      for (var z = idx.length; z < cols; z++) { padTd += '<td class="g2-empty"></td>'; padTh += '<th class="g2-empty"></th>'; }
-      var th = idx.map(function (i) { return '<th>الأسبوع ' + weeks[i].number + '</th>'; }).join('') + padTh;
-      var dt = idx.map(function (i) {
-        var w = weeks[i];
-        return '<td class="g2-dt"><span>' + gregRange(w.start_date, w.end_date) + '</span><span>' + hijriRange(w.start_date, w.end_date) + '</span></td>';
-      }).join('') + padTd;
-      var ev = idx.map(function (i) {
+    function cellDate(i) {
+      var w = weeks[i];
+      return '<span class="d1">' + gregRange(w.start_date, w.end_date) + '</span><span class="d2">' + hijriRange(w.start_date, w.end_date) + '</span>';
+    }
+    var weights = main.map(function (i) { return 3.1 + Math.min(byWeek[i].length, 12) * .5; });
+    var tw = weights.reduce(function (a, b) { return a + b; }, 0);
+    var colgroup = '<colgroup><col class="g2-cl">' + weights.map(function (x) { return '<col style="width:' + (x / tw * 100).toFixed(2) + '%">'; }).join('') + '</colgroup>';
+    var bandMain = '<div class="g2-b1"><table class="g2-t g2-main">' + colgroup + '<tbody>' +
+      '<tr class="g2-h"><th class="g2-lb">الأسبوع</th>' + main.map(function (i) { return '<th><b>' + weeks[i].number + '</b></th>'; }).join('') + '</tr>' +
+      '<tr class="g2-dr"><th class="g2-lb">التاريخ</th>' + main.map(function (i) { return '<td class="g2-dt">' + cellDate(i) + '</td>'; }).join('') + '</tr>' +
+      '<tr class="g2-er"><th class="g2-lb">البرامج والفعاليات</th>' + main.map(function (i) {
         var w = weeks[i], items = byWeek[i];
-        if (!items.length) return '<td class="g2-ev g2-none">—</td>';
+        if (!items.length) return '<td class="g2-ev g2-none">لا برامج تبدأ في هذا الأسبوع</td>';
         return '<td class="g2-ev"><ul>' + items.map(function (r) {
-          var p = r.p, later = r.e > w.end_date ? '<em> (حتى ' + (+r.e.slice(8, 10)) + '/' + (+r.e.slice(5, 7)) + ')</em>' : '';
+          var p = r.p, later = r.e > w.end_date ? '<em>حتى ' + (+r.e.slice(8, 10)) + '/' + (+r.e.slice(5, 7)) + '</em>' : '';
           return '<li><i style="background:' + planColor(p.plan_id) + '"></i><b>' + esc(p.name) + '</b>' + later +
             '<span class="ow">' + esc(ownerName(p)) + '</span></li>';
         }).join('') + '</ul></td>';
-      }).join('') + padTd;
-      var hasAny = idx.some(function (i) { return byWeek[i].length; });
-      return '<table class="g2-t' + (hasAny ? '' : ' g2-slim') + '"><tbody>' +
-        '<tr class="g2-h"><th class="g2-lb">الأسابيع</th>' + th + '</tr>' +
-        '<tr><th class="g2-lb">التاريخ</th>' + dt + '</tr>' +
-        '<tr><th class="g2-lb">الفعاليات</th>' + ev + '</tr></tbody></table>';
-    }).join('');
+      }).join('') + '</tr></tbody></table></div>';
+
+    var bandRest = '';
+    if (rest.length) {
+      bandRest = '<table class="g2-t g2-rest"><colgroup><col class="g2-cl">' + rest.map(function () { return '<col>'; }).join('') + '</colgroup><tbody>' +
+        '<tr class="g2-h"><th class="g2-lb">الأسبوع</th>' + rest.map(function (i) { return '<th><b>' + weeks[i].number + '</b></th>'; }).join('') + '</tr>' +
+        '<tr class="g2-dr"><th class="g2-lb">التاريخ</th>' + rest.map(function (i) { return '<td class="g2-dt">' + cellDate(i) + '</td>'; }).join('') + '</tr>' +
+        '</tbody></table><p class="g2-restn">لا تبدأ برامج جديدة في الأسابيع ' + weeks[rest[0]].number + ' – ' + weeks[rest[rest.length - 1]].number + '.</p>';
+    }
 
     var allItems = data.scheduled.concat(data.yearLong.map(function (p) { return { p: p }; }));
     var notes = '';
@@ -217,11 +225,17 @@
         return '<span><i style="background:' + planColor(p.plan_id) + '"></i>' + esc(p.name) + ' <small>(' + esc(ownerName(p)) + ')</small></span>';
       }).join('') + '</p>';
     }
+    var f0 = weeks[0].start_date, l0 = weeks[weeks.length - 1].end_date;
+    var fy = f0.slice(0, 4), ly = l0.slice(0, 4);
     return '<section class="sr-pg g2"><div class="g2-in">' +
-      '<div class="g2-title"><h1>الخطة الفصلية للبرامج والفعاليات — الخطط الذكية</h1><span class="g2-tab"></span></div>' +
-      '<div class="g2-sub">توزيع البرامج والفعاليات حسب أسابيع ' + TERM_NAMES[term] + ' (' + allItems.length + ' برنامجًا):</div>' +
-      bands + notes +
-      '<div class="g2-ft"><div class="sr-lgs">' + legend(allItems) + '</div><span>المنفذ تحت اسم كل برنامج، والبرنامج مسجل في أسبوع بدايته مع تاريخ نهايته · متوسطة لبيد بن ربيعة · الخطط الذكية' + (data.merged ? ' · دُمج ' + data.merged + ' برنامج متكرر' : '') + '</span></div>' +
+      '<header class="g2-hd">' +
+      '<div class="g2-sc"><b>وزارة التعليم</b><span>متوسطة لبيد بن ربيعة</span><small>الخطط الذكية</small></div>' +
+      '<div class="g2-ti"><h1>الخطة الفصلية للبرامج والفعاليات</h1>' +
+      '<div class="g2-chips"><span class="g2-chip">' + TERM_NAMES[term] + '</span><span class="g2-chip">العام الدراسي 1448هـ (' + (fy === ly ? fy : fy + ' – ' + ly) + 'م)</span></div>' +
+      '<p>من ' + longDate(f0) + ' إلى ' + longDate(l0) + ' · ' + weeks.length + ' أسبوعًا دراسيًا</p></div>' +
+      '<div class="g2-st"><div><b>' + allItems.length + '</b><span>برنامجًا</span></div><div><b>' + weeks.length + '</b><span>أسبوعًا</span></div><small>تاريخ الإصدار: ' + longDate(todayISO()) + '</small></div>' +
+      '</header>' + bandMain + bandRest + notes +
+      '<div class="g2-ft"><div class="sr-lgs">' + legend(allItems) + '</div><span>يظهر كل برنامج في أسبوع بدايته، وتحته اسم المنفذ، ولونه يدل على الخطة' + (data.merged ? ' · دُمج ' + data.merged + ' برنامج متكرر' : '') + '</span></div>' +
       '</div></section>';
   }
 
@@ -254,28 +268,35 @@
     '.sr-lgs{display:flex;flex-wrap:wrap;gap:1mm 5mm;margin-bottom:1mm}.sr-lg{display:inline-flex;align-items:center;gap:1.2mm;font-weight:700;color:#24425a}' +
     '.sr-lg i{width:3mm;height:2mm;border-radius:.6mm;display:inline-block}' +
     '.sr-fm{display:flex;justify-content:space-between;color:#6b7f90;font-size:5.8pt;border-top:.2mm solid #d4dde4;padding-top:1mm}' +
-    '.g2{padding:5mm 7mm 4mm}' +
+    '.g2{padding:5mm 6mm 4mm}' +
     '.g2-in{display:flex;flex-direction:column;height:100%;transform-origin:top right}.g2-in>*{flex-shrink:0}' +
-    '.g2-ev li{overflow-wrap:anywhere}.g2-ev,.g2-dt{overflow:hidden}' +
-    '.g2-title{display:flex;align-items:center;justify-content:space-between;background:#eeeeee;border-radius:3mm;height:9mm;margin-bottom:1.8mm;overflow:hidden}' +
-    '.g2-title h1{margin:0;font-size:13pt;color:#1f6f63;padding-inline-start:5mm}.g2-tab{width:8mm;height:100%;background:#a69a7c;order:-1;border-radius:0 3mm 3mm 0}' +
-    '.g2-sub{background:#5a5f63;color:#fff;font-weight:700;font-size:9pt;padding:1.8mm 3mm;border:.2mm solid #5a5f63}' +
-    '.g2-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:6.5pt;direction:rtl}' +
-    '.g2-t+.g2-t{margin-top:1.2mm}' +
-    '.g2-t th,.g2-t td{border:.2mm solid #cdd9d6;padding:.8mm 1.4mm;vertical-align:top}' +
-    '.g2-t .g2-lb{width:15mm;background:#1f7a6c;color:#fff;font-size:7pt;text-align:center;vertical-align:middle}' +
-    '.g2-t tr.g2-h th:not(.g2-lb){background:#1f7a6c;color:#fff;font-size:7.2pt;text-align:center;padding:1mm}' +
-    '.g2-t tr.g2-h th.g2-empty{background:#fff;border-color:#fff}' +
-    '.g2-dt{text-align:center;color:#3a4a52;font-size:6pt;line-height:1.5}.g2-dt span{display:block}.g2-dt span+span{color:#6b7f90;font-size:5.6pt}' +
-    '.g2-ev ul{margin:0;padding:0;list-style:none}.g2-ev li{margin:0 0 .7mm;line-height:1.28;position:relative;padding-inline-start:2.6mm}' +
-    '.g2-ev li i{position:absolute;inset-inline-start:0;top:1mm;width:1.5mm;height:1.5mm;border-radius:50%}' +
-    '.g2-ev li b{color:#17323b;font-size:6.5pt}.g2-ev li em{font-style:normal;color:#6b7f90;font-size:5.6pt}' +
-    '.g2-ev li .ow{display:block;color:#4b6073;font-size:5.8pt}' +
-    '.g2-none{text-align:center;color:#9bb0ad;vertical-align:middle!important}' +
-    '.g2-slim .g2-ev{height:4.5mm}.g2-slim .g2-dt{padding:.4mm}' +
-    '.g2-note{margin:2mm 0 0;font-size:6.6pt;color:#24425a;line-height:1.7}.g2-note b{color:#1f6f63}.g2-note span{display:inline-block;margin-inline-start:3mm;font-weight:700}' +
-    '.g2-note i{display:inline-block;width:1.6mm;height:1.6mm;border-radius:50%;margin-inline-end:1mm}.g2-note small{font-weight:400;color:#4b6073}' +
-    '.g2-ft{margin-top:auto;padding-top:1mm;font-size:5.8pt;color:#6b7f90;border-top:.2mm solid #cdd9d6}.g2-ft .sr-lgs{margin-bottom:.6mm}' +
+    '.g2-hd{display:grid;grid-template-columns:62mm 1fr 52mm;gap:4mm;align-items:center;background:#eeeeee;border-radius:3mm;padding:2.5mm 3mm 2.5mm 0;margin-bottom:2mm;position:relative;border-inline-start:8mm solid #a69a7c}' +
+    '.g2-sc{display:flex;flex-direction:column;line-height:1.35;padding-inline-start:3mm}.g2-sc b{font-size:9pt;color:#4b6073}.g2-sc span{font-size:14pt;font-weight:800;color:#1f6f63}.g2-sc small{font-size:7.5pt;color:#6b7f90}' +
+    '.g2-ti{text-align:center}.g2-ti h1{margin:0;font-size:19pt;color:#1f6f63;line-height:1.2}' +
+    '.g2-chips{display:flex;justify-content:center;gap:3mm;margin:1.4mm 0}.g2-chip{background:#1f7a6c;color:#fff;font-weight:700;font-size:10pt;padding:.8mm 4mm;border-radius:5mm}' +
+    '.g2-ti p{margin:0;font-size:8.5pt;color:#4b6073}' +
+    '.g2-st{display:flex;flex-wrap:wrap;gap:1.6mm;text-align:center;align-content:center}.g2-st div{flex:1;background:#fff;border:.25mm solid #cdd9d6;border-radius:2mm;padding:.8mm 2mm}' +
+    '.g2-st b{display:block;font-size:15pt;color:#1f6f63;line-height:1.1}.g2-st div span{font-size:7.5pt;color:#4b6073}.g2-st small{width:100%;font-size:7pt;color:#6b7f90;text-align:center}' +
+    '.g2-measure .g2-b1{flex:none!important}.g2-measure .g2-main{height:auto!important}' +
+    '.g2-b1{flex:1 1 auto!important;display:flex;min-height:0}' +
+    '.g2-t{width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;font-size:8pt}' +
+    '.g2-main{height:100%}.g2-t+.g2-restn,.g2-rest{margin-top:1.5mm}' +
+    '.g2-t th,.g2-t td{border:.25mm solid #b9cdc9;padding:1.2mm 1.6mm;vertical-align:top}' +
+    '.g2-t col.g2-cl{width:15mm}.g2-t .g2-lb{background:#1f7a6c;color:#fff;font-size:8.5pt;text-align:center;vertical-align:middle;line-height:1.3}' +
+    '.g2-t tr.g2-h th:not(.g2-lb){background:#1f7a6c;color:#fff;text-align:center;padding:1mm}.g2-h th b{font-size:13pt}' +
+    '.g2-h th:not(.g2-lb):before{content:"الأسبوع ";font-size:8pt;font-weight:500}' +
+    '.g2-dr,.g2-h{height:1px}.g2-er{height:auto}' +
+    '.g2-dt{text-align:center;vertical-align:middle!important;line-height:1.45}.g2-dt span{display:block}.g2-dt .d1{font-size:7.5pt;font-weight:700;color:#24425a}.g2-dt .d2{font-size:6.6pt;color:#6b7f90}' +
+    '.g2-ev ul{margin:0;padding:0;list-style:none}.g2-ev li{margin:0 0 1.6mm;line-height:1.3;position:relative;padding-inline-start:3.4mm;overflow-wrap:anywhere}' +
+    '.g2-ev li i{position:absolute;inset-inline-start:0;top:1.2mm;width:2mm;height:2mm;border-radius:50%}' +
+    '.g2-ev li b{color:#14263a;font-size:8.6pt}.g2-ev li em{font-style:normal;color:#fff;background:#7f9a96;font-size:6.2pt;padding:.1mm 1.2mm;border-radius:1mm;margin-inline-start:1.2mm;white-space:nowrap}' +
+    '.g2-ev li .ow{display:block;color:#4b6073;font-size:7.4pt}' +
+    '.g2-none{text-align:center;color:#a0b3b0;font-size:7.4pt;vertical-align:middle!important}' +
+    '.g2-rest .g2-h th:not(.g2-lb){padding:.5mm}.g2-rest .g2-h th b{font-size:10pt}.g2-rest .g2-dt .d1{font-size:6.6pt}.g2-rest .g2-dt .d2{font-size:5.8pt}.g2-rest td,.g2-rest th{padding:.6mm .8mm}' +
+    '.g2-restn{margin:.8mm 0 0;font-size:7.4pt;color:#4b6073;text-align:center}' +
+    '.g2-note{margin:1.6mm 0 0;font-size:8pt;color:#24425a;line-height:1.7}.g2-note b{color:#1f6f63}.g2-note span{display:inline-block;margin-inline-start:3mm;font-weight:700}' +
+    '.g2-note i{display:inline-block;width:2mm;height:2mm;border-radius:50%;margin-inline-end:1mm}.g2-note small{font-weight:400;color:#4b6073}' +
+    '.g2-ft{padding-top:1mm;margin-top:1.2mm;font-size:6.6pt;color:#6b7f90;border-top:.25mm solid #cdd9d6}.g2-ft .sr-lgs{margin-bottom:.6mm;font-size:7.4pt}' +
     '.sr-empty{background:#fff;padding:30px;border-radius:12px}' +
     '@media print{@page{size:A4 landscape;margin:0}' +
     'body.sr-open>*:not(#' + ID + '){display:none!important}' +
@@ -331,10 +352,12 @@
       var inn = pg.querySelector('.g2-in');
       if (!inn) return;
       inn.style.zoom = '';
+      inn.classList.add('g2-measure');
       inn.style.height = 'auto';
       var cs = getComputedStyle(pg), avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), z = 1, n = 0;
-      while (inn.scrollHeight > avail && z > .5 && n++ < 40) { z -= .02; inn.style.zoom = z; }
+      while (inn.scrollHeight * z > avail && z > .5 && n++ < 40) { z -= .02; inn.style.zoom = z; }
       inn.style.height = '';
+      inn.classList.remove('g2-measure');
     });
   }
   window.addEventListener('beforeprint', fit);
