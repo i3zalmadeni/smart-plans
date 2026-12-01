@@ -292,7 +292,7 @@
     '.g2-ev li b{color:#14263a;font-size:8.6pt}.g2-ev li em{font-style:normal;color:#fff;background:#7f9a96;font-size:6.2pt;padding:.1mm 1.2mm;border-radius:1mm;margin-inline-start:1.2mm;white-space:nowrap}' +
     '.g2-ev li .ow{display:block;color:#4b6073;font-size:7.4pt}' +
     '.g2-none{text-align:center;color:#a0b3b0;font-size:7.4pt;vertical-align:middle!important}' +
-    '.g2-rest .g2-h th:not(.g2-lb){padding:.5mm}.g2-rest .g2-h th b{font-size:10pt}.g2-rest .g2-dt .d1{font-size:6.6pt}.g2-rest .g2-dt .d2{font-size:5.8pt}.g2-rest td,.g2-rest th{padding:.6mm .8mm}' +
+    '.g2-rest .g2-h th:not(.g2-lb){padding:.5mm}.g2-rest .g2-h th b{font-size:9pt}.g2-rest .g2-dt .d1{font-size:6pt}.g2-rest .g2-dt .d2{font-size:5.4pt}.g2-rest td,.g2-rest th{padding:.6mm .8mm}' +
     '.g2-restn{margin:.8mm 0 0;font-size:7.4pt;color:#4b6073;text-align:center}' +
     '.g2-note{margin:1.6mm 0 0;font-size:8pt;color:#24425a;line-height:1.7}.g2-note b{color:#1f6f63}.g2-note span{display:inline-block;margin-inline-start:3mm;font-weight:700}' +
     '.g2-note i{display:inline-block;width:2mm;height:2mm;border-radius:50%;margin-inline-end:1mm}.g2-note small{font-weight:400;color:#4b6073}' +
@@ -354,7 +354,8 @@
       inn.style.zoom = '';
       inn.classList.add('g2-measure');
       inn.style.height = 'auto';
-      var cs = getComputedStyle(pg), avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), z = 1, n = 0;
+      var cs = getComputedStyle(pg), avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 16, z = .96, n = 0;
+      inn.style.zoom = z;
       while (inn.scrollHeight * z > avail && z > .5 && n++ < 40) { z -= .02; inn.style.zoom = z; }
       inn.style.height = '';
       inn.classList.remove('g2-measure');
