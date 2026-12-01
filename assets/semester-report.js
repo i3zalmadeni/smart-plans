@@ -252,6 +252,10 @@
     '.sr-pop[hidden]{display:none}.sr-pop label{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer}.sr-pop label:hover{background:#eef6f6}' +
     '.sr-pop label i{width:10px;height:10px;border-radius:50%;flex:none}.sr-pop input{accent-color:#0f8a94;width:16px;height:16px}' +
     '.sr-pa{display:flex;gap:6px;padding:2px 2px 8px;border-bottom:1px solid #dbe5e8;margin-bottom:4px}.sr-pa button{background:#eef6f6;color:#0f3d44;padding:5px 10px;font-size:.78rem}' +
+    '.sr-sc{position:relative;flex:none;overflow:hidden}.sr-sc>.sr-pg{position:absolute;top:0;right:0;transform-origin:top right;margin:0}' +
+    '.sr-zm{display:none;gap:6px}.sr-body{overflow-x:auto}' +
+    '.sr-bar{z-index:20}.sr-pop{z-index:30;max-height:62vh;overflow:auto}' +
+    '@media (max-width:640px){.sr-zm{display:inline-flex}.sr-body{align-items:flex-start!important}.sr-bar{padding:8px 10px;gap:8px}.sr-bar b{flex:1 0 100%;font-size:.95rem}.sr-bar button,.sr-bar select{font-size:.8rem;padding:7px 10px}.sr-bar select{max-width:48%}.sr-pop{position:fixed;top:auto;inset-inline:10px;max-width:none;min-width:0;bottom:10px;max-height:70vh}}' +
     '.sr-body{padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}' +
     '.sr-pg{width:297mm;height:209mm;box-sizing:border-box;padding:4.5mm 7mm 3.5mm;background:#fff;color:#14263a;display:flex;flex-direction:column;box-shadow:0 2px 14px #0002;page-break-after:always;overflow:hidden}' +
     '.sr-hd{display:grid;grid-template-columns:48mm 1fr 48mm;align-items:center;gap:4mm;padding-bottom:1.2mm;border-bottom:.6mm solid #0f8a94;margin-bottom:1.5mm}' +
@@ -308,6 +312,7 @@
     'body.sr-open>*:not(#' + ID + '){display:none!important}' +
     '#' + ID + '{position:static;background:#fff;overflow:visible}.sr-bar{display:none}' +
     '.sr-body{padding:0;gap:0;display:block}.sr-pg{box-shadow:none;margin:0;width:297mm;height:209.5mm}' +
+    '.sr-sc{width:auto!important;height:auto!important;overflow:visible;position:static}.sr-sc>.sr-pg{position:static!important;transform:none!important}' +
     '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
 
   function ensureStyle() {
@@ -331,6 +336,7 @@
       '<select id="sr-term" aria-label="الفصل الدراسي"><option value="1">الفصل الدراسي الأول</option><option value="2">الفصل الدراسي الثاني</option></select>' +
       '<div class="sr-pls"><button type="button" class="x" id="sr-plb" aria-expanded="false"></button><div class="sr-pop" id="sr-pop" hidden></div></div>' +
       '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option></select>' +
+      '<span class="sr-zm"><button type="button" class="x" id="sr-zo" aria-label="تصغير">−</button><button type="button" class="x" id="sr-zi" aria-label="تكبير">+</button></span>' +
       '<button type="button" class="p" id="sr-print">طباعة / حفظ PDF</button>' +
       '<button type="button" class="x" id="sr-close" aria-label="إغلاق">إغلاق ✕</button></div>' +
       '<div class="sr-body" id="sr-body"></div>';
@@ -360,8 +366,11 @@
     var draw = function () { ov.querySelector('#sr-body').innerHTML = (+mdl.value === 2 ? reportHTML2 : reportHTML)(+sel.value); };
     sel.onchange = draw; mdl.onchange = draw;
     var draw0 = draw;
-    draw = function () { draw0(); fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); };
+    draw = function () { draw0(); fit(); scalePages(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); scalePages(); }); };
     sel.onchange = draw; mdl.onchange = draw;
+    ZM = 1;
+    ov.querySelector('#sr-zi').onclick = function () { ZM = Math.min(4, ZM * 1.4); scalePages(); };
+    ov.querySelector('#sr-zo').onclick = function () { ZM = Math.max(1, ZM / 1.4); scalePages(); };
     ov.querySelector('#sr-print').onclick = function () { window.print(); };
     var close = function () { ov.remove(); document.body.classList.remove('sr-open'); document.removeEventListener('keydown', onKey); };
     var onKey = function (e) { if (e.key === 'Escape') close(); };
@@ -370,6 +379,32 @@
     label(); drawPop();
     draw();
   }
+
+  /* ملاءمة الجوال: تصغير الصفحة A4 على الشاشة لتناسب العرض (الطباعة تبقى بحجمها الحقيقي) */
+  var ZM = 1;
+  var PW = 297 / 25.4 * 96, PH = 209 / 25.4 * 96;
+  function scalePages() {
+    var ov = document.getElementById(ID);
+    if (!ov) return;
+    var body = ov.querySelector('.sr-body');
+    if (!body) return;
+    var z = Math.min(1, (ov.clientWidth - 20) / PW) * ZM;
+    body.querySelectorAll('.sr-pg').forEach(function (pg) {
+      var sc = pg.parentNode;
+      if (!sc || !sc.classList || !sc.classList.contains('sr-sc')) {
+        sc = document.createElement('div');
+        sc.className = 'sr-sc';
+        pg.parentNode.insertBefore(sc, pg);
+        sc.appendChild(pg);
+      }
+      sc.style.width = (PW * z) + 'px';
+      sc.style.height = (PH * z) + 'px';
+      pg.style.transform = z < 1 ? 'scale(' + z + ')' : '';
+    });
+  }
+  window.addEventListener('resize', scalePages);
+  window.addEventListener('beforeprint', function () { var o = document.getElementById(ID); if (o) o.classList.add('sr-printing'); });
+  window.addEventListener('afterprint', function () { var o = document.getElementById(ID); if (o) o.classList.remove('sr-printing'); });
 
   /* يضغط محتوى النموذج الثاني تدريجيًا حتى يتسع في الصفحة فلا يتداخل مع التذييل أو يُقص */
   function fit() {
