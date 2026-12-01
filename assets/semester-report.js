@@ -52,9 +52,27 @@
       var active = weeks.map(function (w) { return s <= w.end_date && e >= w.start_date; });
       scheduled.push({ p: p, s: s, e: e, active: active });
     });
+    /* منع التكرار: البرنامج المتطابق (الاسم والخطة والمنفذ) يظهر مرة واحدة بأوسع فترة له */
+    var seen = {}, merged = 0, uniq = [];
+    scheduled.forEach(function (r) {
+      var k = [String(r.p.name || '').trim(), r.p.plan_id, ownerName(r.p)].join('|');
+      var o = seen[k];
+      if (!o) { seen[k] = r; uniq.push(r); return; }
+      merged++;
+      if (r.s < o.s) o.s = r.s;
+      if (r.e > o.e) o.e = r.e;
+      o.active = o.active.map(function (v, i) { return v || r.active[i]; });
+    });
+    scheduled = uniq;
+    var seenL = {};
+    yearLong = yearLong.filter(function (p) {
+      var k = [String(p.name || '').trim(), p.plan_id, ownerName(p)].join('|');
+      if (seenL[k]) { merged++; return false; }
+      seenL[k] = 1; return true;
+    });
     scheduled.sort(function (a, b) { return a.s.localeCompare(b.s) || b.e.localeCompare(a.e) || String(a.p.code).localeCompare(String(b.p.code)); });
     yearLong.sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); });
-    return { term: term, weeks: weeks, scheduled: scheduled, yearLong: yearLong };
+    return { term: term, weeks: weeks, scheduled: scheduled, yearLong: yearLong, merged: merged };
   }
 
   function weekHeader(weeks) {
@@ -199,12 +217,12 @@
         return '<span><i style="background:' + planColor(p.plan_id) + '"></i>' + esc(p.name) + ' <small>(' + esc(ownerName(p)) + ')</small></span>';
       }).join('') + '</p>';
     }
-    return '<section class="sr-pg g2">' +
+    return '<section class="sr-pg g2"><div class="g2-in">' +
       '<div class="g2-title"><h1>الخطة الفصلية للبرامج والفعاليات — الخطط الذكية</h1><span class="g2-tab"></span></div>' +
       '<div class="g2-sub">توزيع البرامج والفعاليات حسب أسابيع ' + TERM_NAMES[term] + ' (' + allItems.length + ' برنامجًا):</div>' +
       bands + notes +
-      '<div class="g2-ft"><div class="sr-lgs">' + legend(allItems) + '</div><span>المنفذ تحت اسم كل برنامج، والبرنامج مسجل في أسبوع بدايته مع تاريخ نهايته · متوسطة لبيد بن ربيعة · الخطط الذكية</span></div>' +
-      '</section>';
+      '<div class="g2-ft"><div class="sr-lgs">' + legend(allItems) + '</div><span>المنفذ تحت اسم كل برنامج، والبرنامج مسجل في أسبوع بدايته مع تاريخ نهايته · متوسطة لبيد بن ربيعة · الخطط الذكية' + (data.merged ? ' · دُمج ' + data.merged + ' برنامج متكرر' : '') + '</span></div>' +
+      '</div></section>';
   }
 
   var CSS = '' +
@@ -237,7 +255,8 @@
     '.sr-lg i{width:3mm;height:2mm;border-radius:.6mm;display:inline-block}' +
     '.sr-fm{display:flex;justify-content:space-between;color:#6b7f90;font-size:5.8pt;border-top:.2mm solid #d4dde4;padding-top:1mm}' +
     '.g2{padding:5mm 7mm 4mm}' +
-    '.g2>*{flex-shrink:0}' +
+    '.g2-in{display:flex;flex-direction:column;height:100%;transform-origin:top right}.g2-in>*{flex-shrink:0}' +
+    '.g2-ev li{overflow-wrap:anywhere}.g2-ev,.g2-dt{overflow:hidden}' +
     '.g2-title{display:flex;align-items:center;justify-content:space-between;background:#eeeeee;border-radius:3mm;height:9mm;margin-bottom:1.8mm;overflow:hidden}' +
     '.g2-title h1{margin:0;font-size:13pt;color:#1f6f63;padding-inline-start:5mm}.g2-tab{width:8mm;height:100%;background:#a69a7c;order:-1;border-radius:0 3mm 3mm 0}' +
     '.g2-sub{background:#5a5f63;color:#fff;font-weight:700;font-size:9pt;padding:1.8mm 3mm;border:.2mm solid #5a5f63}' +
@@ -295,6 +314,9 @@
     mdl.value = String(model || 1);
     var draw = function () { ov.querySelector('#sr-body').innerHTML = (+mdl.value === 2 ? reportHTML2 : reportHTML)(+sel.value); };
     sel.onchange = draw; mdl.onchange = draw;
+    var draw0 = draw;
+    draw = function () { draw0(); fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); };
+    sel.onchange = draw; mdl.onchange = draw;
     ov.querySelector('#sr-print').onclick = function () { window.print(); };
     var close = function () { ov.remove(); document.body.classList.remove('sr-open'); document.removeEventListener('keydown', onKey); };
     var onKey = function (e) { if (e.key === 'Escape') close(); };
@@ -303,6 +325,20 @@
     draw();
   }
 
+  /* يضغط محتوى النموذج الثاني تدريجيًا حتى يتسع في الصفحة فلا يتداخل مع التذييل أو يُقص */
+  function fit() {
+    document.querySelectorAll('#' + ID + ' .g2').forEach(function (pg) {
+      var inn = pg.querySelector('.g2-in');
+      if (!inn) return;
+      inn.style.zoom = '';
+      inn.style.height = 'auto';
+      var cs = getComputedStyle(pg), avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), z = 1, n = 0;
+      while (inn.scrollHeight > avail && z > .5 && n++ < 40) { z -= .02; inn.style.zoom = z; }
+      inn.style.height = '';
+    });
+  }
+  window.addEventListener('beforeprint', fit);
+  window.SP_semesterReportFit = fit;
   window.SP_semesterReport = open;
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-semrep]');
