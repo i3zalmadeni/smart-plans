@@ -173,7 +173,8 @@
   function longDate(d) { return (+d.slice(8, 10)) + ' ' + MONTHS[monthOf(d)] + ' ' + d.slice(0, 4); }
   function todayISO() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
 
-  function reportHTML2(term) {
+  function reportHTML2(term, pages) {
+    pages = pages || 1;
     var data = build(term);
     if (!data) return '<div class="sr-empty">لا توجد أسابيع مسجلة لهذا الفصل.</div>';
     var weeks = data.weeks;
@@ -196,21 +197,32 @@
       var w = weeks[i];
       return '<span class="d1">' + gregRange(w.start_date, w.end_date) + '</span><span class="d2">' + hijriRange(w.start_date, w.end_date) + '</span>';
     }
-    var weights = main.map(function (i) { return 3.1 + Math.min(byWeek[i].length, 12) * .5; });
-    var tw = weights.reduce(function (a, b) { return a + b; }, 0);
-    var colgroup = '<colgroup><col class="g2-cl">' + weights.map(function (x) { return '<col style="width:' + (x / tw * 100).toFixed(2) + '%">'; }).join('') + '</colgroup>';
-    var bandMain = '<div class="g2-b1"><table class="g2-t g2-main">' + colgroup + '<tbody>' +
-      '<tr class="g2-h"><th class="g2-lb">الأسبوع</th>' + main.map(function (i) { return '<th><b>' + weeks[i].number + '</b></th>'; }).join('') + '</tr>' +
-      '<tr class="g2-dr"><th class="g2-lb">التاريخ</th>' + main.map(function (i) { return '<td class="g2-dt">' + cellDate(i) + '</td>'; }).join('') + '</tr>' +
-      '<tr class="g2-er"><th class="g2-lb">البرامج والفعاليات</th>' + main.map(function (i) {
-        var w = weeks[i], items = byWeek[i];
-        if (!items.length) return '<td class="g2-ev g2-none">لا برامج تبدأ في هذا الأسبوع</td>';
-        return '<td class="g2-ev"><ul>' + items.map(function (r) {
-          var p = r.p, later = r.e > w.end_date ? '<em>حتى ' + (+r.e.slice(8, 10)) + '/' + (+r.e.slice(5, 7)) + '</em>' : '';
-          return '<li><i style="background:' + planColor(p.plan_id) + '"></i><b>' + esc(p.name) + '</b>' + later +
-            '<span class="ow">' + esc(ownerName(p)) + '</span></li>';
-        }).join('') + '</ul></td>';
-      }).join('') + '</tr></tbody></table></div>';
+    function mainTable(idxs) {
+      var weights = idxs.map(function (i) { return 3.1 + Math.min(byWeek[i].length, 12) * .5; });
+      var tw = weights.reduce(function (a, b) { return a + b; }, 0);
+      var colgroup = '<colgroup><col class="g2-cl">' + weights.map(function (x) { return '<col style="width:' + (x / tw * 100).toFixed(2) + '%">'; }).join('') + '</colgroup>';
+      return '<div class="g2-b1"><table class="g2-t g2-main">' + colgroup + '<tbody>' +
+        '<tr class="g2-h"><th class="g2-lb">الأسبوع</th>' + idxs.map(function (i) { return '<th><b>' + weeks[i].number + '</b></th>'; }).join('') + '</tr>' +
+        '<tr class="g2-dr"><th class="g2-lb">التاريخ</th>' + idxs.map(function (i) { return '<td class="g2-dt">' + cellDate(i) + '</td>'; }).join('') + '</tr>' +
+        '<tr class="g2-er"><th class="g2-lb">البرامج والفعاليات</th>' + idxs.map(function (i) {
+          var w = weeks[i], items = byWeek[i];
+          if (!items.length) return '<td class="g2-ev g2-none">لا برامج تبدأ في هذا الأسبوع</td>';
+          return '<td class="g2-ev"><ul>' + items.map(function (r) {
+            var p = r.p, later = r.e > w.end_date ? '<em>حتى ' + (+r.e.slice(8, 10)) + '/' + (+r.e.slice(5, 7)) + '</em>' : '';
+            return '<li><i style="background:' + planColor(p.plan_id) + '"></i><b>' + esc(p.name) + '</b>' + later +
+              '<span class="ow">' + esc(ownerName(p)) + '</span></li>';
+          }).join('') + '</ul></td>';
+        }).join('') + '</tr></tbody></table></div>';
+    }
+    /* توزيع الأسابيع على صفحات متتابعة بحسب كثافة البرامج */
+    var wt = main.map(function (i) { return 1.5 + byWeek[i].length; });
+    var totalW = wt.reduce(function (a, b) { return a + b; }, 0), groups = [], cur = [], acc = 0;
+    main.forEach(function (i, k) {
+      cur.push(i); acc += wt[k];
+      var target = totalW / pages * (groups.length + 1);
+      if (groups.length < pages - 1 && acc >= target && k < main.length - 1) { groups.push(cur); cur = []; }
+    });
+    if (cur.length) groups.push(cur);
 
     var bandRest = '';
     if (rest.length) {
@@ -229,16 +241,20 @@
     }
     var f0 = weeks[0].start_date, l0 = weeks[weeks.length - 1].end_date;
     var fy = f0.slice(0, 4), ly = l0.slice(0, 4);
-    return '<section class="sr-pg g2"><div class="g2-in">' +
-      '<header class="g2-hd">' +
+    var header = '<header class="g2-hd">' +
       '<div class="g2-sc"><b>وزارة التعليم</b><span>متوسطة لبيد بن ربيعة</span><small>الخطط الذكية</small></div>' +
       '<div class="g2-ti"><h1>الخطة الفصلية للبرامج والفعاليات</h1>' +
       '<div class="g2-chips"><span class="g2-chip">' + TERM_NAMES[term] + '</span><span class="g2-chip">العام الدراسي 1448هـ (' + (fy === ly ? fy : fy + ' – ' + ly) + 'م)</span></div>' +
       '<p>من ' + longDate(f0) + ' إلى ' + longDate(l0) + ' · ' + weeks.length + ' أسبوعًا دراسيًا</p></div>' +
       '<div class="g2-st"><div><b>' + allItems.length + '</b><span>برنامجًا</span></div><div><b>' + weeks.length + '</b><span>أسبوعًا</span></div><small>تاريخ الإصدار: ' + longDate(todayISO()) + '</small></div>' +
-      '</header>' + bandMain + bandRest + notes +
-      '<div class="g2-ft"><div class="sr-lgs">' + legend(allItems) + '</div><span>يظهر كل برنامج في أسبوع بدايته، وتحته اسم المنفذ، ولونه يدل على الخطة' + (data.merged ? ' · دُمج ' + data.merged + ' برنامج متكرر' : '') + '</span></div>' +
-      '</div></section>';
+      '</header>';
+    var header2 = '<header class="g2-hd2"><b>متوسطة لبيد بن ربيعة</b><span>الخطة الفصلية للبرامج والفعاليات · ' + TERM_NAMES[term] + ' · 1448هـ (تابع)</span></header>';
+    return groups.map(function (g, pi) {
+      var isLast = pi === groups.length - 1;
+      return '<section class="sr-pg g2"><div class="g2-in">' + (pi === 0 ? header : header2) + mainTable(g) + (isLast ? bandRest + notes : '') +
+        '<div class="g2-ft"><div class="sr-lgs">' + legend(allItems) + '</div><span>يظهر كل برنامج في أسبوع بدايته، وتحته اسم المنفذ، ولونه يدل على الخطة' + (data.merged ? ' · دُمج ' + data.merged + ' برنامج متكرر' : '') + (groups.length > 1 ? ' · صفحة ' + (pi + 1) + ' من ' + groups.length : '') + '</span></div>' +
+        '</div></section>';
+    }).join('');
   }
 
   var CSS = '' +
@@ -248,13 +264,13 @@
     '.sr-bar button,.sr-bar select{font:inherit;font-size:.85rem;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}' +
     '.sr-bar button.p{background:#f0b429;color:#2b2000;font-weight:700}.sr-bar button.x{background:#ffffff22;color:#fff}' +
     '.sr-bar select{background:#fff;color:#14263a}' +
-    '.sr-pls{position:relative}.sr-pop{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:5;min-width:280px;max-width:86vw;background:#fff;color:#14263a;border-radius:10px;box-shadow:0 8px 28px #0004;padding:8px;font-size:.85rem}' +
+    '.sr-pls{position:relative}.sr-pop{position:fixed;z-index:100000;-webkit-transform:translateZ(0);min-width:280px;max-width:86vw;background:#fff;color:#14263a;border-radius:10px;box-shadow:0 8px 28px #0004;padding:8px;font-size:.85rem}' +
     '.sr-pop[hidden]{display:none}.sr-pop label{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer}.sr-pop label:hover{background:#eef6f6}' +
     '.sr-pop label i{width:10px;height:10px;border-radius:50%;flex:none}.sr-pop input{accent-color:#0f8a94;width:16px;height:16px}' +
     '.sr-pa{display:flex;gap:6px;padding:2px 2px 8px;border-bottom:1px solid #dbe5e8;margin-bottom:4px}.sr-pa button{background:#eef6f6;color:#0f3d44;padding:5px 10px;font-size:.78rem}' +
     '.sr-sc{position:relative;flex:none;overflow:hidden}.sr-sc>.sr-pg{position:absolute;top:0;right:0;transform-origin:top right;margin:0}' +
     '.sr-zm{display:none;gap:6px}.sr-body{overflow-x:auto}' +
-    '.sr-bar{z-index:20}.sr-pop{z-index:30;max-height:62vh;overflow:auto}' +
+    '.sr-bar{z-index:20}.sr-pop{max-height:62vh;overflow:auto}.sr-body{position:relative;z-index:0;isolation:isolate}' +
     '@media (max-width:640px){.sr-zm{display:inline-flex}.sr-body{align-items:flex-start!important}.sr-bar{padding:8px 10px;gap:8px}.sr-bar b{flex:1 0 100%;font-size:.95rem}.sr-bar button,.sr-bar select{font-size:.8rem;padding:7px 10px}.sr-bar select{max-width:48%}.sr-pop{position:fixed;top:auto;inset-inline:10px;max-width:none;min-width:0;bottom:10px;max-height:70vh}}' +
     '.sr-body{padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}' +
     '.sr-pg{width:297mm;height:209mm;box-sizing:border-box;padding:4.5mm 7mm 3.5mm;background:#fff;color:#14263a;display:flex;flex-direction:column;box-shadow:0 2px 14px #0002;page-break-after:always;overflow:hidden}' +
@@ -288,6 +304,7 @@
     '.g2-st{display:flex;flex-wrap:wrap;gap:1.6mm;text-align:center;align-content:center}.g2-st div{flex:1;background:#fff;border:.25mm solid #cdd9d6;border-radius:2mm;padding:.8mm 2mm}' +
     '.g2-st b{display:block;font-size:15pt;color:#1f6f63;line-height:1.1}.g2-st div span{font-size:7.5pt;color:#4b6073}.g2-st small{width:100%;font-size:7pt;color:#6b7f90;text-align:center}' +
     '.g2-measure .g2-b1{flex:none!important}.g2-measure .g2-main{height:auto!important}' +
+    '.g2-hd2{display:flex;align-items:center;gap:4mm;background:#eeeeee;border-radius:2.5mm;border-inline-start:6mm solid #a69a7c;padding:2.2mm 4mm;margin-bottom:2mm}.g2-hd2 b{font-size:11pt;color:#1f6f63}.g2-hd2 span{font-size:8.5pt;color:#4b6073}' +
     '.g2-b1{flex:1 1 auto!important;display:flex;min-height:0}' +
     '.g2-t{width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl;font-size:8pt}' +
     '.g2-main{height:100%}.g2-t+.g2-restn,.g2-rest{margin-top:1.5mm}' +
@@ -312,6 +329,7 @@
     'body.sr-open>*:not(#' + ID + '){display:none!important}' +
     '#' + ID + '{position:static;background:#fff;overflow:visible}.sr-bar{display:none}' +
     '.sr-body{padding:0;gap:0;display:block}.sr-pg{box-shadow:none;margin:0;width:297mm;height:209.5mm}' +
+    '.sr-pop{display:none!important}' +
     '.sr-sc{width:auto!important;height:auto!important;overflow:visible;position:static}.sr-sc>.sr-pg{position:static!important;transform:none!important}' +
     '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
 
@@ -359,14 +377,33 @@
     var setSel = function (arr) { SELPLANS = arr.length === plans.length ? null : arr; label(); drawPop(); draw(); };
     pop.onchange = function () { setSel([].slice.call(pop.querySelectorAll('input:checked')).map(function (i) { return i.value; })); };
     pop.onclick = function (e) { var b = e.target.closest('[data-all]'); if (b) setSel(b.getAttribute('data-all') === '1' ? plans.map(function (x) { return String(x.id); }) : []); };
-    plb.onclick = function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; plb.setAttribute('aria-expanded', String(!pop.hidden)); };
-    ov.addEventListener('click', function (e) { if (!e.target.closest('.sr-pls')) { pop.hidden = true; plb.setAttribute('aria-expanded', 'false'); } });
+    ov.appendChild(pop);
+    plb.onclick = function (e) {
+      e.stopPropagation();
+      pop.hidden = !pop.hidden;
+      plb.setAttribute('aria-expanded', String(!pop.hidden));
+      if (!pop.hidden && window.innerWidth > 640) {
+        var r = plb.getBoundingClientRect();
+        pop.style.top = (r.bottom + 6) + 'px';
+        pop.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+        pop.style.left = 'auto';
+      }
+    };
+    ov.addEventListener('click', function (e) { if (!e.target.closest('.sr-pls') && !e.target.closest('#sr-pop')) { pop.hidden = true; plb.setAttribute('aria-expanded', 'false'); } });
     var mdl = ov.querySelector('#sr-model');
     mdl.value = String(model || 1);
     var draw = function () { ov.querySelector('#sr-body').innerHTML = (+mdl.value === 2 ? reportHTML2 : reportHTML)(+sel.value); };
     sel.onchange = draw; mdl.onchange = draw;
     var draw0 = draw;
-    draw = function () { draw0(); fit(); scalePages(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); scalePages(); }); };
+    draw = function () {
+      var body = ov.querySelector('#sr-body');
+      if (+mdl.value === 2) {
+        var n = 1, z;
+        do { body.innerHTML = reportHTML2(+sel.value, n); z = fit(); n++; } while (z < .85 && n <= 4);
+      } else { draw0(); fit(); }
+      scalePages();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); scalePages(); });
+    };
     sel.onchange = draw; mdl.onchange = draw;
     ZM = 1;
     ov.querySelector('#sr-zi').onclick = function () { ZM = Math.min(4, ZM * 1.4); scalePages(); };
@@ -408,6 +445,7 @@
 
   /* يضغط محتوى النموذج الثاني تدريجيًا حتى يتسع في الصفحة فلا يتداخل مع التذييل أو يُقص */
   function fit() {
+    var minZ = 1;
     document.querySelectorAll('#' + ID + ' .g2').forEach(function (pg) {
       var inn = pg.querySelector('.g2-in');
       if (!inn) return;
@@ -416,10 +454,12 @@
       inn.style.height = 'auto';
       var cs = getComputedStyle(pg), avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 16, z = .96, n = 0;
       inn.style.zoom = z;
-      while (inn.scrollHeight * z > avail && z > .5 && n++ < 40) { z -= .02; inn.style.zoom = z; }
+      while (inn.scrollHeight * z > avail && z > .35 && n++ < 70) { z -= .02; inn.style.zoom = z; }
+      if (z < minZ) minZ = z;
       inn.style.height = '';
       inn.classList.remove('g2-measure');
     });
+    return minZ;
   }
   window.addEventListener('beforeprint', fit);
   window.SP_semesterReportFit = fit;
