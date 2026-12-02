@@ -418,7 +418,14 @@
 
       /* 3) فريقا التخطيط والتنفيذ */
       var tPlan = plain5(pl.team_plan).map(member5);
-      if (!tPlan.length) tPlan = [{ name: 'مدير المدرسة', role: 'رئيس فريق التخطيط' }, { name: 'وكيل المدرسة', role: 'عضو' }, { name: 'منسق الخطط الذكية', role: 'منسق التخطيط' }, { name: coord, role: 'منسق الخطة' }];
+      if (!tPlan.length) {
+        var by = function (re, role, fb) { var ns = window.CD_byRole ? window.CD_byRole(re) : []; return ns.length ? ns.map(function (n) { return { name: n, role: role }; }) : [{ name: fb, role: role + ' — لم يُحدَّد المكلّف بعد' }]; };
+        tPlan = by(/مدير\s*(ال)?مدرسة/, 'مدير المدرسة', 'مدير المدرسة')
+          .concat(by(/وكيل.*(الشؤون|شؤون)\s*التعليمية|وكيل\s*(ال)?مدرسة/, 'وكيل المدرسة للشؤون التعليمية', 'وكيل المدرسة للشؤون التعليمية'))
+          .concat(by(/منسق\s*الخطط\s*الذكية/, 'منسق الخطط الذكية', 'منسق الخطط الذكية'))
+          .concat([{ name: coord, role: 'منسق الخطة' }]);
+        var sn = {}; tPlan = tPlan.filter(function (m) { var k = m.name + m.role; return sn[k] ? false : (sn[k] = 1); });
+      }
       var tExec = plain5(pl.team_exec).map(member5);
       var execAuto = !tExec.length;
       if (execAuto) tExec = execs.filter(function (e) { return e.n !== 'غير محدد'; }).map(function (e) { return { name: e.n, role: 'منفذ — ' + e.t + ' ' + (e.t === 1 ? 'برنامج' : 'برامج') }; });

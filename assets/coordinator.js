@@ -500,7 +500,7 @@ function planDialog(id){const isNew=id==null,pl=isNew?{name:'',desc:'',owner:'',
       else{await write({type:'plan-edit',planId:pl.id,name:f.name,fields:f});close();toast('حُفظت الخطة')}}
     catch(er){e.target.disabled=false;e.target.textContent=isNew?'إضافة الخطة':'حفظ';$('#pl-err').textContent=er.message||'تعذّر الحفظ'}}}
 // متاحة لصفحات الخطط التعريفية
-window.CD_planDialog=planDialog;window.CD_avatar=(n,s)=>avatar(n,s);window.CD_role=n=>(PEOPLE[n]&&PEOPLE[n].role)||'';
+window.CD_planDialog=planDialog;window.CD_avatar=(n,s)=>avatar(n,s);window.CD_role=n=>(PEOPLE[n]&&PEOPLE[n].role)||'';window.CD_byRole=re=>Object.keys(PEOPLE).filter(n=>re.test(PEOPLE[n].role||''));
 
 /* ---------- صفحة إدارة الخطة (تُفتح من أيقونة أعلى الموقع) ---------- */
 const pageHead=()=>''; // الوصف صار في رأس الصفحة الموحّد
