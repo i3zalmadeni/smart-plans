@@ -354,6 +354,10 @@
     return '<span class="g5-ini">' + esc(String(name).charAt(0)) + '</span>';
   }
 
+  function outs5(p) {
+    var a = String(p.required_evidence || p.indicator || '').split(/[؛;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="g5-na">—</span>';
+  }
   function reportHTML5() {
     var today = todayISO();
     var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null && (!SELPLANS || SELPLANS.indexOf(String(x.id)) >= 0); });
@@ -398,7 +402,9 @@
         '</div></div>');
 
       /* 2) نبذة وأهداف وإحصائيات */
-      var goals = plain5(pl.goals), desc = String(pl.desc || '').trim();
+      var goals = plain5(pl.goals);
+      if (!goals.length) { var gs = {}; progs.forEach(function (x) { var g = String(x.p.goal || '').trim(); if (g && !gs[g]) { gs[g] = 1; goals.push(g); } }); }
+      var desc = String(pl.desc || '').trim();
       var ring = '<svg class="g4-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#dfe9e7" stroke-width="3.6"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#1f7a6c" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="' + pct + ' 100" transform="rotate(-90 18 18)"/><text x="18" y="21.2" text-anchor="middle" font-size="9" font-weight="800" fill="#1f6f63">' + pct + '%</text></svg>';
       var tile = function (n, l, c) { return '<div class="g4-tl' + (c ? ' ' + c : '') + '"><b>' + n + '</b><span>' + l + '</span></div>'; };
       var execMap = {};
@@ -411,7 +417,9 @@
         '<div class="g5-card g5-st"><h3>إحصائيات الخطة</h3><div class="g5-stg">' + ring + '<div class="g5-tls">' + tile(progs.length, 'برنامجًا') + tile(doneN, 'منفذة', 'ok') + tile(todoN, 'غير منفذة', 'wr') + tile(execs.length, 'منفذًا') + '</div></div></div></div></div>');
 
       /* 3) فريقا التخطيط والتنفيذ */
-      var tPlan = plain5(pl.team_plan).map(member5), tExec = plain5(pl.team_exec).map(member5);
+      var tPlan = plain5(pl.team_plan).map(member5);
+      if (!tPlan.length) tPlan = [{ name: 'مدير المدرسة', role: 'رئيس فريق التخطيط' }, { name: 'وكيل المدرسة', role: 'عضو' }, { name: 'منسق الخطط الذكية', role: 'منسق التخطيط' }, { name: coord, role: 'منسق الخطة' }];
+      var tExec = plain5(pl.team_exec).map(member5);
       var execAuto = !tExec.length;
       if (execAuto) tExec = execs.filter(function (e) { return e.n !== 'غير محدد'; }).map(function (e) { return { name: e.n, role: 'منفذ — ' + e.t + ' ' + (e.t === 1 ? 'برنامج' : 'برامج') }; });
       var mcard = function (m) { return '<div class="g5-mb"><span class="g5-av sm">' + avatar5(m.name, 44) + '</span><div><b>' + esc(m.name) + '</b>' + (m.role ? '<em>' + esc(m.role) + '</em>' : '') + '</div></div>'; };
@@ -421,22 +429,31 @@
       pages.push(bar('فريق التخطيط وفريق التنفيذ') + '<div class="g5-two eq">' + teamBox('فريق التخطيط', tPlan) + teamBox('فريق التنفيذ', tExec, execAuto && tExec.length ? '<p class="g5-note">أُخذ فريق التنفيذ من منفذي برامج الخطة، ويمكن تحديده يدويًا من «ملف الخطة المفصّل».</p>' : '') + '</div>');
 
       /* 4) تحليل SWOT */
+      var doms = {}; progs.forEach(function (x) { if (x.p.domain) doms[x.p.domain] = 1; });
+      var domN = Object.keys(doms).length, lateN = progs.filter(function (x) { return x.tag === 'متأخر'; }).length, newN = progs.filter(function (x) { return x.tag === 'لم يبدأ'; }).length;
+      var top = execs[0], noEv = progs.filter(function (x) { return !String(x.p.required_evidence || '').trim(); }).length;
+      var auto = {
+        s: ['تنوع الخطة: ' + progs.length + ' برنامجًا تغطي ' + domN + ' مجالات', 'تعدد المنفذين (' + execs.length + ') وتوزع المسؤوليات بينهم', 'نسبة الإنجاز الحالية ' + pct + '% (' + doneN + ' منفذة)', 'وجود منسق مسؤول للخطة ومتابعة رقمية عبر الخطط الذكية', 'ارتباط البرامج بأهداف وشواهد تنفيذ محددة'],
+        w: [todoN + ' برنامجًا لم تنفذ بعد' + (newN ? ' (منها ' + newN + ' لم تبدأ)' : ''), lateN ? lateN + ' برنامجًا متأخرًا عن موعده' : 'احتمال التأخر مع تقارب مواعيد البرامج', top && top.t > 1 ? 'تركز العبء على ' + top.n + ' (' + top.t + ' برامج)' : 'اعتماد التنفيذ على عدد محدود من المنفذين', noEv ? noEv + ' برنامجًا بلا مخرجات موثقة' : 'الحاجة إلى توثيق الشواهد أولًا بأول'],
+        o: ['دعم الإدارة المدرسية للخطط والبرامج التطويرية', 'توظيف المنصات الرقمية (الخطط الذكية ومدرستي) في المتابعة والتوثيق', 'إمكانية الشراكة مع الجهات المجتمعية والمدارس المجاورة', 'استثمار نتائج التقويم الذاتي في توجيه التحسين'],
+        t: ['تزامن الأنشطة مع الاختبارات والإجازات وضيق الوقت المدرسي', 'تداخل مواعيد البرامج وازدحام الأسابيع الدراسية', 'ضعف الالتزام بتوثيق الشواهد في مواعيدها', 'محدودية القاعات والمرافق المتاحة للتنفيذ']
+      };
       var sw = function (k, title, cls) {
-        var a = plain5(pl['swot_' + k]);
+        var a = plain5(pl['swot_' + k]); if (!a.length) a = auto[k];
         return '<div class="g5-sw ' + cls + '"><h3><i>' + k.toUpperCase() + '</i>' + title + '</h3>' + (a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : empty(NEED)) + '</div>';
       };
       pages.push(bar('تحليل SWOT للخطة') + '<div class="g5-swg">' + sw('s', 'نقاط القوة', 's') + sw('w', 'نقاط الضعف', 'w') + sw('o', 'الفرص', 'o') + sw('t', 'التهديدات', 't') + '</div>');
 
       /* 5) برامج الخطة (جدول متتابع) */
-      var R = 13, chunks = [];
+      var R = 8, chunks = [];
       for (var i = 0; i < progs.length; i += R) chunks.push(progs.slice(i, i + R));
       if (!chunks.length) chunks.push([]);
       chunks.forEach(function (ch, ci) {
         pages.push(bar('برامج الخطة (' + progs.length + ')' + (chunks.length > 1 ? ' — ' + (ci + 1) + '/' + chunks.length : '')) +
-          '<table class="g5-pt"><colgroup><col class="a"><col><col class="c"><col class="d"><col class="e"></colgroup><thead><tr><th>#</th><th>اسم البرنامج</th><th>المنفذ</th><th>الفترة</th><th>الحالة</th></tr></thead><tbody>' +
+          '<table class="g5-pt"><colgroup><col class="a"><col><col class="c"><col class="d"><col class="e"><col class="f"></colgroup><thead><tr><th>#</th><th>اسم البرنامج</th><th>المنفذ</th><th>الفترة</th><th>الحالة</th><th>المخرجات المتوقعة</th></tr></thead><tbody>' +
           (ch.length ? ch.map(function (x, k) {
-            return '<tr><td class="g4-n">' + (ci * R + k + 1) + '</td><td class="g4-pn">' + esc(x.p.name) + '</td><td>' + esc(x.owner) + '</td><td class="g4-pw">' + when(x) + '</td><td>' + (x.done ? '<em class="g4-tg ok">منفذ</em>' : tag(x.tag)) + '</td></tr>';
-          }).join('') : '<tr><td colspan="5" class="g4-em">لا توجد برامج في هذه الخطة بعد</td></tr>') + '</tbody></table>');
+            return '<tr><td class="g4-n">' + (ci * R + k + 1) + '</td><td class="g4-pn">' + esc(x.p.name) + '</td><td>' + esc(x.owner) + '</td><td class="g4-pw">' + when(x) + '</td><td>' + (x.done ? '<em class="g4-tg ok">منفذ</em>' : tag(x.tag)) + '</td><td class="g5-out">' + outs5(x.p) + '</td></tr>';
+          }).join('') : '<tr><td colspan="6" class="g4-em">لا توجد برامج في هذه الخطة بعد</td></tr>') + '</tbody></table>');
       });
 
       /* 6) إحصائيات المنفذين */
@@ -457,10 +474,6 @@
         pages.push(bar('إحصائيات المنفذين (' + execs.length + ')' + (eps.length > 1 ? ' — ' + (pi + 1) + '/' + eps.length : '')) +
           (ep.length ? '<div class="g5-two eq">' + tb(a, pi * ER * 2) + (b.length ? tb(b, pi * ER * 2 + ER) : '') + '</div>' : empty('لا يوجد منفذون مسجلون في هذه الخطة.')));
       });
-
-      /* 7) المخرجات المتوقعة */
-      var outs = plain5(pl.outputs);
-      pages.push(bar('المخرجات المتوقعة للخطة') + (outs.length ? '<div class="g5-og">' + outs.map(function (o, k) { return '<div class="g5-ot"><b>' + (k + 1) + '</b><span>' + esc(o.replace(/^\s*\d+[.)-]\s*/, '')) + '</span></div>'; }).join('') + '</div>' : empty(NEED)));
 
       pages.forEach(function (html, k) {
         var cover = k === 0;
@@ -585,7 +598,7 @@
     '.g5-mg{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.g5-mb{display:flex;align-items:center;gap:3mm;background:#f6faf9;border:.25mm solid #dbe7e4;border-radius:2.5mm;padding:2mm 3mm}.g5-mb b{display:block;font-size:10pt;color:#14263a}.g5-mb em{font-style:normal;font-size:8.4pt;color:#4b6073}' +
     '.g5-swg{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.g5-sw{border-radius:3mm;border:.3mm solid;padding:3mm 5mm;min-height:66mm;box-sizing:border-box}.g5-sw h3{margin:0 0 2mm;font-size:12.5pt;display:flex;align-items:center;gap:3mm}.g5-sw h3 i{font-style:normal;width:9mm;height:9mm;border-radius:2mm;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12pt;font-weight:800}' +
     '.g5-sw ul{margin:0;padding:0 5mm 0 0;font-size:10pt;line-height:1.7;color:#14263a}.g5-sw.s{background:#eaf6f1;border-color:#9fd3bf}.g5-sw.s i{background:#1f7a6c}.g5-sw.w{background:#fdf0ec;border-color:#e8b4a6}.g5-sw.w i{background:#c0553a}.g5-sw.o{background:#eaf1fb;border-color:#a9c4e8}.g5-sw.o i{background:#2f6fb0}.g5-sw.t{background:#fdf6e3;border-color:#e7cf8f}.g5-sw.t i{background:#b8860b}' +
-    '.g5-pt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.4pt}.g5-pt col.a{width:10mm}.g5-pt col.c{width:50mm}.g5-pt col.d{width:34mm}.g5-pt col.e{width:26mm}.g5-pt th{background:#1f7a6c;color:#fff;padding:2mm 2mm;text-align:right;font-size:9pt}.g5-pt td{border:.2mm solid #d4dfdd;padding:1.9mm 2mm;vertical-align:middle;line-height:1.35}.g5-pt tbody tr:nth-child(even) td{background:#f7faf9}' +
+    '.g5-pt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.4pt}.g5-pt col.a{width:10mm}.g5-pt col.c{width:50mm}.g5-pt col.d{width:34mm}.g5-pt col.e{width:22mm}.g5-pt col.f{width:78mm}.g5-pt col.c{width:36mm}.g5-pt col.d{width:30mm}.g5-out ul{margin:0;padding:0 4mm 0 0;font-size:8.4pt;line-height:1.45}.g5-na{color:#8aa3a0}.g5-pt th{background:#1f7a6c;color:#fff;padding:2mm 2mm;text-align:right;font-size:9pt}.g5-pt td{border:.2mm solid #d4dfdd;padding:1.9mm 2mm;vertical-align:middle;line-height:1.35}.g5-pt tbody tr:nth-child(even) td{background:#f7faf9}' +
     '.g4-tg.ok{background:#1f7a6c}' +
     '.g5-et{flex:1;border-collapse:collapse;font-size:9.4pt;width:100%}.g5-et th{background:#1f7a6c;color:#fff;padding:1.8mm 2mm;font-size:8.6pt;text-align:right}.g5-et td{border:.2mm solid #d4dfdd;padding:1.8mm 2mm;vertical-align:middle}.g5-et tbody tr:nth-child(even) td{background:#f7faf9}.g5-nm{text-align:center;font-weight:800}.g5-nm.ok{color:#1f7a6c}.g5-nm.wr{color:#b36b05}.g5-en{font-weight:700;color:#14263a}' +
     '.g5-pb{display:inline-block;width:20mm;height:2.4mm;background:#dfe9e7;border-radius:2mm;vertical-align:middle;overflow:hidden}.g5-pb i{display:block;height:100%;background:#1f7a6c}.g5-et small{font-size:7.6pt;color:#4b6073;margin-inline-start:1.5mm}' +
