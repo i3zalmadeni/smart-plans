@@ -392,7 +392,7 @@
         '<div class="g5-cv-art" aria-hidden="true"><i></i><i></i><i></i></div>' +
         '<div class="g5-cv-tx">' +
         '<div class="g5-cv-top"><b>وزارة التعليم</b><span>متوسطة لبيد بن ربيعة</span><small>الخطط الذكية</small></div>' +
-        '<div class="g5-cv-mid"><span class="g5-cv-chip">ملف الخطة</span><h1>' + esc(pl.name) + '</h1><p>' + esc(pl.year || '1448هـ') + ' · العام الدراسي 1448هـ</p></div>' +
+        '<div class="g5-cv-mid"><span class="g5-cv-chip">ملف الخطة</span><h1>' + esc(pl.name) + '</h1><p>العام الدراسي 1448هـ</p></div>' +
         '<div class="g5-cv-bt"><div class="g5-who"><span class="g5-av">' + (coord === 'غير محدد' ? '<span class="g5-ini">—</span>' : avatar5(coord, 70)) + '</span><div><small>منسق الخطة</small><b>' + esc(coord) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
         '<div class="g5-cv-d"><small>تاريخ الإصدار</small><b>' + longDate(today) + '</b></div></div>' +
         '</div></div>');
