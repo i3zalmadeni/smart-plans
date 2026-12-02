@@ -342,6 +342,135 @@
     return out.length ? out.join('') : '<div class="sr-empty">لا توجد برامج للخطط المختارة في هذا الفصل.</div>';
   }
 
+  /* ---------- النموذج الخامس: ملف الخطة المتكامل ---------- */
+  function lines5(t) { return String(t || '').split(/\r?\n/).map(function (x) { return x.replace(/^[\s\-•*\d.)(]+\s*(?=\S)/, function (m) { return /^\s*[\-•*]/.test(m) ? '' : m; }).trim(); }).filter(Boolean); }
+  function plain5(t) { return String(t || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function member5(line) {
+    var m = line.split(/\s+[—–-]\s+|\s*—\s*/);
+    return { name: (m[0] || '').trim(), role: m.slice(1).join(' — ').trim() };
+  }
+  function avatar5(name, px) {
+    if (window.CD_avatar) return window.CD_avatar(name, px);
+    return '<span class="g5-ini">' + esc(String(name).charAt(0)) + '</span>';
+  }
+
+  function reportHTML5() {
+    var today = todayISO();
+    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null && (!SELPLANS || SELPLANS.indexOf(String(x.id)) >= 0); });
+    var out = [];
+    plans.forEach(function (pl) {
+      var seen = {}, progs = [];
+      (typeof P !== 'undefined' ? P : []).forEach(function (p) {
+        if (String(p.plan_id) !== String(pl.id) || p.status === 'ملغي') return;
+        var k = String(p.name || '').trim() + '|' + ownerName(p);
+        if (seen[k]) return;
+        seen[k] = 1;
+        var st = startOf(p), en = endOf(p) || st, state = progState(p), done = state === 'مكتمل', tag = '';
+        if (!done) tag = state === 'قيد التنفيذ' ? 'قيد التنفيذ' : (en && en < today ? 'متأخر' : 'لم يبدأ');
+        progs.push({ p: p, s: st, e: en, done: done, tag: tag, owner: ownerName(p) });
+      });
+      progs.sort(function (a, b) { return (a.s || '9999').localeCompare(b.s || '9999') || String(a.p.code).localeCompare(String(b.p.code)); });
+      if (!progs.length && !String(pl.desc || pl.goals || '').trim()) return;
+
+      var col = planColor(pl.id);
+      var coord = String(pl.owner || '').trim() || 'غير محدد';
+      var role = window.CD_role && coord !== 'غير محدد' ? window.CD_role(coord) : '';
+      var doneN = progs.filter(function (x) { return x.done; }).length, todoN = progs.length - doneN;
+      var pct = progs.length ? Math.round(doneN / progs.length * 100) : 0;
+      var starts = progs.map(function (x) { return x.s; }).filter(Boolean).sort(), ends = progs.map(function (x) { return x.e; }).filter(Boolean).sort();
+      var pS = starts[0] || '', pE = ends[ends.length - 1] || '';
+      var weeks = pS && pE ? Math.max(1, Math.ceil((new Date(pE) - new Date(pS)) / 604800000)) : 0;
+      var when = function (x) { return !x.s ? 'طوال العام' : (x.s === x.e ? dmy(x.s) : dmy(x.s) + ' – ' + dmy(x.e)); };
+      var pages = [];
+      var tag = function (t) { return t ? '<em class="g4-tg ' + (t === 'متأخر' ? 'late' : t === 'قيد التنفيذ' ? 'now' : 'new') + '">' + t + '</em>' : ''; };
+      var bar = function (title) { return '<header class="g5-bar"><b>' + title + '</b><span>' + esc(pl.name) + '</span></header>'; };
+      var empty = function (msg) { return '<p class="g5-empty">' + msg + '</p>'; };
+      var NEED = 'لم يُدخَل بعد — يُضاف من «تعديل الخطة ← ملف الخطة المفصّل».';
+
+      /* 1) الغلاف */
+      pages.push('<div class="g5-cover" style="--pc:' + col + '">' +
+        '<div class="g5-cv-art" aria-hidden="true"><i></i><i></i><i></i></div>' +
+        '<div class="g5-cv-tx">' +
+        '<div class="g5-cv-top"><b>وزارة التعليم</b><span>متوسطة لبيد بن ربيعة</span><small>الخطط الذكية</small></div>' +
+        '<div class="g5-cv-mid"><span class="g5-cv-chip">ملف الخطة</span><h1>' + esc(pl.name) + '</h1><p>' + esc(pl.year || '1448هـ') + ' · العام الدراسي 1448هـ</p></div>' +
+        '<div class="g5-cv-bt"><div class="g5-who"><span class="g5-av">' + (coord === 'غير محدد' ? '<span class="g5-ini">—</span>' : avatar5(coord, 70)) + '</span><div><small>منسق الخطة</small><b>' + esc(coord) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
+        '<div class="g5-cv-d"><small>تاريخ الإصدار</small><b>' + longDate(today) + '</b></div></div>' +
+        '</div></div>');
+
+      /* 2) نبذة وأهداف وإحصائيات */
+      var goals = plain5(pl.goals), desc = String(pl.desc || '').trim();
+      var ring = '<svg class="g4-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#dfe9e7" stroke-width="3.6"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#1f7a6c" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="' + pct + ' 100" transform="rotate(-90 18 18)"/><text x="18" y="21.2" text-anchor="middle" font-size="9" font-weight="800" fill="#1f6f63">' + pct + '%</text></svg>';
+      var tile = function (n, l, c) { return '<div class="g4-tl' + (c ? ' ' + c : '') + '"><b>' + n + '</b><span>' + l + '</span></div>'; };
+      var execMap = {};
+      progs.forEach(function (x) { var o = (execMap[x.owner] = execMap[x.owner] || { n: x.owner, t: 0, d: 0 }); o.t++; if (x.done) o.d++; });
+      var execs = Object.keys(execMap).map(function (k) { return execMap[k]; }).sort(function (a, b) { return b.t - a.t || a.n.localeCompare(b.n); });
+      pages.push(bar('نبذة عن الخطة وأهدافها') +
+        '<div class="g5-two"><div class="g5-card g5-wide"><h3>وصف الخطة</h3>' + (desc ? '<p class="g5-p">' + esc(desc) + '</p>' : empty(NEED)) +
+        '<h3>أهداف الخطة</h3>' + (goals.length ? '<ol class="g5-goals">' + goals.map(function (g) { return '<li>' + esc(g.replace(/^\s*\d+[.)-]\s*/, '')) + '</li>'; }).join('') + '</ol>' : empty(NEED)) + '</div>' +
+        '<div class="g5-side"><div class="g5-card"><h3>بيانات الخطة</h3><dl class="g5-dl"><dt>منسق الخطة</dt><dd>' + esc(coord) + '</dd><dt>العام</dt><dd>' + esc(pl.year || '1448هـ') + '</dd><dt>بداية الخطة</dt><dd>' + (pS ? longDate(pS) : 'غير محدد') + '</dd><dt>نهاية الخطة</dt><dd>' + (pE ? longDate(pE) : 'غير محدد') + '</dd><dt>المدة</dt><dd>' + (weeks ? weeks + ' أسبوعًا تقريبًا' : 'غير محدد') + '</dd></dl></div>' +
+        '<div class="g5-card g5-st"><h3>إحصائيات الخطة</h3><div class="g5-stg">' + ring + '<div class="g5-tls">' + tile(progs.length, 'برنامجًا') + tile(doneN, 'منفذة', 'ok') + tile(todoN, 'غير منفذة', 'wr') + tile(execs.length, 'منفذًا') + '</div></div></div></div></div>');
+
+      /* 3) فريقا التخطيط والتنفيذ */
+      var tPlan = plain5(pl.team_plan).map(member5), tExec = plain5(pl.team_exec).map(member5);
+      var execAuto = !tExec.length;
+      if (execAuto) tExec = execs.filter(function (e) { return e.n !== 'غير محدد'; }).map(function (e) { return { name: e.n, role: 'منفذ — ' + e.t + ' ' + (e.t === 1 ? 'برنامج' : 'برامج') }; });
+      var mcard = function (m) { return '<div class="g5-mb"><span class="g5-av sm">' + avatar5(m.name, 44) + '</span><div><b>' + esc(m.name) + '</b>' + (m.role ? '<em>' + esc(m.role) + '</em>' : '') + '</div></div>'; };
+      var teamBox = function (title, arr, note) {
+        return '<div class="g5-card"><h3>' + title + ' <span class="g5-cnt">' + arr.length + '</span></h3>' + (arr.length ? '<div class="g5-mg">' + arr.map(mcard).join('') + '</div>' : empty(NEED)) + (note || '') + '</div>';
+      };
+      pages.push(bar('فريق التخطيط وفريق التنفيذ') + '<div class="g5-two eq">' + teamBox('فريق التخطيط', tPlan) + teamBox('فريق التنفيذ', tExec, execAuto && tExec.length ? '<p class="g5-note">أُخذ فريق التنفيذ من منفذي برامج الخطة، ويمكن تحديده يدويًا من «ملف الخطة المفصّل».</p>' : '') + '</div>');
+
+      /* 4) تحليل SWOT */
+      var sw = function (k, title, cls) {
+        var a = plain5(pl['swot_' + k]);
+        return '<div class="g5-sw ' + cls + '"><h3><i>' + k.toUpperCase() + '</i>' + title + '</h3>' + (a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : empty(NEED)) + '</div>';
+      };
+      pages.push(bar('تحليل SWOT للخطة') + '<div class="g5-swg">' + sw('s', 'نقاط القوة', 's') + sw('w', 'نقاط الضعف', 'w') + sw('o', 'الفرص', 'o') + sw('t', 'التهديدات', 't') + '</div>');
+
+      /* 5) برامج الخطة (جدول متتابع) */
+      var R = 13, chunks = [];
+      for (var i = 0; i < progs.length; i += R) chunks.push(progs.slice(i, i + R));
+      if (!chunks.length) chunks.push([]);
+      chunks.forEach(function (ch, ci) {
+        pages.push(bar('برامج الخطة (' + progs.length + ')' + (chunks.length > 1 ? ' — ' + (ci + 1) + '/' + chunks.length : '')) +
+          '<table class="g5-pt"><colgroup><col class="a"><col><col class="c"><col class="d"><col class="e"></colgroup><thead><tr><th>#</th><th>اسم البرنامج</th><th>المنفذ</th><th>الفترة</th><th>الحالة</th></tr></thead><tbody>' +
+          (ch.length ? ch.map(function (x, k) {
+            return '<tr><td class="g4-n">' + (ci * R + k + 1) + '</td><td class="g4-pn">' + esc(x.p.name) + '</td><td>' + esc(x.owner) + '</td><td class="g4-pw">' + when(x) + '</td><td>' + (x.done ? '<em class="g4-tg ok">منفذ</em>' : tag(x.tag)) + '</td></tr>';
+          }).join('') : '<tr><td colspan="5" class="g4-em">لا توجد برامج في هذه الخطة بعد</td></tr>') + '</tbody></table>');
+      });
+
+      /* 6) إحصائيات المنفذين */
+      var maxT = Math.max.apply(null, execs.map(function (e) { return e.t; }).concat([1]));
+      var erow = function (e, k) {
+        var pc = e.t ? Math.round(e.d / e.t * 100) : 0;
+        return '<tr><td class="g4-n">' + (k + 1) + '</td><td class="g5-en"><span class="g5-av xs">' + (e.n === 'غير محدد' ? '<span class="g5-ini">—</span>' : avatar5(e.n, 30)) + '</span>' + esc(e.n) + '</td><td class="g5-nm">' + e.t + '</td><td class="g5-nm ok">' + e.d + '</td><td class="g5-nm wr">' + (e.t - e.d) + '</td>' +
+          '<td><span class="g5-pb"><i style="width:' + pc + '%"></i></span><small>' + pc + '%</small></td></tr>';
+      };
+      var ER = 9, eps = [];
+      for (var j = 0; j < execs.length; j += ER * 2) eps.push(execs.slice(j, j + ER * 2));
+      if (!eps.length) eps.push([]);
+      eps.forEach(function (ep, pi) {
+        var half = Math.ceil(ep.length / 2) || 0, a = ep.slice(0, ER), b = ep.slice(ER);
+        var tb = function (arr, base) {
+          return '<table class="g5-et"><thead><tr><th>#</th><th>المنفذ</th><th>البرامج</th><th>منفذة</th><th>غير منفذة</th><th>الإنجاز</th></tr></thead><tbody>' + arr.map(function (e, k) { return erow(e, base + k); }).join('') + '</tbody></table>';
+        };
+        pages.push(bar('إحصائيات المنفذين (' + execs.length + ')' + (eps.length > 1 ? ' — ' + (pi + 1) + '/' + eps.length : '')) +
+          (ep.length ? '<div class="g5-two eq">' + tb(a, pi * ER * 2) + (b.length ? tb(b, pi * ER * 2 + ER) : '') + '</div>' : empty('لا يوجد منفذون مسجلون في هذه الخطة.')));
+      });
+
+      /* 7) المخرجات المتوقعة */
+      var outs = plain5(pl.outputs);
+      pages.push(bar('المخرجات المتوقعة للخطة') + (outs.length ? '<div class="g5-og">' + outs.map(function (o, k) { return '<div class="g5-ot"><b>' + (k + 1) + '</b><span>' + esc(o.replace(/^\s*\d+[.)-]\s*/, '')) + '</span></div>'; }).join('') + '</div>' : empty(NEED)));
+
+      pages.forEach(function (html, k) {
+        var cover = k === 0;
+        out.push('<section class="sr-pg g2 g5' + (cover ? ' g5c' : '') + '" style="--pc:' + col + '"><div class="g2-in">' + html +
+          (cover ? '' : '<div class="g2-ft g5-ft"><span>' + esc(pl.name) + ' · ملف الخطة · ' + longDate(today) + '</span><span>صفحة ' + (k + 1) + ' من ' + pages.length + '</span></div>') + '</div></section>');
+      });
+    });
+    return out.length ? out.join('') : '<div class="sr-empty">لا توجد خطط مطابقة للاختيار.</div>';
+  }
+
   var CSS = '' +
     '#' + ID + '{position:fixed;inset:0;z-index:9999;background:#e9eef2;overflow:auto;font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;direction:rtl}' +
     '.sr-bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#0f3d44;color:#fff}' +
@@ -432,6 +561,36 @@
     '.g4-n{text-align:center;color:#6b7f90;padding-inline:0!important;white-space:nowrap}.g4-pn{font-weight:700;color:#14263a}.g4-po{color:#24425a}.g4-pw{color:#4b6073;font-size:8pt;direction:ltr;text-align:right}' +
     '.g4-em{text-align:center;color:#8aa3a0;padding:5mm!important}' +
     '.g4-tg{font-style:normal;font-size:6.8pt;border-radius:1mm;padding:.1mm 1.2mm;color:#fff;white-space:nowrap;direction:rtl;display:inline-block;margin-top:.4mm}.g4-tg.late{background:#b8434f}.g4-tg.now{background:#2f6fb0}.g4-tg.new{background:#8aa3a0}' +
+    '.g5c{padding:0!important}.g5c .g2-in{height:100%}' +
+    '.g5-cover{position:relative;display:flex;height:100%;background:#fff;overflow:hidden}' +
+    '.g5-cv-art{position:absolute;inset-block:0;inset-inline-start:0;width:38%;background:linear-gradient(160deg,var(--pc) 0%,#0f3d44 120%);overflow:hidden}' +
+    '.g5-cv-art i{position:absolute;border-radius:50%;background:#fff;opacity:.1}.g5-cv-art i:nth-child(1){width:150mm;height:150mm;inset-block-start:-40mm;inset-inline-start:-60mm}.g5-cv-art i:nth-child(2){width:90mm;height:90mm;inset-block-end:-20mm;inset-inline-end:-25mm;opacity:.14}.g5-cv-art i:nth-child(3){width:40mm;height:40mm;inset-block-start:90mm;inset-inline-end:14mm;opacity:.18}' +
+    '.g5-cv-tx{position:relative;margin-inline-start:auto;width:62%;box-sizing:border-box;padding:16mm 18mm 14mm 14mm;display:flex;flex-direction:column;justify-content:space-between;border-inline-start:2mm solid var(--pc)}' +
+    '.g5-cv-top{display:flex;flex-direction:column;line-height:1.4}.g5-cv-top b{font-size:11pt;color:#4b6073}.g5-cv-top span{font-size:18pt;font-weight:800;color:#1f6f63}.g5-cv-top small{font-size:9pt;color:#6b7f90}' +
+    '.g5-cv-chip{display:inline-block;background:var(--pc);color:#fff;font-weight:800;font-size:13pt;padding:1.6mm 7mm;border-radius:6mm}' +
+    '.g5-cv-mid h1{margin:6mm 0 4mm;font-size:34pt;line-height:1.3;color:#14263a}.g5-cv-mid p{margin:0;font-size:13pt;color:#4b6073}' +
+    '.g5-cv-bt{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-top:.4mm solid #d4dfdd;padding-top:5mm}.g5-cv-d small{display:block;font-size:8.5pt;color:#6b7f90}.g5-cv-d b{font-size:11pt;color:#14263a}' +
+    '.g5-who{display:flex;align-items:center;gap:4mm}.g5-who small{display:block;font-size:8.5pt;color:#6b7f90;font-weight:700}.g5-who b{display:block;font-size:13pt;color:#14263a}.g5-who em{font-style:normal;font-size:9pt;color:#4b6073}' +
+    '.g5-av{width:22mm;height:22mm;border-radius:50%;overflow:hidden;flex:none;background:#e3f1ef;border:.6mm solid var(--pc);display:flex;align-items:center;justify-content:center}.g5-av.sm{width:13mm;height:13mm;border-width:.4mm}.g5-av.xs{width:7mm;height:7mm;border-width:.3mm;display:inline-flex;vertical-align:middle;margin-inline-end:2mm}' +
+    '.g5-av img{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important;display:block}.g5-ini,.g5-av>span{font-size:15pt;font-weight:800;color:#1f6f63;display:flex;align-items:center;justify-content:center;width:100%;height:100%}.g5-av.xs .g5-ini,.g5-av.xs>span{font-size:8pt}.g5-av.sm .g5-ini,.g5-av.sm>span{font-size:11pt}' +
+    '.g5{background:#fff}.g5 .g2-in{padding:0}.g5-bar{display:flex;justify-content:space-between;align-items:center;background:#eeeeee;border-radius:2.5mm;border-inline-start:6mm solid var(--pc);padding:3mm 5mm;margin-bottom:4mm}.g5-bar b{font-size:16pt;color:#1f6f63}.g5-bar span{font-size:9.5pt;color:#4b6073;font-weight:700}' +
+    '.g5-two{display:flex;gap:4mm;align-items:flex-start}.g5-two.eq>*{flex:1;min-width:0}.g5-wide{flex:1.5}.g5-side{flex:1;display:flex;flex-direction:column;gap:4mm}.g5-side>*{width:100%;box-sizing:border-box}' +
+    '.g5-card{background:#fff;border:.3mm solid #cdd9d6;border-radius:3mm;padding:4mm 5mm;box-sizing:border-box}.g5-card h3{margin:0 0 2.2mm;font-size:12pt;color:#1f6f63;border-bottom:.3mm solid #e1ebe9;padding-bottom:1.6mm}.g5-card h3~h3{margin-top:5mm}' +
+    '.g5-p{margin:0;font-size:10.5pt;line-height:1.8;color:#24425a}.g5-goals{margin:0;padding:0;list-style:none;counter-reset:g}.g5-goals li{counter-increment:g;position:relative;padding:1.8mm 11mm 1.8mm 0;font-size:10.5pt;line-height:1.6;color:#14263a;border-bottom:.2mm dashed #dfe9e7}.g5-goals li::before{content:counter(g);position:absolute;inset-inline-start:0;top:1.6mm;width:7mm;height:7mm;border-radius:50%;background:var(--pc);color:#fff;font-weight:800;font-size:9pt;display:flex;align-items:center;justify-content:center}' +
+    '.g5-goals li{padding-inline-start:10mm;padding-inline-end:0}' +
+    '.g5-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2mm 5mm;font-size:10pt}.g5-dl dt{color:#6b7f90;font-weight:700}.g5-dl dd{margin:0;color:#14263a;font-weight:700}' +
+    '.g5-stg{display:flex;align-items:center;gap:4mm}.g5-stg .g4-ring{width:30mm;height:30mm}.g5-tls{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2.4mm}.g5-tls .g4-tl b{font-size:17pt}' +
+    '.g5-empty{margin:0;color:#8aa3a0;font-size:9.5pt;border:.3mm dashed #cdd9d6;border-radius:2mm;padding:4mm;text-align:center}.g5-note{margin:3mm 0 0;font-size:8pt;color:#6b7f90}' +
+    '.g5-cnt{background:var(--pc);color:#fff;border-radius:4mm;padding:0 3mm;font-size:9pt;margin-inline-start:2mm}' +
+    '.g5-mg{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.g5-mb{display:flex;align-items:center;gap:3mm;background:#f6faf9;border:.25mm solid #dbe7e4;border-radius:2.5mm;padding:2mm 3mm}.g5-mb b{display:block;font-size:10pt;color:#14263a}.g5-mb em{font-style:normal;font-size:8.4pt;color:#4b6073}' +
+    '.g5-swg{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.g5-sw{border-radius:3mm;border:.3mm solid;padding:3mm 5mm;min-height:66mm;box-sizing:border-box}.g5-sw h3{margin:0 0 2mm;font-size:12.5pt;display:flex;align-items:center;gap:3mm}.g5-sw h3 i{font-style:normal;width:9mm;height:9mm;border-radius:2mm;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12pt;font-weight:800}' +
+    '.g5-sw ul{margin:0;padding:0 5mm 0 0;font-size:10pt;line-height:1.7;color:#14263a}.g5-sw.s{background:#eaf6f1;border-color:#9fd3bf}.g5-sw.s i{background:#1f7a6c}.g5-sw.w{background:#fdf0ec;border-color:#e8b4a6}.g5-sw.w i{background:#c0553a}.g5-sw.o{background:#eaf1fb;border-color:#a9c4e8}.g5-sw.o i{background:#2f6fb0}.g5-sw.t{background:#fdf6e3;border-color:#e7cf8f}.g5-sw.t i{background:#b8860b}' +
+    '.g5-pt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.4pt}.g5-pt col.a{width:10mm}.g5-pt col.c{width:50mm}.g5-pt col.d{width:34mm}.g5-pt col.e{width:26mm}.g5-pt th{background:#1f7a6c;color:#fff;padding:2mm 2mm;text-align:right;font-size:9pt}.g5-pt td{border:.2mm solid #d4dfdd;padding:1.9mm 2mm;vertical-align:middle;line-height:1.35}.g5-pt tbody tr:nth-child(even) td{background:#f7faf9}' +
+    '.g4-tg.ok{background:#1f7a6c}' +
+    '.g5-et{flex:1;border-collapse:collapse;font-size:9.4pt;width:100%}.g5-et th{background:#1f7a6c;color:#fff;padding:1.8mm 2mm;font-size:8.6pt;text-align:right}.g5-et td{border:.2mm solid #d4dfdd;padding:1.8mm 2mm;vertical-align:middle}.g5-et tbody tr:nth-child(even) td{background:#f7faf9}.g5-nm{text-align:center;font-weight:800}.g5-nm.ok{color:#1f7a6c}.g5-nm.wr{color:#b36b05}.g5-en{font-weight:700;color:#14263a}' +
+    '.g5-pb{display:inline-block;width:20mm;height:2.4mm;background:#dfe9e7;border-radius:2mm;vertical-align:middle;overflow:hidden}.g5-pb i{display:block;height:100%;background:#1f7a6c}.g5-et small{font-size:7.6pt;color:#4b6073;margin-inline-start:1.5mm}' +
+    '.g5-og{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}.g5-ot{display:flex;gap:4mm;align-items:flex-start;background:#f6faf9;border:.3mm solid #cdd9d6;border-radius:3mm;padding:4mm 5mm}.g5-ot b{flex:none;width:9mm;height:9mm;border-radius:50%;background:var(--pc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11pt}.g5-ot span{font-size:11pt;line-height:1.6;color:#14263a}' +
+    '.g5-ft{display:flex;justify-content:space-between;margin-top:auto}' +
     '.sr-empty{background:#fff;padding:30px;border-radius:12px}' +
     '@media print{@page{size:A4 landscape;margin:0}' +
     'body.sr-open>*:not(#' + ID + '){display:none!important}' +
@@ -461,7 +620,7 @@
     ov.innerHTML = '<div class="sr-bar"><b>التقرير الفصلي للبرامج</b>' +
       '<select id="sr-term" aria-label="الفصل الدراسي"><option value="1">الفصل الدراسي الأول</option><option value="2">الفصل الدراسي الثاني</option></select>' +
       '<div class="sr-pls"><button type="button" class="x" id="sr-plb" aria-expanded="false"></button><div class="sr-pop" id="sr-pop" hidden></div></div>' +
-      '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option><option value="4">النموذج الرابع: تقرير الخطة</option></select>' +
+      '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option><option value="4">النموذج الرابع: تقرير الخطة</option><option value="5">النموذج الخامس: ملف الخطة المتكامل</option></select>' +
       '<span class="sr-zm"><button type="button" class="x" id="sr-zo" aria-label="تصغير">−</button><button type="button" class="x" id="sr-zi" aria-label="تكبير">+</button></span>' +
       '<button type="button" class="p" id="sr-print">طباعة / حفظ PDF</button>' +
       '<button type="button" class="x" id="sr-close" aria-label="إغلاق">إغلاق ✕</button></div>' +
@@ -508,7 +667,8 @@
       if (+mdl.value === 2) {
         var n = 1, z;
         do { body.innerHTML = reportHTML2(+sel.value, n); z = fit(); n++; } while (z < .85 && n <= 4);
-      } else if (+mdl.value === 4) { body.innerHTML = reportHTML4(+sel.value); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
+      } else if (+mdl.value === 5) { body.innerHTML = reportHTML5(); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
+      else if (+mdl.value === 4) { body.innerHTML = reportHTML4(+sel.value); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
       else { draw0(); fit(); }
       scalePages();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); scalePages(); });

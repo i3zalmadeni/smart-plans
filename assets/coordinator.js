@@ -472,13 +472,23 @@ function planDialog(id){const isNew=id==null,pl=isNew?{name:'',desc:'',owner:'',
    <div class="f"><label for="pl-own">منسق الخطة (المسؤول عنها)</label>${ownerSelect((pl.owner||'').trim(),'id="pl-own"')}</div>
    <div class="f"><label for="pl-year">العام / الفترة</label><input id="pl-year" value="${esc(pl.year||'1448هـ')}"></div>
    <div class="f full"><label for="pl-desc">وصف الخطة وهدفها</label><textarea id="pl-desc" placeholder="الهدف العام من الخطة ومجالها">${esc(pl.desc||'')}</textarea></div>
+   <details class="f full pl-file"><summary>ملف الخطة المفصّل (للتقرير «ملف الخطة المتكامل»)</summary><div class="cd-form" style="margin-top:8px">
+    <div class="f full"><label for="pl-goals">أهداف الخطة <small class="muted">(كل هدف في سطر)</small></label><textarea id="pl-goals" rows="4" placeholder="رفع نواتج التعلم…&#10;تحسين الممارسات…">${esc(pl.goals||'')}</textarea></div>
+    <div class="f"><label for="pl-tplan">فريق التخطيط <small class="muted">(سطر لكل عضو: الاسم — الدور)</small></label><textarea id="pl-tplan" rows="5" placeholder="محمد الغامدي — قائد الفريق">${esc(pl.team_plan||'')}</textarea></div>
+    <div class="f"><label for="pl-texec">فريق التنفيذ <small class="muted">(سطر لكل عضو: الاسم — الدور)</small></label><textarea id="pl-texec" rows="5" placeholder="إن تُرك فارغًا يُؤخذ من منفذي برامج الخطة">${esc(pl.team_exec||'')}</textarea></div>
+    <div class="f"><label for="pl-sw-s">نقاط القوة (SWOT) <small class="muted">(سطر لكل نقطة)</small></label><textarea id="pl-sw-s" rows="4">${esc(pl.swot_s||'')}</textarea></div>
+    <div class="f"><label for="pl-sw-w">نقاط الضعف</label><textarea id="pl-sw-w" rows="4">${esc(pl.swot_w||'')}</textarea></div>
+    <div class="f"><label for="pl-sw-o">الفرص</label><textarea id="pl-sw-o" rows="4">${esc(pl.swot_o||'')}</textarea></div>
+    <div class="f"><label for="pl-sw-t">التهديدات</label><textarea id="pl-sw-t" rows="4">${esc(pl.swot_t||'')}</textarea></div>
+    <div class="f full"><label for="pl-outs">المخرجات المتوقعة <small class="muted">(كل مخرج في سطر)</small></label><textarea id="pl-outs" rows="4">${esc(pl.outputs||'')}</textarea></div>
+   </div></details>
    <div class="f full"><label for="pl-pdf">ملف الخطة (PDF)</label><div class="pl-pdf">${pl.pdf&&pl.pdf.url?`<span class="pl-pdf-cur"><a href="${esc(pl.pdf.url)}" target="_blank" rel="noopener">${esc(pl.pdf.name||'ملف الخطة.pdf')}</a><label class="pl-pdf-rm"><input type="checkbox" id="pl-pdf-rm"> إزالة الملف</label></span>`:''}<input id="pl-pdf" type="file" accept="application/pdf,.pdf"><small class="muted">${pl.pdf&&pl.pdf.url?'اختر ملفًا جديدًا لاستبدال الحالي. ':''}يُحفظ الملف ويظهر في صفحة الخطة للاطلاع والتنزيل (حتى 25 ميجابايت).</small></div></div>
    <div class="f full"><label>لون الخطة</label><div class="pl-cols" role="radiogroup" aria-label="لون الخطة">${PCOLORS.map(([c,t])=>`<label class="pl-col" style="--b:var(--c${c}b);--f:var(--c${c}f)" title="${t}"><input type="radio" name="pl-color" value="${c}"${c===defc?' checked':''}><span></span>${t}</label>`).join('')}</div></div>
   </div><div class="cd-err" id="pl-err"></div>
   <div class="cd-ma"><span>${!isNew?(n?`<small class="muted">لحذف الخطة انقل برامجها (${n}) أو احذفها أولًا.</small>`:'<button class="btn cd-bad" id="pl-del">حذف الخطة</button>'):''}</span><span><button class="btn" data-x>إلغاء</button><button class="btn pri" id="pl-save">${isNew?'إضافة الخطة':'حفظ'}</button></span></div>`);
   const $=s=>m.querySelector(s);
   const del=$('#pl-del');if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='اضغط مجددًا لتأكيد الحذف';return}del.disabled=true;try{await write({type:'plan-remove',planId:pl.id,name:pl.name});D.mplan='all';saveUI();close();toast('حُذفت الخطة')}catch(e){$('#pl-err').textContent=e.message}};
-  $('#pl-save').onclick=async e=>{const f={name:$('#pl-name').value.trim().replace(/\s+/g,' '),owner:$('#pl-own').value.trim(),year:$('#pl-year').value.trim(),desc:$('#pl-desc').value.trim(),color:+((m.querySelector('[name=pl-color]:checked')||{}).value||0)};
+  $('#pl-save').onclick=async e=>{const f={name:$('#pl-name').value.trim().replace(/\s+/g,' '),owner:$('#pl-own').value.trim(),year:$('#pl-year').value.trim(),desc:$('#pl-desc').value.trim(),goals:$('#pl-goals').value.trim(),team_plan:$('#pl-tplan').value.trim(),team_exec:$('#pl-texec').value.trim(),swot_s:$('#pl-sw-s').value.trim(),swot_w:$('#pl-sw-w').value.trim(),swot_o:$('#pl-sw-o').value.trim(),swot_t:$('#pl-sw-t').value.trim(),outputs:$('#pl-outs').value.trim(),color:+((m.querySelector('[name=pl-color]:checked')||{}).value||0)};
     if(!f.name){$('#pl-err').textContent='اكتب اسم الخطة.';return}
     if(PL.some(x=>x.name===f.name&&String(x.id)!==String(pl.id))){$('#pl-err').textContent='توجد خطة بهذا الاسم.';return}
     const file=$('#pl-pdf').files[0];
