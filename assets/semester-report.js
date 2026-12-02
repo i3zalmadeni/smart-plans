@@ -295,7 +295,8 @@
       var span = pS && pE ? Math.max(1, Math.ceil((new Date(pE) - new Date(pS)) / 604800000)) : 0;
       var role = window.CD_role && coord !== 'غير محدد' ? window.CD_role(coord) : '';
       var av = coord === 'غير محدد' ? '<span class="g4-av0">—</span>' : (window.CD_avatar ? window.CD_avatar(coord, 64) : '<span class="g4-av0">' + esc(coord.charAt(0)) + '</span>');
-      var desc = String(pl.desc || '').trim();
+      var dm4 = {}; allP.forEach(function (x) { if (x.domain) dm4[x.domain] = (dm4[x.domain] || 0) + 1; });
+      var desc = String(pl.desc || '').trim() || planDesc(pl, allP, Object.keys(execs).length, Object.keys(dm4).sort(function (a, b) { return dm4[b] - dm4[a]; }));
       var info = '<section class="g4-info">' +
         '<div class="g4-who"><span class="g4-av">' + av + '</span><div><small>منسق الخطة</small><b>' + esc(coord) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
         '<div class="g4-ds"><small>وصف الخطة</small><p' + (desc ? '' : ' class="no"') + '>' + (desc ? esc(desc) : 'لم يُكتب وصف لهذه الخطة بعد.') + '</p></div>' +
@@ -358,6 +359,32 @@
     var a = String(p.required_evidence || p.indicator || '').split(/[؛;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
     return a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="g5-na">—</span>';
   }
+  var DOMX = {
+    'التعليم والتعلم': ['تطبيق استراتيجيات التدريس الحديثة والتعلم الإلكتروني', 'ضعف تفاوت أداء المعلمين في توظيف الاستراتيجيات خلال الحصص'],
+    'نواتج التعلم': ['ربط البرامج بنتائج الاختبارات الوطنية (نافس) والتقويم المستمر', 'تأخر ظهور أثر البرامج في نتائج الطلاب مقارنة بزمن الخطة'],
+    'الإدارة المدرسية': ['استثمار المنصات الرقمية في المتابعة وصنع القرار المبني على البيانات', 'كثرة المهام الإدارية المتزامنة على الفريق'],
+    'البيئة المدرسية': ['تحسين المرافق بالتعاون مع الإدارة والمدرسة المجاورة', 'محدودية الفناء والمرافق وتأخر الصيانة'],
+    'الشراكة المجتمعية': ['إبرام شراكات مع الجهات المجتمعية وأولياء الأمور', 'الاعتماد على التزام أطراف خارجية في المواعيد'],
+    'الأنشطة المدرسية': ['تنوع الأنشطة غير الصفية ونوادي الموهبة والإبداع', 'تزاحم الأنشطة مع الحصص والاختبارات'],
+    'التنمية المهنية': ['برامج التنمية المهنية والرخصة المهنية للمعلمين', 'ضيق وقت المعلمين لحضور البرامج التدريبية'],
+    'القيم والانضباط': ['تعزيز القيم والانضباط عبر برامج التحفيز والشراكة مع الأسرة', 'استمرار بعض سلوكيات الغياب والتأخر'],
+    'الأمن والسلامة': ['ترسيخ ثقافة السلامة وخطط الإخلاء والتدريب عليها', 'الحاجة إلى تجهيزات وصيانة دورية لأدوات السلامة']
+  };
+  function sitFacts(progs) {
+    var st = [], wk = [], seen = {};
+    progs.forEach(function (x) {
+      var t = String(x.p.need_desc || '').replace(/^\s*الوضع الوارد\s*[:：]\s*/, '').trim();
+      if (!t || seen[t] || /ورد في خانة/.test(t)) return; seen[t] = 1;
+      var short = t.split(/\s+/).slice(0, 14).join(' ');
+      if (/جزئي|تدني|لا (يوجد|تمتلك|توجد)|تفتقد|ضعف|قصور/.test(t)) wk.push(short); else st.push(short);
+    });
+    return { s: st.slice(0, 2), w: wk.slice(0, 3) };
+  }
+  function planDesc(pl, progs, execsN, domList) {
+    var d = domList.slice(0, 3).join(' و');
+    var t = 'تضم ' + progs.length + ' برنامجًا ينفذها ' + execsN + ' منفذين' + (d ? ' في مجالات ' + d : '') + '، لتحقيق أهداف «' + pl.name + '» ومتابعة أثرها في المدرسة.';
+    return t.split(/\s+/).slice(0, 30).join(' ');
+  }
   function reportHTML5() {
     var today = todayISO();
     var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null && (!SELPLANS || SELPLANS.indexOf(String(x.id)) >= 0); });
@@ -402,6 +429,8 @@
         '</div></div>');
 
       /* 2) نبذة وأهداف وإحصائيات */
+      var domCount = {}; progs.forEach(function (x) { if (x.p.domain) domCount[x.p.domain] = (domCount[x.p.domain] || 0) + 1; });
+      var domList = Object.keys(domCount).sort(function (a, b) { return domCount[b] - domCount[a]; });
       var goals = plain5(pl.goals);
       if (!goals.length) { var gs = {}; progs.forEach(function (x) { var g = String(x.p.goal || '').trim(); if (g && !gs[g]) { gs[g] = 1; goals.push(g); } }); }
       var desc = String(pl.desc || '').trim();
@@ -410,6 +439,7 @@
       var execMap = {};
       progs.forEach(function (x) { var o = (execMap[x.owner] = execMap[x.owner] || { n: x.owner, t: 0, d: 0 }); o.t++; if (x.done) o.d++; });
       var execs = Object.keys(execMap).map(function (k) { return execMap[k]; }).sort(function (a, b) { return b.t - a.t || a.n.localeCompare(b.n); });
+      if (!desc) desc = planDesc(pl, progs, execs.length, domList);
       pages.push(bar('نبذة عن الخطة وأهدافها') +
         '<div class="g5-two"><div class="g5-card g5-wide"><h3>وصف الخطة</h3>' + (desc ? '<p class="g5-p">' + esc(desc) + '</p>' : empty(NEED)) +
         '<h3>أهداف الخطة</h3>' + (goals.length ? '<ol class="g5-goals">' + goals.map(function (g) { return '<li>' + esc(g.replace(/^\s*\d+[.)-]\s*/, '')) + '</li>'; }).join('') + '</ol>' : empty(NEED)) + '</div>' +
@@ -439,11 +469,12 @@
       var doms = {}; progs.forEach(function (x) { if (x.p.domain) doms[x.p.domain] = 1; });
       var domN = Object.keys(doms).length, lateN = progs.filter(function (x) { return x.tag === 'متأخر'; }).length, newN = progs.filter(function (x) { return x.tag === 'لم يبدأ'; }).length;
       var top = execs[0], noEv = progs.filter(function (x) { return !String(x.p.required_evidence || '').trim(); }).length;
+      var sf = sitFacts(progs), topD = domList.slice(0, 3);
       var auto = {
-        s: ['تنوع الخطة: ' + progs.length + ' برنامجًا تغطي ' + domN + ' مجالات', 'تعدد المنفذين (' + execs.length + ') وتوزع المسؤوليات بينهم', 'نسبة الإنجاز الحالية ' + pct + '% (' + doneN + ' منفذة)', 'وجود منسق مسؤول للخطة ومتابعة رقمية عبر الخطط الذكية', 'ارتباط البرامج بأهداف وشواهد تنفيذ محددة'],
-        w: [todoN + ' برنامجًا لم تنفذ بعد' + (newN ? ' (منها ' + newN + ' لم تبدأ)' : ''), lateN ? lateN + ' برنامجًا متأخرًا عن موعده' : 'احتمال التأخر مع تقارب مواعيد البرامج', top && top.t > 1 ? 'تركز العبء على ' + top.n + ' (' + top.t + ' برامج)' : 'اعتماد التنفيذ على عدد محدود من المنفذين', noEv ? noEv + ' برنامجًا بلا مخرجات موثقة' : 'الحاجة إلى توثيق الشواهد أولًا بأول'],
-        o: ['دعم الإدارة المدرسية للخطط والبرامج التطويرية', 'توظيف المنصات الرقمية (الخطط الذكية ومدرستي) في المتابعة والتوثيق', 'إمكانية الشراكة مع الجهات المجتمعية والمدارس المجاورة', 'استثمار نتائج التقويم الذاتي في توجيه التحسين'],
-        t: ['تزامن الأنشطة مع الاختبارات والإجازات وضيق الوقت المدرسي', 'تداخل مواعيد البرامج وازدحام الأسابيع الدراسية', 'ضعف الالتزام بتوثيق الشواهد في مواعيدها', 'محدودية القاعات والمرافق المتاحة للتنفيذ']
+        s: ['تنوع الخطة: ' + progs.length + ' برنامجًا في ' + domN + ' مجالات أبرزها ' + topD.join(' و')].concat(sf.s.map(function (x) { return 'واقع المدرسة: ' + x; }), ['تعدد المنفذين (' + execs.length + ') وتوزع المسؤوليات', 'نسبة الإنجاز الحالية ' + pct + '% (' + doneN + ' منفذة) ومنسق مسؤول للخطة']).slice(0, 5),
+        w: sf.w.map(function (x) { return 'واقع المدرسة: ' + x; }).concat([todoN + ' برنامجًا لم تنفذ بعد' + (lateN ? ' (منها ' + lateN + ' متأخرة)' : ''), top && top.t > 1 ? 'تركز العبء على ' + top.n + ' (' + top.t + ' برامج)' : 'اعتماد التنفيذ على عدد محدود من المنفذين'], noEv ? [noEv + ' برنامجًا بلا مخرجات موثقة'] : []).slice(0, 5),
+        o: topD.map(function (d) { return (DOMX[d] || [])[0]; }).filter(Boolean).concat(['دعم الإدارة المدرسية واستثمار منصة الخطط الذكية في المتابعة والتوثيق']).slice(0, 5),
+        t: topD.map(function (d) { return (DOMX[d] || [])[1]; }).filter(Boolean).concat(['تزامن الأنشطة مع الاختبارات والإجازات وتداخل مواعيد البرامج']).slice(0, 5)
       };
       var sw = function (k, title, cls) {
         var a = plain5(pl['swot_' + k]); if (!a.length) a = auto[k];
