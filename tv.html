@@ -380,33 +380,60 @@ let tt;addEventListener('touchstart',e=>{tt=e.touches[0].clientX},{passive:true}
 
 /* ---------- تحميل البيانات الحية من قاعدة الخطط الذكية ---------- */
 const photoUrl=p=>p?CFG.supabaseUrl+'/storage/v1/object/public/public-photos/'+String(p).split('/').map(encodeURIComponent).join('/'):null;
+let SB=null;
+async function pageAll(q){let out=[],from=0;for(;;){const r=await q().range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)break;from+=1000}return out}
 async function load(){
  let docs=[],un=[];
  try{
   if(window.supabase&&CFG.supabaseUrl){
-   const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:false}});
-   const [a,b,c]=await Promise.all([
-    sb.from('sp_records').select('id,data').eq('col','executions').order('created_at',{ascending:true}),
-    sb.from('sp_records').select('id,data').eq('col','unplanned').order('created_at',{ascending:true}),
+   const sb=SB||(SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:false}}));
+   const [a,b,c]=await Promise.allSettled([
+    pageAll(()=>sb.from('sp_records').select('id,data').eq('col','executions').order('created_at',{ascending:true})),
+    pageAll(()=>sb.from('sp_records').select('id,data').eq('col','unplanned').order('created_at',{ascending:true})),
     sb.from('sp_executors_public').select('id,full_name,job_title_ar,photo_path')]);
-   if(!a.error)docs=(a.data||[]).map(r=>({id:r.id,...r.data})).filter(d=>d.kind==='coordinator');
-   if(!b.error)un=b.data||[];
-   if(!c.error)(c.data||[]).forEach(x=>{const o={id:x.id,name:x.full_name,title:x.job_title_ar||'',photo:photoUrl(x.photo_path)};DIR[x.id]=o;DIRN[norm(x.full_name)]=o});
+   if(a.status==='fulfilled')docs=a.value.map(r=>({id:r.id,...r.data})).filter(d=>d&&d.kind==='coordinator');
+   if(b.status==='fulfilled')un=b.value.filter(r=>r.data);
+   if(c.status==='fulfilled'&&!c.value.error)(c.value.data||[]).forEach(x=>{const o={id:x.id,name:x.full_name,title:x.job_title_ar||'',photo:photoUrl(x.photo_path)};DIR[x.id]=o;DIRN[norm(x.full_name)]=o});
   }
  }catch(e){console.warn('تعذّر تحميل البيانات الحية، يُعرض الأصل المحفوظ',e)}
  // ربط المنفذين بالمعرّفات التي يحفظها النظام: owner-link ثم المطابقة بالاسم
  for(const d of docs)if(d.type==='owner-link'&&d.from&&d.staff_id&&DIR[d.staff_id])DIRN[norm(d.from)]=DIR[d.staff_id];
  build(docs,un);
 }
+/* ---------- التحديث التلقائي: أي برنامج أو خطة أو تعديل يظهر دون إعادة فتح الرابط ---------- */
+let SIG='';
+const sig=()=>JSON.stringify([PLANS,PROGS,Object.keys(DIR).length]);
+const keyOf=s=>s?(s.k==='plan'?'plan:'+s.pl.id:s.k+':'+s.p.id):'';
+async function refresh(){
+ try{await load()}catch(e){console.warn(e);return}
+ const g=sig();if(g===SIG)return;SIG=g;
+ const k=keyOf(SL[cur]),pk=SL[cur]&&SL[cur].k==='plan'?null:SL[cur]&&SL[cur].p&&SL[cur].p.id;
+ makeSlides();$('#slides').innerHTML='';built.clear();
+ let i=SL.findIndex(s=>keyOf(s)===k);
+ if(i<0&&pk!=null&&INDEX.prog[pk]!=null)i=INDEX.prog[pk];
+ if(i<0)i=Math.min(cur,SL.length-1);
+ show(i,true);if($('#idx').classList.contains('on'))renderIdx($('#q').value);
+ const m=$('#msg');m.textContent='تم تحديث البرامج';m.style.display='block';setTimeout(()=>m.style.display='none',2500)}
+let rt;const soon=()=>{clearTimeout(rt);rt=setTimeout(refresh,1500)};
+function live(){
+ try{if(SB)SB.channel('tv-live').on('postgres_changes',{event:'*',schema:'public',table:'sp_records'},soon).subscribe()}catch(e){}
+ setInterval(refresh,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+}
 (async function(){
- await load();makeSlides();
- const u=new URL(location.href),ps=u.searchParams.get('p'),pl=u.searchParams.get('plan'),st=+u.searchParams.get('s')||0;AUTO=+u.searchParams.get('auto')||0;
- const byCode=PROGS.find(x=>String(x.code)===ps||String(x.id)===ps);
- try{await document.fonts.ready}catch(e){}
- if(byCode)show(INDEX.prog[byCode.id]+Math.max(0,Math.min(4,st-1)),true);
- else if(pl&&INDEX.plan[pl]!=null)show(INDEX.plan[pl],true);
- else{show(0,true);openIdx()}
- $('#ctl').classList.remove('off');setTimeout(()=>$('#ctl').classList.add('off'),3500);
+ try{
+  try{await load()}catch(e){console.warn(e)}
+  if(!PLANS.length)build([],[]);
+  makeSlides();SIG=sig();
+  const u=new URL(location.href),ps=u.searchParams.get('p'),pl=u.searchParams.get('plan'),st=+u.searchParams.get('s')||0;AUTO=+u.searchParams.get('auto')||0;
+  const byCode=PROGS.find(x=>String(x.code)===ps||String(x.id)===ps);
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  if(byCode)show(INDEX.prog[byCode.id]+Math.max(0,Math.min(4,st-1)),true);
+  else if(pl&&INDEX.plan[pl]!=null)show(INDEX.plan[pl],true);
+  else{show(0,true);openIdx()}
+  $('#ctl').classList.remove('off');setTimeout(()=>$('#ctl').classList.add('off'),3500);
+  live();
+ }catch(e){console.error(e);document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;background:#04141b;color:#fff;font-size:28px;z-index:99;text-align:center;padding:40px">تعذّر تحميل العرض.<br><small style="font-size:18px;opacity:.7">'+String(e&&e.message||e)+'</small></div>')}
 })();
 </script>
 </body>
