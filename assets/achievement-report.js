@@ -137,10 +137,12 @@
     var box = function (t, v, cls, n) { return has(v) ? '<div class="ac-bx ' + (cls || '') + '"><h4>' + t + '</h4><p>' + esc(clip(v, n)) + '</p></div>' : ''; };
     var html = head('تقرير إنجاز برنامج') +
       '<div class="ac-body ac-prog" style="--pc:' + o.col + '">' +
-      '<div class="ac-vis"><div class="ac-ph1">' + (hero ? '<img src="' + esc(imgSrc(hero)) + '" alt="" loading="eager">' + (has(hero.caption) ? '<span class="ac-cap">' + esc(clip(hero.caption, 50)) + '</span>' : '') : '<div class="ac-noimg">' + (it.done ? 'لم تُرفق صور للتنفيذ' : 'لم يُنفَّذ البرنامج بعد') + '</div>') + '</div>' +
-      (rest.length ? '<div class="ac-th n' + rest.length + '">' + rest.map(function (a, i) { return '<figure><img src="' + esc(imgSrc(a)) + '" alt="" loading="eager">' + (i === rest.length - 1 && more > 0 ? '<span class="ac-more" dir="ltr">+' + more + '</span>' : '') + '</figure>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="ac-info"><div class="ac-ttl"><div class="ac-ttl-r"><span class="ac-chip">' + esc(o.pl.name) + '</span><h1>' + esc(p.name) + '</h1>' +
-      '<div class="ac-meta">' + (p.code ? '<span>الرمز <b dir="ltr">' + esc(p.code) + '</b></span>' : '') + (p.domain ? '<span>المجال <b>' + esc(p.domain) + '</b></span>' : '') + (p.beneficiary ? '<span>الفئة <b>' + esc(p.beneficiary) + '</b></span>' : '') + tag(it) + '</div></div></div>' +
+      '<div class="ac-vis"><div class="ac-ph1">' + (hero ? '<img src="' + esc(imgSrc(hero)) + '" alt="" loading="eager">' : '<div class="ac-noimg">' + (it.done ? 'لم تُرفق صور للتنفيذ' : 'لم يُنفَّذ البرنامج بعد') + '</div>') + '</div><div class="ac-vgr"></div>' +
+      (hero ? '<span class="ac-cvb">صورة الغلاف</span>' : '') +
+      '<div class="ac-vt"><span class="ac-chip">' + esc(o.pl.name) + '</span><h1>' + esc(p.name) + '</h1>' +
+      '<div class="ac-meta">' + (p.code ? '<span>الرمز <b dir="ltr">' + esc(p.code) + '</b></span>' : '') + (p.domain ? '<span>المجال <b>' + esc(p.domain) + '</b></span>' : '') + (p.beneficiary ? '<span>الفئة <b>' + esc(p.beneficiary) + '</b></span>' : '') + tag(it) + '</div>' +
+      (rest.length ? '<div class="ac-th n' + rest.length + '">' + rest.map(function (a, i) { return '<figure><img src="' + esc(imgSrc(a)) + '" alt="" loading="eager">' + (i === rest.length - 1 && more > 0 ? '<span class="ac-more" dir="ltr">+' + more + '</span>' : '') + '</figure>'; }).join('') + '</div>' : '') + '</div></div>' +
+      '<div class="ac-info">' +
       '<div class="ac-row"><div class="ac-who2"><span class="ac-av">' + avatar(it.owner, 60) + '</span><div><small>منفذ البرنامج</small><b>' + esc(exName) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
       '<div class="ac-kvs">' + kv(dates.length > 1 ? 'تواريخ التنفيذ' : (it.done ? 'تاريخ التنفيذ' : 'الموعد المخطط'), it.done ? dates.join(' • ') : (p.planned_range || p.planned_text)) + kv('المكان', last.location || p.location) + kv('الوقت / المدة', last.time) + (has(ben) ? '<div class="ac-kv big"><small>المستفيدون</small><b>' + esc(ben) + '</b></div>' : '') + '</div></div>' +
       (has(goal) || has(p.indicator) ? '<div class="ac-two">' + box('الهدف', goal, '', 230) + box('مؤشر التنفيذ', p.indicator, '', 160) + '</div>' : '') +
@@ -270,6 +272,16 @@
     '.ac-pg.t1 .ac-th{height:21mm}.ac-pg.t1 .ac-bx.wide p{-webkit-line-clamp:4}.ac-pg.t1 .ac-bx p{-webkit-line-clamp:3}.ac-pg.t1 .ac-ttl h1{font-size:16.5pt}' +
     '.ac-pg.t2 .ac-th{height:16mm}.ac-pg.t2 .ac-bx.wide p{-webkit-line-clamp:3}.ac-pg.t2 .ac-bx p{-webkit-line-clamp:2;font-size:8.2pt;line-height:1.5}.ac-pg.t2 .ac-ttl h1{font-size:15pt}.ac-pg.t2 .ac-ph1{min-height:48mm}' +
     '.ac-pg.t3 .ac-th{display:none}.ac-pg.t3 .ac-bx p{-webkit-line-clamp:2}.ac-pg.t3 .ac-ph1{min-height:40mm}.ac-pg.t3 .ac-ttl h1{font-size:14pt}' +
+    '.ac-body.ac-prog{padding:0;gap:0;grid-template-columns:126mm 1fr}' +
+    '.ac-vis{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f8a94,#0d2b45);border-inline-end:1.4mm solid #f0b34a;display:block}' +
+    '.ac-vis .ac-ph1{position:absolute;inset:0;min-height:0;border:0;outline:0;box-shadow:none;border-radius:0;flex:none}' +
+    '.ac-vgr{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,43,69,.35) 0,rgba(13,43,69,0) 22%,rgba(13,43,69,0) 42%,rgba(13,43,69,.93) 100%)}' +
+    '.ac-cvb{position:absolute;top:4mm;right:4mm;background:#f0b34a;color:#2b2000;font-weight:800;font-size:8pt;padding:.8mm 3.4mm;border-radius:4mm;box-shadow:0 .6mm 2mm #0006}' +
+    '.ac-vt{position:absolute;left:0;right:0;bottom:0;padding:0 8mm 6mm;color:#fff}.ac-vt .ac-chip{background:#f0b34a;color:#2b2000}' +
+    '.ac-vt h1{margin:2mm 0 1.6mm;font-size:23pt;line-height:1.3;color:#fff;text-shadow:0 .4mm 2mm #0008}.ac-vt .ac-meta{color:#ffffffd0}.ac-vt .ac-meta b{color:#fff}.ac-vt .ac-th{margin-top:3.4mm}' +
+    '.ac-vt .ac-th{height:21mm}.ac-vt .ac-th figure{border:.6mm solid #fff;outline:0;box-shadow:0 .5mm 2mm #0006}' +
+    '.ac-info{padding:5mm 10mm 3mm 8mm}.ac-info .ac-row{grid-template-columns:1fr;gap:2.4mm}.ac-info .ac-kvs{grid-template-columns:repeat(4,1fr)}' +
+    '.ac-pg.t1 .ac-vt h1{font-size:19pt}.ac-pg.t1 .ac-vt .ac-th{height:17mm}.ac-pg.t2 .ac-vt h1{font-size:17pt}.ac-pg.t2 .ac-vt .ac-th{height:14mm}.ac-pg.t3 .ac-vt h1{font-size:15pt}' +
     '@media print{.sr-pg.ac-pg{width:297mm;height:209.5mm;margin:0;break-after:page;page-break-after:always}}';
   function ensureStyle() {
     if (document.getElementById('ac-style')) return;
