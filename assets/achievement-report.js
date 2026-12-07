@@ -22,6 +22,19 @@
   var ownerName = function (p) { var n = String(p.owner_name || '').trim(); return !n || /^[—\-–]+$/.test(n) ? 'غير محدد' : n; };
   var avatar = function (n, px) { return n === 'غير محدد' ? '<span class="ac-ini">—</span>' : (window.CD_avatar ? window.CD_avatar(n, px) : '<span class="ac-ini">' + esc(String(n).charAt(0)) + '</span>'); };
 
+  /* ---------- التواقيع الإلكترونية من النواة الرقمية (core_signatures) ---------- */
+  var SIG = {}, NEED = {};
+  function load() {
+    var sb = window.SP && window.SP.sb, miss = Object.keys(NEED).filter(function (k) { return !(k in SIG); });
+    if (!sb || !miss.length) return Promise.resolve(false);
+    var ids = miss.filter(function (k) { return NEED[k].staff_id; }), roles = miss.filter(function (k) { return NEED[k].role; });
+    return Promise.resolve(sb.rpc('core_signatures', { p_staff: ids, p_roles: roles })).then(function (r) {
+      (r && r.data || []).forEach(function (x) { SIG[x.key] = x; });
+      miss.forEach(function (k) { if (!(k in SIG)) SIG[k] = false; });
+      return true;
+    }).catch(function () { miss.forEach(function (k) { SIG[k] = false; }); return false; });
+  }
+
   /* ---------- الصلاحيات ---------- */
   function scope() {
     var sp = window.SP || {}, a = sp.access || {}, can = function (k) { try { return !!(sp.can && sp.can(k)); } catch (e) { return false; } };
@@ -133,7 +146,13 @@
     var goal = p.goal || p.standard_goal, ch = [last.challenges, last.corrective].filter(has).join('\n— ');
     var q = qrFor(p), coord = String(o.pl.owner || '').trim();
     var mgrs = window.CD_byRole ? window.CD_byRole(/مدير\s*(ال)?مدرسة/) : [], mgr = mgrs[0] || '';
-    var sig = function (t, n) { return '<div class="ac-sg"><small>' + t + '</small><b>' + esc(n || ' ') + '</b><i></i><span>التوقيع</span></div>'; };
+    var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    var sig = function (x) {
+      var key = x.staff_id && UUID.test(x.staff_id) ? x.staff_id : x.role;
+      if (key) NEED[key] = x.staff_id && UUID.test(x.staff_id) ? { staff_id: x.staff_id } : { role: x.role };
+      var r = key ? SIG[key] : null, nm = (r && r.name) || x.name || '';
+      return '<div class="ac-sg"><small>' + x.label + '</small><span class="im">' + (r && r.image ? '<img src="' + esc(r.image) + '" alt="توقيع ' + esc(nm) + '">' : '<i>التوقيع</i>') + '</span><b>' + esc(nm || ' ') + '</b>' + (r && r.job ? '<em>' + esc(r.job) + '</em>' : '') + '</div>';
+    };
     var ben = has(last.beneficiaries) ? (isNaN(Number(last.beneficiaries)) ? String(last.beneficiaries) : Number(last.beneficiaries).toLocaleString('ar-SA-u-nu-latn')) : '';
     var kv = function (k, v, cls) { return has(v) ? '<div class="ac-kv ' + (cls || '') + '"><small>' + k + '</small><b>' + esc(clip(v, 60)) + '</b></div>' : ''; };
     var box = function (t, v, cls, n) { return has(v) ? '<div class="ac-bx ' + (cls || '') + '"><h4>' + t + '</h4><p>' + esc(clip(v, n)) + '</p></div>' : ''; };
@@ -153,7 +172,7 @@
       box('النتائج والمخرجات', last.outputs, 'ok', 300) + '</div>' +
       (has(ch) ? box('التحديات والإجراءات التصحيحية', ch, 'wa', 260) : '') +
       '<div class="ac-aprv"><div class="ac-qrs"><div class="ac-qr">' + (q.svg ? q.svg : '') + '</div><div class="ac-qt"><b>صفحة البرنامج</b><span>امسح الباركود لفتحها في الموقع</span></div></div>' +
-      '<div class="ac-sgs">' + sig('منفذ البرنامج', exName) + sig('منسق الخطة', coord) + sig('مدير المدرسة', mgr) + '</div></div>' +
+      '<div class="ac-sgs">' + sig({ label: 'منفذ البرنامج', staff_id: last.executor_staff_id || p.owner_staff_id, name: exName }) + sig({ label: 'منسق الخطة', staff_id: o.pl.owner_staff_id, role: 'coordinator:smart_plans', name: coord }) + sig({ label: 'مدير المدرسة', role: 'principal', name: mgr }) + '</div></div>' +
       '<div class="ac-mft"><span>' + esc(o.pl.name) + ' · الخطط الذكية · ' + longDate(today()) + '</span><span>@@PG@@</span></div>' +
       '</div></div>';
     return { kind: 'prog', plan: o.pl.name, html: html };
@@ -297,6 +316,7 @@
     '.ac-ptl{background:#fff;border:.3mm solid #cdd9d6;border-inline-start:2mm solid var(--pc,#1f7a6c);border-radius:2.5mm;padding:1.8mm 4mm;box-shadow:0 .4mm 1.2mm #0d2b4514}.ac-ptl small{display:block;font-size:7.6pt;color:#6b7f90;font-weight:700}.ac-ptl b{display:block;font-size:15pt;color:#0d2b45;line-height:1.3}' +
     '.ac-kvs2{display:grid;grid-template-columns:1fr 1fr;gap:2mm;align-content:start}.ac-dr{align-items:start}.ac-info .ac-who2{margin:0}' +
     '.ac-pg.t1 .ac-ptl b{font-size:13pt}.ac-pg.t2 .ac-ptl b{font-size:12pt}.ac-pg.t3 .ac-ptl{padding:1mm 3mm}.ac-pg.t3 .ac-ptl b{font-size:11pt}' +
+    '.ac-sgs .ac-sg .im{display:flex;align-items:center;justify-content:center;height:11mm;margin:.6mm 0 .8mm;border-bottom:.3mm dashed #9fb4bf}.ac-sgs .ac-sg .im img{max-height:10.5mm;max-width:100%;object-fit:contain}.ac-sgs .ac-sg .im i{font-style:normal;font-size:7.6pt;color:#9fb4bf}.ac-sgs .ac-sg em{display:block;font-style:normal;font-size:7pt;color:#71859a}' +
     '@media print{.sr-pg.ac-pg{width:297mm;height:209.5mm;margin:0;break-after:page;page-break-after:always}}';
   function ensureStyle() {
     if (document.getElementById('ac-style')) return;
@@ -318,5 +338,5 @@
     });
   }
   window.addEventListener('beforeprint', fit);
-  window.SP_achievement = { html: html, models: MODELS, ensureStyle: ensureStyle, fit: fit };
+  window.SP_achievement = { html: html, models: MODELS, ensureStyle: ensureStyle, fit: fit, load: load };
 })();
