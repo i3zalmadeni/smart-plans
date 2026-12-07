@@ -151,7 +151,7 @@
       var key = x.staff_id && UUID.test(x.staff_id) ? x.staff_id : x.role;
       if (key) NEED[key] = x.staff_id && UUID.test(x.staff_id) ? { staff_id: x.staff_id } : { role: x.role };
       var r = key ? SIG[key] : null, nm = (r && r.name) || x.name || '';
-      return '<div class="ac-sg"><small>' + x.label + '</small><span class="im">' + (r && r.image ? '<img src="' + esc(r.image) + '" alt="توقيع ' + esc(nm) + '">' : '<i>التوقيع</i>') + '</span><b>' + esc(nm || ' ') + '</b>' + (r && r.job ? '<em>' + esc(r.job) + '</em>' : '') + '</div>';
+      return '<div class="ac-sg"><div class="ac-sgh"><span class="ac-av sg">' + avatar(nm || 'غير محدد', 44) + '</span><div><small>' + x.label + '</small><b>' + esc(nm || ' ') + '</b>' + (r && r.job ? '<em>' + esc(r.job) + '</em>' : '') + '</div></div><span class="im">' + (r && r.image ? '<img src="' + esc(r.image) + '" alt="توقيع ' + esc(nm) + '">' : '<i>التوقيع</i>') + '</span></div>';
     };
     var ben = has(last.beneficiaries) ? (isNaN(Number(last.beneficiaries)) ? String(last.beneficiaries) : Number(last.beneficiaries).toLocaleString('ar-SA-u-nu-latn')) : '';
     var kv = function (k, v, cls) { return has(v) ? '<div class="ac-kv ' + (cls || '') + '"><small>' + k + '</small><b>' + esc(clip(v, 60)) + '</b></div>' : ''; };
@@ -308,7 +308,7 @@
     '.ac-pg.t1 .ac-vt h1{font-size:19pt}.ac-pg.t1 .ac-vt .ac-th{height:17mm}.ac-pg.t2 .ac-vt h1{font-size:17pt}.ac-pg.t2 .ac-vt .ac-th{height:14mm}.ac-pg.t3 .ac-vt h1{font-size:15pt}' +
     '.ac-bx{padding:0;overflow:hidden;border-top:0!important;--rc:#0f5f6b}.ac-bx h4{margin:0;padding:1.5mm 3.2mm;background:linear-gradient(100deg,var(--rc),color-mix(in srgb,var(--rc) 70%,#fff));color:#fff;font-size:9.4pt;display:flex;align-items:center;gap:2mm}.ac-bx h4::before{content:"";width:2mm;height:2mm;background:#f0b34a;border-radius:.5mm;transform:rotate(45deg);flex:none}' +
     '.ac-bx p{margin:2.2mm 3.4mm 2.6mm;font-size:8.8pt;line-height:1.7}.ac-bx.ok{--rc:#1f7a50}.ac-bx.wa{--rc:#b8780b}.ac-bx.wide{--rc:#0d2b45}.ac-bx.wide p{font-size:9.2pt}' +
-    '.ac-aprv{margin-top:auto;flex:none;display:grid;grid-template-columns:1fr 62mm;gap:4mm;align-items:stretch;border-top:.4mm solid #cdd9d6;padding-top:2.6mm}' +
+    '.ac-aprv{margin-top:auto;flex:none;display:grid;grid-template-columns:1fr 50mm;gap:3mm;align-items:stretch;border-top:.4mm solid #cdd9d6;padding-top:2.6mm}' +
     '.ac-qrs{display:flex;align-items:center;gap:3mm;order:2}.ac-qrs .ac-qr{width:23mm;height:23mm}.ac-qrs .ac-qt b{font-size:9.4pt}.ac-qrs .ac-qt span{font-size:7.4pt}' +
     '.ac-sgs{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;order:1}.ac-sgs .ac-sg{width:auto;border:.3mm solid #d6e6ea;border-radius:2.5mm;background:#fff;padding:1.6mm 2mm;text-align:center}.ac-sgs .ac-sg small{font-size:8pt;color:#0f5f6b}.ac-sgs .ac-sg b{font-size:9pt;min-height:4.4mm}.ac-sgs .ac-sg i{margin:5mm 3mm 1mm}' +
     '.ac-mft{flex:none;display:flex;justify-content:space-between;font-size:7.2pt;color:#6b7f90;padding-top:1.6mm}' +
@@ -317,6 +317,8 @@
     '.ac-kvs2{display:grid;grid-template-columns:1fr 1fr;gap:2mm;align-content:start}.ac-dr{align-items:start}.ac-info .ac-who2{margin:0}' +
     '.ac-pg.t1 .ac-ptl b{font-size:13pt}.ac-pg.t2 .ac-ptl b{font-size:12pt}.ac-pg.t3 .ac-ptl{padding:1mm 3mm}.ac-pg.t3 .ac-ptl b{font-size:11pt}' +
     '.ac-sgs .ac-sg .im{display:flex;align-items:center;justify-content:center;height:11mm;margin:.6mm 0 .8mm;border-bottom:.3mm dashed #9fb4bf}.ac-sgs .ac-sg .im img{max-height:10.5mm;max-width:100%;object-fit:contain}.ac-sgs .ac-sg .im i{font-style:normal;font-size:7.6pt;color:#9fb4bf}.ac-sgs .ac-sg em{display:block;font-style:normal;font-size:7pt;color:#71859a}' +
+    '.ac-sgs .ac-sg .ac-sgh{display:flex;align-items:center;gap:2mm;text-align:right}.ac-sgs .ac-sg .ac-sgh>div{min-width:0;flex:1}.ac-av.sg{width:10.5mm;height:10.5mm;border-width:.35mm}.ac-sgs .ac-sg .im{height:8.5mm;margin-top:1mm}.ac-sgs .ac-sg .im img{max-height:8mm}.ac-sgs .ac-sg b{font-size:8.4pt;min-height:0;line-height:1.25}.ac-sgs .ac-sg small{font-size:7.4pt}' +
+    '.ac-sgs .ac-sg .ac-sgh{flex-direction:column;gap:.6mm;text-align:center}.ac-sgs .ac-sg .ac-sgh>div{flex:none}.ac-av.sg{width:9mm;height:9mm}.ac-sgs .ac-sg .im{height:8mm;margin-top:.8mm}.ac-sgs .ac-sg em{font-size:6.6pt}' +
     '@media print{.sr-pg.ac-pg{width:297mm;height:209.5mm;margin:0;break-after:page;page-break-after:always}}';
   function ensureStyle() {
     if (document.getElementById('ac-style')) return;
