@@ -889,6 +889,7 @@
         body.innerHTML = window.SP_achievement.html(+mdl.value, +sel.value, chosen(), ov.querySelector('#sr-dn').checked);
         body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; });
         window.SP_achievement.fit();
+        window.SP_achievement.load().then(function (ch) { if (ch && document.getElementById(ID)) draw(); });
       } else if (+mdl.value === 2) {
         var n = 1, z;
         do { body.innerHTML = reportHTML2(+sel.value, n); z = fit(); n++; } while (z < .85 && n <= 4);
