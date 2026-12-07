@@ -145,11 +145,13 @@
       '<div class="ac-meta">' + (p.code ? '<span>الرمز <b dir="ltr">' + esc(p.code) + '</b></span>' : '') + (p.domain ? '<span>المجال <b>' + esc(p.domain) + '</b></span>' : '') + (p.beneficiary ? '<span>الفئة <b>' + esc(p.beneficiary) + '</b></span>' : '') + tag(it) + '</div>' +
       (rest.length ? '<div class="ac-th n' + rest.length + '">' + rest.map(function (a, i) { return '<figure><img src="' + esc(imgSrc(a)) + '" alt="" loading="eager">' + (i === rest.length - 1 && more > 0 ? '<span class="ac-more" dir="ltr">+' + more + '</span>' : '') + '</figure>'; }).join('') + '</div>' : '') + '</div></div>' +
       '<div class="ac-info">' +
-      '<div class="ac-row"><div class="ac-who2"><span class="ac-av">' + avatar(it.owner, 60) + '</span><div><small>منفذ البرنامج</small><b>' + esc(exName) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
-      '<div class="ac-kvs">' + kv(dates.length > 1 ? 'تواريخ التنفيذ' : (it.done ? 'تاريخ التنفيذ' : 'الموعد المخطط'), it.done ? dates.join(' • ') : (p.planned_range || p.planned_text)) + kv('المكان', last.location || p.location) + kv('الوقت / المدة', last.time) + (has(ben) ? '<div class="ac-kv big"><small>المستفيدون</small><b>' + esc(ben) + '</b></div>' : '') + '</div></div>' +
-      (has(goal) || has(p.indicator) ? '<div class="ac-two">' + box('الهدف', goal, '', 230) + box('مؤشر التنفيذ', p.indicator, '', 160) + '</div>' : '') +
+      '<div class="ac-ptl"><small>البرنامج</small><b>' + esc(p.name) + '</b></div>' +
       (has(last.description) ? box('ما تم تنفيذه', last.description, 'wide', 560) : '') +
-      (has(last.outputs) || has(ch) ? '<div class="ac-two">' + box('النتائج والمخرجات', last.outputs, 'ok', 300) + box('التحديات والإجراءات التصحيحية', ch, 'wa', 260) + '</div>' : '') +
+      (has(goal) || has(p.indicator) ? '<div class="ac-two">' + box('الهدف', goal, '', 230) + box('مؤشر التنفيذ', p.indicator, '', 160) + '</div>' : '') +
+      '<div class="ac-who2"><span class="ac-av">' + avatar(it.owner, 60) + '</span><div><small>منفذ البرنامج</small><b>' + esc(exName) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
+      '<div class="ac-two ac-dr"><div class="ac-kvs2">' + kv(dates.length > 1 ? 'تواريخ التنفيذ' : (it.done ? 'تاريخ التنفيذ' : 'الموعد المخطط'), it.done ? dates.join(' • ') : (p.planned_range || p.planned_text)) + kv('مكان التنفيذ', last.location || p.location) + kv('الوقت / المدة', last.time) + (has(ben) ? '<div class="ac-kv big"><small>المستفيدون</small><b>' + esc(ben) + '</b></div>' : '') + '</div>' +
+      box('النتائج والمخرجات', last.outputs, 'ok', 300) + '</div>' +
+      (has(ch) ? box('التحديات والإجراءات التصحيحية', ch, 'wa', 260) : '') +
       '<div class="ac-aprv"><div class="ac-qrs"><div class="ac-qr">' + (q.svg ? q.svg : '') + '</div><div class="ac-qt"><b>صفحة البرنامج</b><span>امسح الباركود لفتحها في الموقع</span></div></div>' +
       '<div class="ac-sgs">' + sig('منفذ البرنامج', exName) + sig('منسق الخطة', coord) + sig('مدير المدرسة', mgr) + '</div></div>' +
       '<div class="ac-mft"><span>' + esc(o.pl.name) + ' · الخطط الذكية · ' + longDate(today()) + '</span><span>@@PG@@</span></div>' +
@@ -292,6 +294,9 @@
     '.ac-sgs{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;order:1}.ac-sgs .ac-sg{width:auto;border:.3mm solid #d6e6ea;border-radius:2.5mm;background:#fff;padding:1.6mm 2mm;text-align:center}.ac-sgs .ac-sg small{font-size:8pt;color:#0f5f6b}.ac-sgs .ac-sg b{font-size:9pt;min-height:4.4mm}.ac-sgs .ac-sg i{margin:5mm 3mm 1mm}' +
     '.ac-mft{flex:none;display:flex;justify-content:space-between;font-size:7.2pt;color:#6b7f90;padding-top:1.6mm}' +
     '.ac-info{padding-bottom:2mm}.ac-info>*{flex-shrink:0}' +
+    '.ac-ptl{background:#fff;border:.3mm solid #cdd9d6;border-inline-start:2mm solid var(--pc,#1f7a6c);border-radius:2.5mm;padding:1.8mm 4mm;box-shadow:0 .4mm 1.2mm #0d2b4514}.ac-ptl small{display:block;font-size:7.6pt;color:#6b7f90;font-weight:700}.ac-ptl b{display:block;font-size:15pt;color:#0d2b45;line-height:1.3}' +
+    '.ac-kvs2{display:grid;grid-template-columns:1fr 1fr;gap:2mm;align-content:start}.ac-dr{align-items:start}.ac-info .ac-who2{margin:0}' +
+    '.ac-pg.t1 .ac-ptl b{font-size:13pt}.ac-pg.t2 .ac-ptl b{font-size:12pt}.ac-pg.t3 .ac-ptl{padding:1mm 3mm}.ac-pg.t3 .ac-ptl b{font-size:11pt}' +
     '@media print{.sr-pg.ac-pg{width:297mm;height:209.5mm;margin:0;break-after:page;page-break-after:always}}';
   function ensureStyle() {
     if (document.getElementById('ac-style')) return;
