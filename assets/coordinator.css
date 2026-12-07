@@ -611,3 +611,13 @@ html,body{overflow-x:clip}
 @media (max-width:640px){.modal>div.big:has(.cd-rvf){padding:18px 16px}.cd-rvf input,.cd-rvf textarea{font-size:1.05rem}}
 
 .pl-file{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.pl-file>summary{cursor:pointer;font-weight:800;color:var(--ink2);font-size:.88rem}.pl-file textarea{resize:vertical}.pl-file small.muted{font-weight:500}
+
+/* متابعة البرامج: اختيار الخطط (خطة أو أكثر أو الكل) قبل التبويبات */
+.dk-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.dk-pick-l{font-weight:700;color:var(--ink2,var(--ink));font-size:.9rem}
+.dk-chip{border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.dk-chip b{font-size:.76rem;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand2,var(--brand));border-radius:999px;padding:1px 7px}
+.dk-chip:hover{border-color:var(--brand)}
+.dk-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.dk-chip.on b{background:rgba(255,255,255,.22);color:#fff}
+.dk-pick small{margin-inline-start:4px}

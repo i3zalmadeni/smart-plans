@@ -11,7 +11,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const UIK='sp-coord-ui';
 const D=Object.assign({mode:'plan',plan:null,week:null,dom:null,own:null,fs:'',q:'',grace:0,all:false},ls.get(UIK,{}));
 D.fs='';D.q='';D.pq='';D.uq='';D.pbq='';D.pbf='';D.dk='week';D.dkq='';D.dks='';D.dkp='';
-const saveUI=()=>ls.set(UIK,{pmode:D.pmode,mplan:D.mplan,mode:D.mode,plan:D.plan,week:D.week,dom:D.dom,own:D.own,grace:D.grace,pb:D.pb});
+const saveUI=()=>ls.set(UIK,{pmode:D.pmode,mplan:D.mplan,mode:D.mode,plan:D.plan,week:D.week,dom:D.dom,own:D.own,grace:D.grace,pb:D.pb,fpl:D.fpl});
 const ORIG={};BASEP.forEach(p=>{ORIG[p.id]=JSON.parse(JSON.stringify(p))});
 const CO_COL='executions';let LASTUP=new Date();
 let CO=[],SUB=false,WHO='',REMOVED=[];let PEOPLE={};
@@ -274,7 +274,9 @@ const dayName=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('ar-SA-u
 const homePage=()=>buildDash('home'),followPage=()=>buildDash('follow');
 function buildDash(view){
   if(!READY)return '<div class="empty">جارٍ تحميل بيانات المتابعة…</div>';
-  const ED=canAdd(),today=T(),cw=curWeek(),L=P,total=L.length,cnt=countBy(L);
+  // اختيار الخطط في متابعة البرامج: خطة أو أكثر أو الكل (الفارغ = كل الخطط)؛ يسري على «متابعة البرامج» فقط
+  const fplIds=(Array.isArray(D.fpl)?D.fpl:[]).map(String).filter(id=>PL.some(pl=>String(pl.id)===id));
+  const ED=canAdd(),today=T(),cw=curWeek(),L=view==='follow'&&fplIds.length?P.filter(p=>fplIds.includes(String(p.plan_id))):P,total=L.length,cnt=countBy(L);
   const dueL=L.filter(isDue),dueDone=dueL.filter(p=>ds(p)==='مكتمل').length;
   const passed=CAL().filter(w=>w.end_date<today).length;
   const need=L.filter(needs).sort((a,b)=>endOf(a).localeCompare(endOf(b))),stl=L.filter(p=>p.status==='متعثر');
@@ -334,6 +336,8 @@ function buildDash(view){
   if(unassigned.length)dkTabs.push(['own','users','بلا منفذ',unassigned.length,'متعثر']);
   if(!dkTabs.some(t=>t[0]===D.dk))D.dk='week';
   const tabsHTML=`<div class="dk-tabs" role="tablist" aria-label="أقسام مكتبي الإلكتروني">${dkTabs.map(([k,i,t,n,sc])=>`<button type="button" role="tab" aria-selected="${D.dk===k}" class="dk-tab${D.dk===k?' on':''}${n&&['late','stall','own'].includes(k)?' alert':''}" style="--sc:${sc?SC[sc]:'var(--brand)'}" data-dk="${k}"><i>${ic(i)}</i><span>${t}</span><b class="${n?'':'z'}">${n}</b></button>`).join('')}</div>`;
+  const fplList=PL.filter(pl=>P.some(p=>p.plan_id===pl.id));
+  const planPick=fplList.length>1?`<div class="dk-pick" role="group" aria-label="اختيار الخطط"><span class="dk-pick-l">الخطط:</span><button type="button" class="dk-chip${fplIds.length?'':' on'}" data-fplall aria-pressed="${!fplIds.length}">كل الخطط <b>${fplList.length}</b></button>${fplList.map(pl=>{const on=fplIds.includes(String(pl.id));return `<button type="button" class="dk-chip${on?' on':''}" data-fpl="${esc(String(pl.id))}" aria-pressed="${on}" title="${on?'إزالة من الاختيار':'إضافة إلى الاختيار'}">${esc(pl.name)} <b>${P.filter(p=>p.plan_id===pl.id).length}</b></button>`}).join('')}<small class="muted">${fplIds.length?`المعروض: ${fplIds.length} من ${fplList.length} خطط • ${total} برنامجًا`:`المعروض: كل الخطط • ${total} برنامجًا`}</small></div>`:'';
   let body='';
   if(D.dk==='week'){
     if(!dw)body='<p class="muted cp-empty">لا أسابيع في التقويم الدراسي.</p>';
@@ -387,7 +391,7 @@ function buildDash(view){
    <div class="cd-tw"><table class="cd-t cd-pt"><thead><tr><th>المنفذ</th><th>الصفة</th><th>البرامج</th><th>مكتمل</th><th>متأخر / متعثر</th><th>الإنجاز</th><th></th></tr></thead><tbody>${ownAll.map(o=>{const pp=PEOPLE[o.n]||{};return `<tr><td><span class="cd-pn">${avatar(o.n,40)}<b>${esc(o.n)}</b></span></td><td>${pp.role?esc(pp.role):'<span class="muted small">لم تُحدد</span>'}</td><td>${o.t}</td><td>${o.d}</td><td class="${o.b?'cd-badn':''}">${o.b||'—'}</td><td><span class="cd-pb">${stack(o.c,o.t)}<small>${Math.round(o.d/o.t*100)}%</small></span></td><td><span class="cd-dcell"><button class="btn soft cd-sm" data-own="${esc(o.n)}">برامجه</button>${ED?`<button class="btn cd-sm" data-person="${esc(o.n)}">${ic('edit')} تعديل</button>`:''}</span></td></tr>`}).join('')}</tbody></table></div></section>
   </div>`;
   if(view==='home')return `<div class="cd dk-desk">${dashHTML}</div>`;
-  return `<div class="cd dk-desk">${tabsHTML}<section class="panel dk-panel" role="tabpanel">${body}</section></div>`;
+  return `<div class="cd dk-desk">${planPick}${tabsHTML}<section class="panel dk-panel" role="tabpanel">${body}</section></div>`;
 }
 
 /* ---------- النوافذ ---------- */
@@ -587,6 +591,8 @@ function bind(v){
   const sq=(id,k)=>{const el=v.querySelector(id);if(!el)return;let t;el.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{D[k]=el.value;route(true);const n=document.querySelector(id);if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)}};
   sq('#cd-pq','pq');sq('#cd-uq','uq');sq('#pb-q','pbq');sq('#dk-q','dkq');
   v.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{D.dk=b.dataset.dk;D.all=false;route(true)});
+  v.querySelectorAll('[data-fpl]').forEach(b=>b.onclick=()=>{const id=b.dataset.fpl,a=(Array.isArray(D.fpl)?D.fpl:[]).map(String),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);D.fpl=a;D.all=false;saveUI();route(true)});
+  const fpa=v.querySelector('[data-fplall]');if(fpa)fpa.onclick=()=>{D.fpl=[];D.all=false;saveUI();route(true)};
   v.querySelectorAll('[data-dkwstep]').forEach(b=>b.onclick=()=>{const a=CAL(),i=a.findIndex(w=>w.number===+D.dkw)+ +b.dataset.dkwstep;if(a[i]){D.dkw=a[i].number;route(true)}});
   const dkn=v.querySelector('[data-dkwnow]');if(dkn)dkn.onclick=()=>{const c=curWeek();if(c){D.dkw=c.number;route(true)}};
   v.querySelectorAll('[data-dks]').forEach(b=>b.onclick=()=>{D.dks=D.dks===b.dataset.dks?'':b.dataset.dks;D.all=false;route(true)});
