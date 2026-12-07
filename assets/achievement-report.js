@@ -132,6 +132,8 @@
     var exName = (last.executor && String(last.executor).trim()) || it.owner;
     var goal = p.goal || p.standard_goal, ch = [last.challenges, last.corrective].filter(has).join('\n— ');
     var q = qrFor(p), coord = String(o.pl.owner || '').trim();
+    var mgrs = window.CD_byRole ? window.CD_byRole(/مدير\s*(ال)?مدرسة/) : [], mgr = mgrs[0] || '';
+    var sig = function (t, n) { return '<div class="ac-sg"><small>' + t + '</small><b>' + esc(n || ' ') + '</b><i></i><span>التوقيع</span></div>'; };
     var ben = has(last.beneficiaries) ? (isNaN(Number(last.beneficiaries)) ? String(last.beneficiaries) : Number(last.beneficiaries).toLocaleString('ar-SA-u-nu-latn')) : '';
     var kv = function (k, v, cls) { return has(v) ? '<div class="ac-kv ' + (cls || '') + '"><small>' + k + '</small><b>' + esc(clip(v, 60)) + '</b></div>' : ''; };
     var box = function (t, v, cls, n) { return has(v) ? '<div class="ac-bx ' + (cls || '') + '"><h4>' + t + '</h4><p>' + esc(clip(v, n)) + '</p></div>' : ''; };
@@ -148,9 +150,10 @@
       (has(goal) || has(p.indicator) ? '<div class="ac-two">' + box('الهدف', goal, '', 230) + box('مؤشر التنفيذ', p.indicator, '', 160) + '</div>' : '') +
       (has(last.description) ? box('ما تم تنفيذه', last.description, 'wide', 560) : '') +
       (has(last.outputs) || has(ch) ? '<div class="ac-two">' + box('النتائج والمخرجات', last.outputs, 'ok', 300) + box('التحديات والإجراءات التصحيحية', ch, 'wa', 260) + '</div>' : '') +
-      '</div></div>' +
-      '<div class="ac-qrb"><div class="ac-qr">' + (q.svg ? q.svg : '') + '</div><div class="ac-qt"><b>صفحة البرنامج في الموقع</b><span>امسح الباركود لفتح صفحة البرنامج وتقرير تنفيذه كاملًا.</span><code dir="ltr">' + esc(q.url.replace(/^https?:\/\//, '')) + '</code></div>' +
-      '<div class="ac-sg"><small>' + (coord ? 'منسق الخطة' : 'منسق الخطط الذكية') + '</small><b>' + esc(coord || '') + '</b><i></i><span>التوقيع والاعتماد</span></div></div>';
+      '<div class="ac-aprv"><div class="ac-qrs"><div class="ac-qr">' + (q.svg ? q.svg : '') + '</div><div class="ac-qt"><b>صفحة البرنامج</b><span>امسح الباركود لفتحها في الموقع</span></div></div>' +
+      '<div class="ac-sgs">' + sig('منفذ البرنامج', exName) + sig('منسق الخطة', coord) + sig('مدير المدرسة', mgr) + '</div></div>' +
+      '<div class="ac-mft"><span>' + esc(o.pl.name) + ' · الخطط الذكية · ' + longDate(today()) + '</span><span>@@PG@@</span></div>' +
+      '</div></div>';
     return { kind: 'prog', plan: o.pl.name, html: html };
   }
 
@@ -213,8 +216,8 @@
     var N = pages.length, t = longDate(today());
     return pages.map(function (pg, k) {
       var cv = pg.kind === 'cover';
-      return '<section class="sr-pg ac-pg' + (cv ? ' ac-cv-pg' : '') + '"' + (pg.kind === 'prog' ? ' data-prog="1"' : '') + '>' + pg.html +
-        (cv ? '' : '<footer class="ac-ft"><span>' + esc(pg.plan ? pg.plan + ' · ' : '') + 'الخطط الذكية · ' + t + '</span><span>صفحة ' + (k + 1) + ' من ' + N + '</span></footer>') + '</section>';
+      return '<section class="sr-pg ac-pg' + (cv ? ' ac-cv-pg' : '') + '"' + (pg.kind === 'prog' ? ' data-prog="1"' : '') + '>' + pg.html.replace('@@PG@@', 'صفحة ' + (k + 1) + ' من ' + N) +
+        (cv || pg.kind === 'prog' ? '' : '<footer class="ac-ft"><span>' + esc(pg.plan ? pg.plan + ' · ' : '') + 'الخطط الذكية · ' + t + '</span><span>صفحة ' + (k + 1) + ' من ' + N + '</span></footer>') + '</section>';
     }).join('');
   }
 
@@ -282,6 +285,13 @@
     '.ac-vt .ac-th{height:21mm}.ac-vt .ac-th figure{border:.6mm solid #fff;outline:0;box-shadow:0 .5mm 2mm #0006}' +
     '.ac-info{padding:5mm 10mm 3mm 8mm}.ac-info .ac-row{grid-template-columns:1fr;gap:2.4mm}.ac-info .ac-kvs{grid-template-columns:repeat(4,1fr)}' +
     '.ac-pg.t1 .ac-vt h1{font-size:19pt}.ac-pg.t1 .ac-vt .ac-th{height:17mm}.ac-pg.t2 .ac-vt h1{font-size:17pt}.ac-pg.t2 .ac-vt .ac-th{height:14mm}.ac-pg.t3 .ac-vt h1{font-size:15pt}' +
+    '.ac-bx{padding:0;overflow:hidden;border-top:0!important;--rc:#0f5f6b}.ac-bx h4{margin:0;padding:1.5mm 3.2mm;background:linear-gradient(100deg,var(--rc),color-mix(in srgb,var(--rc) 70%,#fff));color:#fff;font-size:9.4pt;display:flex;align-items:center;gap:2mm}.ac-bx h4::before{content:"";width:2mm;height:2mm;background:#f0b34a;border-radius:.5mm;transform:rotate(45deg);flex:none}' +
+    '.ac-bx p{margin:2.2mm 3.4mm 2.6mm;font-size:8.8pt;line-height:1.7}.ac-bx.ok{--rc:#1f7a50}.ac-bx.wa{--rc:#b8780b}.ac-bx.wide{--rc:#0d2b45}.ac-bx.wide p{font-size:9.2pt}' +
+    '.ac-aprv{margin-top:auto;flex:none;display:grid;grid-template-columns:1fr 62mm;gap:4mm;align-items:stretch;border-top:.4mm solid #cdd9d6;padding-top:2.6mm}' +
+    '.ac-qrs{display:flex;align-items:center;gap:3mm;order:2}.ac-qrs .ac-qr{width:23mm;height:23mm}.ac-qrs .ac-qt b{font-size:9.4pt}.ac-qrs .ac-qt span{font-size:7.4pt}' +
+    '.ac-sgs{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;order:1}.ac-sgs .ac-sg{width:auto;border:.3mm solid #d6e6ea;border-radius:2.5mm;background:#fff;padding:1.6mm 2mm;text-align:center}.ac-sgs .ac-sg small{font-size:8pt;color:#0f5f6b}.ac-sgs .ac-sg b{font-size:9pt;min-height:4.4mm}.ac-sgs .ac-sg i{margin:5mm 3mm 1mm}' +
+    '.ac-mft{flex:none;display:flex;justify-content:space-between;font-size:7.2pt;color:#6b7f90;padding-top:1.6mm}' +
+    '.ac-info{padding-bottom:2mm}.ac-info>*{flex-shrink:0}' +
     '@media print{.sr-pg.ac-pg{width:297mm;height:209.5mm;margin:0;break-after:page;page-break-after:always}}';
   function ensureStyle() {
     if (document.getElementById('ac-style')) return;
