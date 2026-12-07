@@ -674,6 +674,7 @@
     '.sr-pa{display:flex;gap:6px;padding:2px 2px 8px;border-bottom:1px solid #dbe5e8;margin-bottom:4px}.sr-pa button{background:#eef6f6;color:#0f3d44;padding:5px 10px;font-size:.78rem}' +
     '.sr-sc{position:relative;flex:none;overflow:hidden}.sr-sc>.sr-pg{position:absolute;top:0;right:0;transform-origin:top right;margin:0}' +
     '.sr-zm{display:none;gap:6px}.sr-body{overflow-x:auto}' +
+    '.sr-dn{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer}.sr-dn[hidden]{display:none}.sr-dn input{accent-color:#f0b429;width:16px;height:16px}' +
     '.sr-bar{z-index:20}.sr-pop{max-height:62vh;overflow:auto}.sr-body{position:relative;z-index:0;isolation:isolate}' +
     '@media (max-width:640px){.sr-zm{display:inline-flex}.sr-body{align-items:flex-start!important}.sr-bar{padding:8px 10px;gap:8px}.sr-bar b{flex:1 0 100%;font-size:.95rem}.sr-bar button,.sr-bar select{font-size:.8rem;padding:7px 10px}.sr-bar select{max-width:48%}.sr-pop{position:fixed;top:auto;inset-inline:10px;max-width:none;min-width:0;bottom:10px;max-height:70vh}}' +
     '.sr-body{padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}' +
@@ -836,7 +837,8 @@
     ov.innerHTML = '<div class="sr-bar"><b>التقرير الفصلي للبرامج</b>' +
       '<select id="sr-term" aria-label="الفصل الدراسي"><option value="1">الفصل الدراسي الأول</option><option value="2">الفصل الدراسي الثاني</option></select>' +
       '<div class="sr-pls"><button type="button" class="x" id="sr-plb" aria-expanded="false"></button><div class="sr-pop" id="sr-pop" hidden></div></div>' +
-      '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option><option value="4">النموذج الرابع: تقرير الخطة</option><option value="5">النموذج الخامس: ملف الخطة المتكامل</option><option value="6">النموذج السادس: الخطة الشاملة للمدرسة</option></select>' +
+      '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option><option value="4">النموذج الرابع: تقرير الخطة</option><option value="5">النموذج الخامس: ملف الخطة المتكامل</option><option value="6">النموذج السادس: الخطة الشاملة للمدرسة</option><option value="7">النموذج السابع: تقرير إنجاز الخطة</option><option value="8">النموذج الثامن: تقرير إنجاز الخطة الشاملة</option></select>' +
+      '<label class="sr-dn" id="sr-dnl" hidden><input type="checkbox" id="sr-dn" checked> المنفذة فقط</label>' +
       '<span class="sr-zm"><button type="button" class="x" id="sr-zo" aria-label="تصغير">−</button><button type="button" class="x" id="sr-zi" aria-label="تكبير">+</button></span>' +
       '<button type="button" class="p" id="sr-print">طباعة / حفظ PDF</button>' +
       '<button type="button" class="x" id="sr-close" aria-label="إغلاق">إغلاق ✕</button></div>' +
@@ -880,7 +882,14 @@
     var draw0 = draw;
     draw = function () {
       var body = ov.querySelector('#sr-body');
-      if (+mdl.value === 2) {
+      var acm = +mdl.value === 7 || +mdl.value === 8;
+      ov.querySelector('#sr-dnl').hidden = !acm;
+      if (acm && window.SP_achievement) {
+        window.SP_achievement.ensureStyle();
+        body.innerHTML = window.SP_achievement.html(+mdl.value, +sel.value, chosen(), ov.querySelector('#sr-dn').checked);
+        body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; });
+        window.SP_achievement.fit();
+      } else if (+mdl.value === 2) {
         var n = 1, z;
         do { body.innerHTML = reportHTML2(+sel.value, n); z = fit(); n++; } while (z < .85 && n <= 4);
       } else if (+mdl.value === 6) { body.innerHTML = reportHTML6(+sel.value); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
@@ -888,9 +897,10 @@
       else if (+mdl.value === 4) { body.innerHTML = reportHTML4(+sel.value); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
       else { draw0(); fit(); }
       scalePages();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); scalePages(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); if (acm && window.SP_achievement) window.SP_achievement.fit(); scalePages(); });
     };
     sel.onchange = draw; mdl.onchange = draw;
+    ov.querySelector('#sr-dn').onchange = draw;
     ZM = 1;
     ov.querySelector('#sr-zi').onclick = function () { ZM = Math.min(4, ZM * 1.4); scalePages(); };
     ov.querySelector('#sr-zo').onclick = function () { ZM = Math.max(1, ZM / 1.4); scalePages(); };
@@ -911,8 +921,9 @@
     if (!ov) return;
     var body = ov.querySelector('.sr-body');
     if (!body) return;
-    var z = Math.min(1, (ov.clientWidth - 20) / PW) * ZM;
     body.querySelectorAll('.sr-pg').forEach(function (pg) {
+      var PW = pg.offsetWidth || (297 / 25.4 * 96), PH = pg.offsetHeight || (209 / 25.4 * 96);
+      var z = Math.min(1, (ov.clientWidth - 20) / PW) * ZM;
       var sc = pg.parentNode;
       if (!sc || !sc.classList || !sc.classList.contains('sr-sc')) {
         sc = document.createElement('div');
