@@ -328,6 +328,8 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .attl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .attc{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:7px 12px;text-decoration:none;color:var(--ink);max-width:100%;min-width:0}
 .attc .ico{color:var(--brand);flex:none}
+.attpv{flex-basis:100%;font-size:.76rem;color:var(--muted)}
+.attc{cursor:pointer;font-family:inherit}
 .attc b{font-size:.86rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
 .attc small{color:var(--muted);font-size:.74rem;white-space:nowrap}
 a.attc:hover{border-color:var(--brand)}
@@ -1548,7 +1550,7 @@ body.print-about .ab-go{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js?v=20261113b"></script>
 <script src="assets/role-switch.js?v=20261120rv"></script>
-<script src="assets/store.js?v=20261120l"></script>
+<script src="assets/store.js?v=202612071"></script>
 <link rel="stylesheet" href="assets/coordinator.css?v=20261122ed">
 <link rel="stylesheet" href="assets/plans.css?v=20261113b">
 <link rel="stylesheet" href="assets/reports.css?v=20261113b">
@@ -1884,7 +1886,7 @@ function execForm(p){
   m.innerHTML=`<div class="big" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>تسجيل تنفيذ: ${esc(p.name)}</h3><button class="btn" type="button" data-x>إغلاق</button></div>
   <form class="frm" id="ef">
    <div class="full"><label class="req">صور التنفيذ (صورتان على الأقل)</label><div class="drop">اختر الصور أو اسحبها هنا <label class="btn soft" style="display:inline-flex;margin:0 6px">اختيار صور<input id="e-files" type="file" accept="image/*" multiple hidden></label><div class="small">تُصغّر الصور تلقائيًا قبل الرفع. راعِ خصوصية الطلاب.</div></div><div class="thumbs" id="e-th"></div></div>
-   <div class="full"><label>المرفقات (اختياري)</label><div class="drop att">ملفات PDF أو Word أو Excel أو عروض <label class="btn soft" style="display:inline-flex;margin:0 6px">إرفاق ملفات<input id="e-atts" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,image/*" multiple hidden></label><div class="small">حتى 10 ملفات، وبحد أقصى 15MB للملف.</div></div><div class="attl" id="e-al"></div></div>
+   <div class="full"><label>المرفقات (اختياري)</label><div class="drop att">ملفات PDF أو Word أو Excel أو عروض <label class="btn soft" style="display:inline-flex;margin:0 6px">إرفاق ملفات<input id="e-atts" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,image/*" multiple hidden></label><div class="small">حتى 10 ملفات، وبحد أقصى 15MB للملف. المرفقات خاصة: لا يراها إلا منفذ البرنامج ومنسق الخطة بعد تسجيل الدخول، ولا تظهر في الموقع العام.</div></div><div class="attl" id="e-al"></div></div>
    <div><label class="req" for="e-date">تاريخ التنفيذ</label><input id="e-date" type="date" required max="${today}" value="${today}"></div>
    <div><label class="req" for="e-exec">منفذ البرنامج</label>${(window.SP&&SP.can&&!SP.can('add')&&SP.access&&SP.access.staff_id)?`<input id="e-exec" type="text" required readonly value="${esc((SP.dir[SP.access.staff_id]||{}).name||SP.access.name||'')}">`:window.CD_ownerSelect?CD_ownerSelect(p.owner_name||'','id="e-exec" required'):`<input id="e-exec" type="text" required value="${esc(p.owner_name||'')}">`}</div>
    <div><label for="e-loc">مكان التنفيذ</label><input id="e-loc" type="text" value="${esc(p.location||'')}"></div>
@@ -1912,13 +1914,16 @@ function execForm(p){
     const btn=$('#e-save');btn.disabled=true;
     try{const images=[];let i=0;
       for(const x of pics){btn.textContent=`جارٍ رفع الصور ${++i} من ${pics.length}…`;const r=await ASSETS.upload(await shrink(x.f).catch(()=>x.f));images.push({id:r.id,url:r.url,caption:x.c.trim()})}
-      const attachments=[];let j=0;
-      for(const f of atts){btn.textContent=`جارٍ رفع المرفقات ${++j} من ${atts.length}…`;const r=await ASSETS.upload(f);attachments.push({id:r.id,url:r.url,name:f.name,type:f.type||'',size:f.size})}
+      const priv=[],attachments=[];let j=0;const PA=window.SP&&SP.att&&SP.sb;
+      for(const f of atts){btn.textContent=`جارٍ رفع المرفقات ${++j} من ${atts.length}…`;
+        if(PA)priv.push(await SP.att.upload(f));else{const r=await ASSETS.upload(f);attachments.push({id:r.id,url:r.url,name:f.name,type:f.type||'',size:f.size})}}
       btn.textContent='جارٍ الحفظ…';
       const n=EX.filter(x=>x.programId===p.id).length+1;
-      await DB.collection('executions').add({programId:p.id,programCode:p.code,no:n,date:$('#e-date').value,executor:$('#e-exec').value.trim(),executor_staff_id:((window.SP&&SP.can&&!SP.can('add')&&SP.access&&SP.access.staff_id)?SP.access.staff_id:(window.CD_staffId?CD_staffId($('#e-exec').value):null)),location:$('#e-loc').value.trim(),time:$('#e-time').value.trim(),
+      const exStaff=((window.SP&&SP.can&&!SP.can('add')&&SP.access&&SP.access.staff_id)?SP.access.staff_id:(window.CD_staffId?CD_staffId($('#e-exec').value):null));
+      const ref=await DB.collection('executions').add({programId:p.id,programCode:p.code,no:n,date:$('#e-date').value,executor:$('#e-exec').value.trim(),executor_staff_id:((window.SP&&SP.can&&!SP.can('add')&&SP.access&&SP.access.staff_id)?SP.access.staff_id:(window.CD_staffId?CD_staffId($('#e-exec').value):null)),location:$('#e-loc').value.trim(),time:$('#e-time').value.trim(),
         participants:$('#e-part').value.trim(),beneficiaries:$('#e-ben').value===''?null:+$('#e-ben').value,description:$('#e-desc').value.trim(),outputs:$('#e-out').value.trim(),
         challenges:$('#e-ch').value.trim(),corrective:$('#e-co').value.trim(),images,attachments,createdAt:new Date().toISOString(),createdBy:USER&&USER.id?await USER.id():null});
+      if(priv.length){try{await SP.att.link(ref.id,priv,{plan_id:p.plan_id,executor_staff_id:exStaff})}catch(er){toast('حُفظ التنفيذ لكن تعذّر ربط المرفقات: '+(er&&er.message||er))}}
       close();toast('تم حفظ التنفيذ. يمكنك الآن إصدار التقرير.');
     }catch(err){btn.disabled=false;btn.textContent='حفظ التنفيذ';msg.innerHTML=`<div class="msg err">تعذّر الحفظ: ${esc(err&&err.message||err)}. تأكد أن لديك صلاحية التحرير ثم أعد المحاولة.</div>`}
   };
@@ -1927,7 +1932,7 @@ async function toData(url){try{const b=await (await fetch(url)).blob();return aw
 /* ===== تقرير التنفيذ: صفحتان A4 بهوامش متساوية، يُعرض في صفحة مستقلة للطباعة أو التنزيل ===== */
 const clip=(s,n)=>{s=String(s||'').trim().replace(/\s+/g,' ');return s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s};
 function reportSheets(p,e){
-  const im=e.images||[],ev=(p.required_evidence||'').split(/[؛;]/).map(s=>s.trim()).filter(Boolean),att=e.attachments||[];
+  const im=e.images||[],ev=(p.required_evidence||'').split(/[؛;]/).map(s=>s.trim()).filter(Boolean),att=[];
   const rno=`${esc(p.code)}-${String(e.no||1).padStart(2,'0')}`,now=todayISO();
   const cell=(k,v,full)=>v||v===0?`<div class="rf${full?' full':''}"><span>${k}</span><b>${esc(v)}</b></div>`:'';
   const head=`<div class="rs-band"><div class="rs-moe"><b>وزارة التعليم</b><small>Ministry of Education</small></div><div class="rs-sch"><b>مدرسة لبيد بن ربيعة المتوسطة</b><small>العام الدراسي 1448هـ</small></div><div class="rs-no"><small>رقم التقرير</small><b>${rno}</b></div></div>`;
@@ -2004,7 +2009,7 @@ const SPR_CSS=`#rkRoot .spr-hero{display:grid;grid-template-columns:1.25fr 1fr;g
 #rkRoot .spr-sig small{display:block;color:#71859a;font-size:10.5px;font-weight:700}#rkRoot .spr-sig b{display:block;font-size:12.5px;color:#0d2b45;min-height:19px}
 #rkRoot .spr-sig i{display:block;margin:14px 10px 0;border-top:1.5px dotted #9fb4bf;font-style:normal;font-size:9.5px;color:#9fb4bf;padding-top:2px}`;
 function kitOpts(p,e){
-  const im=e.images||[],ev=(p.required_evidence||'').split(/[؛;]/).map(s=>s.trim()).filter(Boolean),att=e.attachments||[];
+  const im=e.images||[],ev=(p.required_evidence||'').split(/[؛;]/).map(s=>s.trim()).filter(Boolean),att=[];
   const I={cal:'<path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.9.7 3.2 2.3 3.5 5.2"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',gauge:'<path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-6"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>'};
   const sv=n=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
   const has=v=>v!=null&&String(v).trim()!=='';
@@ -2192,9 +2197,9 @@ function heroV2(){const tot=P.length,dn=P.filter(p=>stat(p)==='مكتمل').leng
 function galleryTop(p,exs){const ed=DB&&ASSETS,imgs=[],atts=[];
   exs.slice().reverse().forEach(e=>{(e.images||[]).forEach(a=>imgs.push({...a,date:e.date}));(e.attachments||[]).forEach(a=>atts.push(a))});
   const key='p'+p.id;LBS[key]=imgs;const show=imgs.slice(0,5);
-  return `<section class="panel gtop"><div class="gtop-h"><h3>${ic('rep')} صور التنفيذ والمرفقات</h3><span class="muted small">${fmt(imgs.length)} صورة • ${fmt(atts.length)} مرفقًا</span>${ed?`<button class="btn pri" type="button" data-addex>${ic('plus')} إضافة صور ومرفقات</button>`:''}</div>
+  return `<section class="panel gtop"><div class="gtop-h"><h3>${ic('rep')} صور التنفيذ والمرفقات</h3><span class="muted small">${fmt(imgs.length)} صورة</span>${ed?`<button class="btn pri" type="button" data-addex>${ic('plus')} إضافة صور ومرفقات</button>`:''}</div>
   ${!READY?'<div class="empty" style="padding:16px">جارٍ التحميل…</div>':imgs.length?`<div class="gal2 n${show.length}">${show.map((a,i)=>`<button type="button" class="g2" data-lbset="${key}" data-lbi="${i}" aria-label="عرض الصورة ${i+1}"><img src="${esc(imgUrl(a))}" alt="${esc(a.caption||'صورة من تنفيذ البرنامج')}" loading="lazy">${i===show.length-1&&imgs.length>show.length?`<span class="gmore">+${imgs.length-show.length}</span>`:''}${a.caption?`<span class="cap">${esc(a.caption)}</span>`:''}</button>`).join('')}</div>`:`<div class="gempty">${ic('rep')}<b>لم تُرفع صور لهذا البرنامج بعد</b><span>${ed?'ابدأ بإضافة صور التنفيذ والمرفقات من الزر أعلاه.':'تظهر هنا صور التنفيذ بعد توثيق البرنامج.'}</span></div>`}
-  ${atts.length?`<div class="attl">${atts.map(attChip).join('')}</div>`:''}</section>`}
+  ${exs.map(e=>`<div class="attl" data-attx="${esc(e.id)}" data-atth="1" hidden></div>`).join('')}</section>`}
 
 /* البطاقة التعريفية: بطاقات معلومات بأيقونات */
 const FACTI={'رمز البرنامج':'grid','نوع السجل':'rep','الخطة':'plan','المجال':'layers','الفئة المستفيدة':'users','التصنيف الفرعي':'users','المنفذ/المسؤول':'user','مكان التنفيذ':'pin','المساندون/الشركاء':'users','وجود مساندين/شركاء':'check','الفصل الدراسي':'cal','التاريخ المخطط':'cal','وحدة الجدولة':'clock','مدى البرنامج':'clock','الأولوية':'bell','خط الأساس':'chart','المستهدف الكمي':'target','المتطلبات':'layers','الميزانية التقديرية':'chart','حالة الميزانية':'check','حالة المصدر':'rep'};
@@ -2222,7 +2227,7 @@ function exLog(p,exs){const ed=DB&&ASSETS;
     <div class="exv-b"><div class="exv-top"><span class="exv-no">التنفيذ ${fmt(e.no||1)}</span><b>${esc(greg(e.date))}</b><small>${esc(hijri(e.date))}</small></div>
      <div class="meta">${e.executor?`<span>${ic('user')}${esc(e.executor)}</span>`:''}${e.location?`<span>${ic('pin')}${esc(e.location)}</span>`:''}${e.time?`<span>${ic('clock')}${esc(e.time)}</span>`:''}${e.beneficiaries!=null?`<span>${ic('users')}${fmt(e.beneficiaries)} مستفيدًا</span>`:''}</div>
      ${e.description?`<p>${esc(e.description)}</p>`:''}${e.outputs?`<p class="exv-o"><b>النتائج والمخرجات:</b> ${esc(e.outputs)}</p>`:''}
-     ${(e.attachments||[]).length?`<div class="attl">${e.attachments.map(attChip).join('')}</div>`:''}
+     <div class="attl" data-attx="${esc(e.id)}" data-atth="1" hidden></div>
      <div class="exv-a"><button class="btn pri" type="button" data-rep="${esc(e.id)}">${ic('rep')} تقرير PDF</button>${editRepBtn(e)}${ed?`<button class="btn" type="button" data-del="${esc(e.id)}">حذف</button>`:''}</div></div></article>`}).join('')}</div></section>`}
 
 /* صفحة التقارير المنفذة: صورة وخبر لكل تنفيذ موثّق */
@@ -2511,7 +2516,7 @@ function newsPage(id){
      ${sec('النتائج والمخرجات','target',para(e.outputs))}
      ${e.challenges||e.corrective?`<section class="nx-sec nx-two">${e.challenges?`<div class="nx-ch"><h3><i>${ic('bell')}</i>التحديات</h3>${para(e.challenges)}</div>`:''}${e.corrective?`<div class="nx-co"><h3><i>${ic('check')}</i>الإجراءات التصحيحية</h3>${para(e.corrective)}</div>`:''}</section>`:''}
      ${im.length>1?sec(`صور التنفيذ (${fmt(im.length)})`,'grid',`<div class="nx-gal${im.length===2?' two':''}">${im.map((a,i)=>`<button type="button" data-lbset="${key}" data-lbi="${i}" aria-label="عرض الصورة ${i+1}"><img src="${esc(imgUrl(a))}" alt="${esc(a.caption||'')}" loading="lazy">${a.caption?`<span>${esc(a.caption)}</span>`:''}</button>`).join('')}</div>`):''}
-     ${(e.attachments||[]).length?sec('المرفقات','rep',`<div class="attl">${e.attachments.map(attChip).join('')}</div>`):''}
+     <div class="nx-att"><div class="attl" data-attx="${esc(e.id)}" data-atth="1" hidden></div></div>
     </div>
     ${link.length?`<section class="nx-plan"><div class="nx-ph"><i>${ic('plan')}</i><div><small>ارتباط البرنامج بالخطة</small><b>${esc(p.plan_name)}</b></div>${pill(s)}</div><dl>${link.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`:''}
     <nav class="nx-pn" aria-label="التنقل بين الأخبار">${prv?`<a href="#news-${esc(prv.id)}" class="prv"><small>→ الخبر السابق</small><b>${esc((pOf(prv)||{}).name||'')}</b><span>${esc(greg(prv.date))}</span></a>`:'<span></span>'}${nxt?`<a href="#news-${esc(nxt.id)}" class="nxt"><small>الخبر التالي ←</small><b>${esc((pOf(nxt)||{}).name||'')}</b><span>${esc(greg(nxt.date))}</span></a>`:'<span></span>'}</nav>
@@ -2564,7 +2569,7 @@ addEventListener('hashchange',()=>route());route();initRuntime();
 <script src="https://i3zalmadeni.github.io/digital-core/assets/report-kit.js?v=20261122nb"></script>
 <script src="assets/unified-bar.js?v=20261119z"></script>
 <script src="assets/unified-kit.js?v=20261117a"></script>
-<script src="assets/coordinator.js?v=20261202a"></script>
+<script src="assets/coordinator.js?v=202612071"></script>
 <script src="assets/semester-report.js?v=20261202h"></script>
 <script src="assets/plans.js?v=20261124a"></script>
 <script src="assets/executor.js?v=20261120u"></script>

@@ -132,6 +132,9 @@
                 var d0 = (r.data && r.data.data) || {}; var paths = (d0.images || []).concat(d0.attachments || []).map(function (a) { return a.id; }).filter(Boolean);
                 return paths.length ? sb.storage.from(BUCKET).remove(paths).catch(function () {}) : null;
               }).then(function () {
+                // المرفقات الخاصة: احذف ملفاتها قبل السجل (صفوفها تُحذف تلقائيًا مع السجل)
+                return SP.att.removeFor(id).catch(function () {});
+              }).then(function () {
                 return sb.from(TABLE).delete().eq('id', id).select('id').then(fail);
               }).then(function (r) {
                 if (!r.data || !r.data.length) throw new Error('لا تملك صلاحية الحذف في الخطط الذكية.');
@@ -156,6 +159,66 @@
       },
       downloads: downloads
     };
+
+    /* ---------- المرفقات الخاصة: لا تظهر إلا لمنفذ البرنامج ومنسق الخطة (والمعتمدين) بعد تسجيل الدخول ---------- */
+    var PRIV = 'sp-attachments';
+    var escA = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var kindA = function (a) { var t = (a.mime || '') + ' ' + (a.name || ''); return /pdf/i.test(t) ? 'PDF' : /word|\.docx?\b/i.test(t) ? 'Word' : /sheet|excel|\.xlsx?\b|\.csv\b/i.test(t) ? 'Excel' : /presentation|powerpoint|\.pptx?\b/i.test(t) ? 'عرض تقديمي' : /^image\//.test(a.mime || '') ? 'صورة' : 'ملف'; };
+    var sizeA = function (n) { return !n ? '' : n < 1024 ? n + ' بايت' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; };
+    SP.att = {
+      upload: function (file) {
+        var m = /\.([A-Za-z0-9]{1,6})$/.exec((file && file.name) || ''); var ext = m ? '.' + m[1].toLowerCase() : '.bin';
+        var path = new Date().toISOString().slice(0, 7) + '/' + uid() + ext;
+        return sb.storage.from(PRIV).upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false }).then(fail)
+          .then(function () { return { path: path, name: file.name || 'مرفق', mime: file.type || '', size: file.size || 0 }; });
+      },
+      link: function (execId, items, meta) {
+        if (!items.length) return Promise.resolve();
+        var rows = items.map(function (a) { return { execution_id: execId, bucket: PRIV, path: a.path, name: a.name, mime: a.mime, size: a.size, plan_id: meta && meta.plan_id != null ? String(meta.plan_id) : null, executor_staff_id: (meta && meta.executor_staff_id) || null }; });
+        return sb.from('sp_attachments').insert(rows).then(fail);
+      },
+      list: function (ids) {
+        ids = (ids || []).filter(Boolean); if (!ids.length || !SP.signedIn) return Promise.resolve([]);
+        return sb.from('sp_attachments').select('id,execution_id,bucket,path,name,mime,size').in('execution_id', ids).order('created_at').then(function (r) { return r.error ? [] : (r.data || []); });
+      },
+      url: function (a) {
+        if (a.bucket !== PRIV) return Promise.resolve(sb.storage.from(a.bucket).getPublicUrl(a.path).data.publicUrl);
+        return sb.storage.from(PRIV).createSignedUrl(a.path, 300, { download: a.name }).then(function (r) { if (r.error || !r.data) throw new Error('لا تملك صلاحية الاطلاع على هذا المرفق'); return r.data.signedUrl; });
+      },
+      removeFor: function (execId) {
+        return sb.from('sp_attachments').select('bucket,path').eq('execution_id', execId).then(function (r) {
+          var by = {}; (r.data || []).forEach(function (a) { (by[a.bucket] = by[a.bucket] || []).push(a.path); });
+          return Promise.all(Object.keys(by).map(function (b) { return sb.storage.from(b).remove(by[b]).catch(function () {}); }));
+        });
+      },
+      chip: function (a) {
+        return '<button type="button" class="attc" data-attid="' + escA(a.id) + '"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg><b>' + escA(a.name) + '</b><small>' + kindA(a) + (a.size ? ' • ' + sizeA(a.size) : '') + '</small></button>';
+      }
+    };
+    // أي عنصر [data-attx="<رقم التنفيذ>"] يُملأ بمرفقاته إن كان لدى المستخدم صلاحية الاطلاع؛ وإلا يبقى فارغًا ولا يظهر شيء
+    var ATT_CACHE = {};
+    var hydrateAtt = function () {
+      if (!SP.signedIn) return;
+      var els = [].slice.call(document.querySelectorAll('[data-attx]:not([data-attd])')); if (!els.length) return;
+      els.forEach(function (e) { e.setAttribute('data-attd', '1'); });
+      var ids = els.map(function (e) { return e.getAttribute('data-attx'); });
+      SP.att.list(ids).then(function (rows) {
+        rows.forEach(function (a) { ATT_CACHE[a.id] = a; });
+        els.forEach(function (e) {
+          var mine = rows.filter(function (a) { return a.execution_id === e.getAttribute('data-attx'); });
+          if (!mine.length) { e.hidden = true; return; }
+          e.hidden = false; e.innerHTML = (e.getAttribute('data-atth') ? '<span class="attpv">مرفقات خاصة بك وبمنسق الخطة فقط</span>' : '') + mine.map(SP.att.chip).join('');
+        });
+      });
+    };
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-attid]'); if (!b) return;
+      var a = ATT_CACHE[b.getAttribute('data-attid')]; if (!a) return;
+      var w = window.open('', '_blank'); b.disabled = true;
+      SP.att.url(a).then(function (u) { if (w) w.location = u; else location.href = u; }).catch(function (e) { if (w) w.close(); alert(e.message || 'تعذّر فتح المرفق'); }).then(function () { b.disabled = false; });
+    });
+    try { new MutationObserver(function () { hydrateAtt(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { /* اختياري */ }
+    SP.ready.then(hydrateAtt);
 
     window.claude = {
       cloud: true,

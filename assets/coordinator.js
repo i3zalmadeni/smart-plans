@@ -164,6 +164,7 @@ function reviewReport(eid){
     <div class="f"><label for="rv-ch">التحديات</label><textarea id="rv-ch" rows="2">${esc(e.challenges||'')}</textarea></div>
     <div class="f"><label for="rv-co">الإجراءات التصحيحية / التوصيات</label><textarea id="rv-co" rows="2">${esc(e.corrective||'')}</textarea></div>
     <div class="f full"><label>صور التنفيذ <small id="rv-n"></small></label><div class="rv-th" id="rv-th"></div></div>
+    <div class="f full"><label>المرفقات الخاصة</label><div class="attl" data-attx="${esc(e.id)}" hidden></div><small class="muted">لا يراها إلا منفذ البرنامج ومنسق الخطة والمعتمدون، ولا تُنشر.</small></div>
    </div><div class="cd-err" id="rv-err"></div>
    <div class="cd-ma"><span>${ok&&CA?'<button class="btn cd-bad" id="rv-un">سحب الاعتماد</button>':''}</span><span><button class="btn" data-x>إلغاء</button><button class="btn" id="rv-save">حفظ التعديلات</button>${!ok&&CA?`<button class="btn pri" id="rv-ap">${ic('check')} حفظ واعتماد</button>`:''}</span></div>`);
   const $=s=>m.querySelector(s);
