@@ -106,6 +106,25 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .thx h1{font-size:200px;font-weight:800;line-height:1.1}
 .nx{margin-top:56px;display:inline-flex;align-items:center;gap:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:14px 36px;font-size:30px}
 .nx b{color:var(--gold)}
+/* infographics */
+.tm{display:flex;align-items:center;gap:0;background:rgba(255,255,255,.96);color:var(--ink);border-radius:36px;padding:34px 48px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.tm .pt small{display:block;font-size:24px;color:#5d7285}.tm .pt b{font-size:46px;font-weight:800}
+.tm .ln{flex:1;position:relative;height:12px;margin:0 36px;border-radius:9px;background:linear-gradient(90deg,var(--t),var(--a))}
+.tm .ln span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--t2);color:#fff;font-weight:800;font-size:30px;padding:8px 30px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.tl .v{font-size:38px}
+.fl{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:28px;position:relative;margin-top:10px}
+.fl:before{content:"";position:absolute;top:70px;right:10%;left:10%;border-top:7px dashed rgba(255,255,255,.42)}
+.sx{position:relative;text-align:center}
+.sx .c{position:relative;width:140px;height:140px;border-radius:50%;margin:0 auto 22px;background:#fff;color:var(--t2);display:grid;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.3);border:9px solid color-mix(in srgb,var(--t) 28%,#fff)}
+.sx .c .ico{font-size:70px}
+.sx .c i{position:absolute;top:-8px;right:-8px;width:50px;height:50px;border-radius:50%;background:var(--a);color:#12303d;font-style:normal;font-weight:800;font-size:28px;display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.sx .bx{background:rgba(255,255,255,.96);color:var(--ink);border-radius:30px;padding:26px 24px;min-height:300px;box-shadow:0 14px 36px rgba(0,0,0,.22);text-align:right}
+.sx h3{font-size:30px;font-weight:800;color:var(--t2);margin-bottom:12px}
+.sx p{font-size:29px;font-weight:700;line-height:1.65}
+.sx ul{list-style:none;display:flex;flex-direction:column;gap:10px}.sx li{font-size:26px;font-weight:700;background:color-mix(in srgb,var(--t) 12%,#fff);color:var(--t2);border-radius:14px;padding:8px 16px}
+.xg{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.xc{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.xc .xh{margin-bottom:2px}.xc .gr{display:grid;grid-template-columns:1fr;gap:10px}
 /* index */
 #idx{position:absolute;inset:0;z-index:20;background:rgba(3,16,22,.94);backdrop-filter:blur(8px);display:none;flex-direction:column;padding:60px 90px 40px}
 #idx.on{display:flex}
@@ -248,6 +267,10 @@ function dateText(p){
   return p.planned_range}
  if(p.planned_date){const s=p.planned_date,e=p.planned_end||s;return s===e?dfmt(s):'من '+dfmt(s)+' إلى '+dfmt(e)}
  return 'يحدد لاحقًا'}
+function rangeOf(p){let a=p.planned_date,b=p.planned_end||p.planned_date;
+ if(!a){const m=/(\d{2})\/(\d{2})\/(\d{4}) إلى (\d{2})\/(\d{2})\/(\d{4})/.exec(p.planned_range||'');if(m){a=`${m[3]}-${m[2]}-${m[1]}`;b=`${m[6]}-${m[5]}-${m[4]}`}}
+ if(!a)return null;const d=(new Date(b)-new Date(a))/864e5+1;return {a,b,days:Math.max(1,Math.round(d)),weeks:Math.max(1,Math.ceil(d/7))}}
+const wd=(n,one,two,few,many)=>n===1?one:n===2?two:n<=10?n+' '+few:n+' '+many;
 const trim=(s,n)=>{s=String(s||'').trim();return s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s};
 const firstPart=s=>String(s||'').split(/[؛;]/)[0].trim();
 const clean=s=>String(s||'').replace(/^الوضع الوارد:\s*/,'').trim();
@@ -296,47 +319,44 @@ function sPlan(s,no,N){const pl=s.pl,th=planTheme(pl),co=coordOf(pl);
   ${co.name?`<div class="rv z" style="--d:.3s;flex:none;text-align:center"><div class="av" style="width:300px;height:300px;font-size:130px;border-width:10px;margin:0 auto 20px">${co.photo?`<img src="${esc(co.photo)}" alt="" onerror="this.remove()">`:esc(initials(co.name))}</div><div style="font-size:30px;opacity:.85">منسق الخطة</div><div style="font-size:42px;font-weight:800">${esc(co.name)}</div></div>`:emblem({name:pl.name,domain:'',code:'PLAN'})}
   </div></div>`,`${no} / ${N}`,'غلاف الخطة')}
 function sIntro(s,no,N){const p=s.p,pl=s.pl,id=ident(p),th={col:id.col},ex=person(p.owner_name,p.owner_staff_id),co=coordOf(pl);
- const loc=hasV(p.location)?p.location:'';
  return frame(th,`<div class="body"><div class="row" style="justify-content:space-between;gap:60px">
   <div style="flex:1;min-width:0">
-   <span class="chip rv" style="--d:.05s">${icon('plan')} ضمن: ${esc(pl.name)}</span>
-   <div style="margin:18px 0 16px;height:410px;display:flex;align-items:center"><h1 class="wm rv" data-fit="240" data-h="410" style="--d:.2s;font-size:240px;line-height:1.08">${wmHtml(p.name)}</h1></div>
-   <div class="bar rv" style="--d:.35s;margin-bottom:26px"></div>
+   <span class="chip rv" style="--d:.05s">${icon('plan')} ${esc(pl.name)}</span>
+   <div style="margin:22px 0 22px;height:470px;display:flex;align-items:center"><h1 class="wm rv" data-fit="270" data-h="470" style="--d:.2s;font-size:270px;line-height:1.06">${wmHtml(p.name)}</h1></div>
+   <div class="bar rv" style="--d:.35s;margin-bottom:30px"></div>
    <div class="cards rv" style="--d:.45s;grid-template-columns:1fr 1fr">
     <div class="cd">${avatar(ex)}<div class="tx"><small>منفذ البرنامج</small><b>${esc(ex.name||'لم يُحدَّد بعد')}</b>${ex.title?`<em>${esc(ex.title)}</em>`:''}</div></div>
     <div class="cd">${avatar(co)}<div class="tx"><small>منسق الخطة</small><b>${esc(co.name||'لم يُحدَّد بعد')}</b>${co.title?`<em>${esc(co.title)}</em>`:''}</div></div>
-    <div class="cd"><div class="ib">${icon('cal')}</div><div class="tx"><small>موعد التنفيذ</small><b style="font-size:27px">${esc(dateText(p))}</b></div></div>
-    ${loc?`<div class="cd"><div class="ib">${icon('pin')}</div><div class="tx"><small>المكان</small><b>${esc(loc)}</b></div></div>`:`<div class="cd"><div class="ib">${icon('users')}</div><div class="tx"><small>الفئة المستهدفة</small><b>${esc(hasV(p.sub_beneficiary)?p.sub_beneficiary:(hasV(p.beneficiary)?p.beneficiary:'المدرسة'))}</b></div></div>`}
    </div></div>
-  ${emblem(p)}</div></div>`,`${no} / ${N}`,`${pl.name} • البرنامج ${s.i+1} من ${s.total}`)}
+  ${emblem(p)}</div></div>`,`${no} / ${N}`,`البرنامج ${s.i+1} من ${s.total}`)}
 function sAsk(s,no,N){const p=s.p,pl=s.pl,id=ident(p),g=trim(firstPart(p.goal)||p.name,95),need=clean(p.need_desc);
  const q=hasV(p.goal)?`كيف نسهم جميعًا في<br><em>${esc(lcFirst(g))}</em>؟`:`ماذا نعرف عن<br><em>${esc(p.name)}</em>؟`;
  return frame({col:id.col},`<div class="qmark" aria-hidden="true">؟</div><div class="body" style="padding-inline-end:200px">
   <span class="chip rv" style="--d:.05s;align-self:flex-start">${icon('q')} سؤال للنقاش • ${esc(p.name)}</span>
   <h1 class="q rv" style="--d:.2s;margin-top:34px;font-size:${g.length>60?84:100}px">${q}</h1>
-  ${need?`<div class="ctx rv" style="--d:.4s"><small>الوضع الحالي</small>${esc(trim(need,170))}</div>`:''}
   <div class="pr rv" style="--d:.55s"><span>${icon('bulb')} ما دوري؟</span><span>${icon('people')} كيف نتعاون؟</span><span>${icon('check')} كيف نعرف أننا نجحنا؟</span></div></div>`,`${no} / ${N}`,pl.name+' • '+p.name)}
 const lcFirst=s=>s;
-function sData(s,no,N){const p=s.p,pl=s.pl,id=ident(p),ev=splitList(p.required_evidence),ben=[hasV(p.beneficiary)?p.beneficiary:'',hasV(p.sub_beneficiary)?p.sub_beneficiary:''].filter(Boolean).join(' • ');
- const ind=hasV(p.indicator)?p.indicator:'';
- const tgt=(p.target_value!=null&&p.target_value!=='')?(p.target_value+' '+(p.target_unit||'')).trim():'';
- const T=(ic,h,v,cls)=>`<div class="tl ${cls||''}"><div class="h">${icon(ic)}${h}</div>${v}</div>`;
- return frame({col:id.col},`<div class="body"><div class="ttl rv"><div class="ib">${icon('chart')}</div><div><h2>بيانات البرنامج</h2><p>${esc(p.name)} • ${esc(pl.name)}</p></div></div>
-  <div class="tiles rv" style="--d:.2s">
-   ${hasV(p.goal)?T('target','الهدف',`<div class="v s">${esc(trim(p.goal,190))}</div>`,'w2'):''}
-   ${T('cal','موعد التنفيذ',`<div class="v s">${esc(dateText(p))}</div>${hasV(p.planned_text)?`<div class="v s" style="color:#5d7285;font-weight:500">${esc(p.planned_text)}</div>`:''}`)}
-   ${ind?T('chart','مؤشر النجاح',`<div class="v s">${esc(trim(ind,200))}${tgt?`<br><b>المستهدف: ${esc(tgt)}</b>`:''}</div>`,'w2'):''}
-   ${T('users','المستفيدون',`<div class="v s">${esc(ben||'منسوبو المدرسة')}</div>`)}
-   ${hasV(p.location)?T('pin','المكان',`<div class="v s">${esc(p.location)}</div>`):''}
-   ${ev.length?T('file','الشواهد المطلوبة',`<div class="evs">${ev.slice(0,6).map(e=>`<span>${esc(trim(e,48))}</span>`).join('')}</div>`,hasV(p.location)?'w2':'w2'):''}
-  </div></div>`,`${no} / ${N}`,pl.name+' • '+p.name)}
-function sSum(s,no,N){const p=s.p,pl=s.pl,id=ident(p),ex=person(p.owner_name,p.owner_staff_id).name||'المنفذ',co=coordOf(pl).name||'منسق الخطة';
- const A=hasV(p.goal)?trim(firstPart(p.goal),120):('تنفيذ برنامج «'+p.name+'» ضمن '+pl.name);
- const B=hasV(p.indicator)&&!/^هل /.test(p.indicator)?trim(firstPart(p.indicator),120):'تنفيذ البرنامج وفق الخطة المعتمدة وتوثيقه بالشواهد';
- const C=`ينفذه ${ex}، بمتابعة ${co}، ${dateText(p)==='يحدد لاحقًا'?'ويُعلن موعده لاحقًا':''+dateText(p)}.`.replace(/،\s*$/,'');
- const K=(n,ic,h,t)=>`<div class="sm"><div class="n">${n}</div><div class="h">${icon(ic)}${h}</div><p>${esc(t)}</p></div>`;
- return frame({col:id.col},`<div class="body"><div class="ttl rv"><div class="ib">${icon('check')}</div><div><h2>الخلاصة</h2><p>${esc(p.name)} في ثلاث نقاط</p></div></div>
-  <div class="sum rv" style="--d:.2s">${K(1,'target','ماذا نريد؟',A)}${K(2,'chart','كيف نعرف النجاح؟',B)}${K(3,'user','من ومتى؟',C)}</div></div>`,`${no} / ${N}`,pl.name+' • '+p.name)}
+function sData(s,no,N){const p=s.p,pl=s.pl,id=ident(p),r=rangeOf(p);
+ const ben=[hasV(p.beneficiary)?p.beneficiary:'',hasV(p.sub_beneficiary)?p.sub_beneficiary:''].filter(Boolean);
+ const tl=r?`<div class="tm rv" style="--d:.2s"><div class="pt"><small>تبدأ</small><b>${esc(dfmt(r.a))}</b></div><div class="ln"><span>${esc(r.a===r.b?'يوم واحد':wd(r.days,'يوم','يومان','أيام','يومًا')+' • '+wd(r.weeks,'أسبوع','أسبوعان','أسابيع','أسبوعًا'))}</span></div><div class="pt"><small>تنتهي</small><b>${esc(dfmt(r.b))}</b></div></div>`
+  :`<div class="tm rv" style="--d:.2s"><div class="pt" style="margin:auto"><small>موعد التنفيذ</small><b>يحدد لاحقًا</b></div></div>`;
+ const T=(ic,h,v)=>`<div class="tl"><div class="h">${icon(ic)}${h}</div><div class="v">${v}</div></div>`;
+ const tiles=[];
+ if(hasV(p.location))tiles.push(T('pin','المكان',esc(p.location)));
+ if(ben.length)tiles.push(T('users','المستفيدون',esc(ben.join(' • '))));
+ if(hasV(p.domain))tiles.push(T('target','المجال',esc(p.domain)));
+ if(hasV(p.period))tiles.push(T('chart','المدى الزمني',esc(p.period)));
+ const t3=tiles.slice(0,3);
+ return frame({col:id.col},`<div class="body"><div class="ttl rv"><div class="ib">${icon('chart')}</div><div><h2>بيانات البرنامج</h2><p>${esc(p.name)}</p></div></div>
+  ${tl}<div class="tiles rv" style="--d:.35s;grid-template-columns:repeat(${Math.max(1,t3.length)},1fr);margin-top:34px">${t3.join('')}</div></div>`,`${no} / ${N}`,pl.name+' • '+p.name)}
+function sSum(s,no,N){const p=s.p,pl=s.pl,id=ident(p),need=clean(p.need_desc),ind=hasV(p.indicator)&&!/^هل /.test(p.indicator)?p.indicator:'',ev=splitList(p.required_evidence);
+ const st=[];
+ st.push(['bulb',need?'الحاجة':'المجال',need?`<p>${esc(trim(need,150))}</p>`:`<p>${esc(hasV(p.domain)?p.domain:pl.name)}${hasV(p.beneficiary)?' • '+esc(p.beneficiary):''}</p>`]);
+ st.push(['target','الهدف',`<p>${esc(trim(hasV(p.goal)?p.goal:p.name,150))}</p>`]);
+ st.push(['chart','كيف نقيس النجاح؟',`<p>${esc(trim(ind||'تنفيذ البرنامج وفق الخطة المعتمدة',150))}</p>`]);
+ st.push(['file','ما الذي نوثقه؟',ev.length?`<ul>${ev.slice(0,4).map(e=>`<li>${esc(trim(e,44))}</li>`).join('')}</ul>`:'<p>تقرير التنفيذ والصور والحضور</p>']);
+ return frame({col:id.col},`<div class="body"><div class="ttl rv"><div class="ib">${icon('bulb')}</div><div><h2>فكرة البرنامج</h2><p>${esc(p.name)} — من الحاجة إلى الأثر</p></div></div>
+  <div class="fl" style="--n:${st.length}">${st.map((x,i)=>`<div class="sx rv" style="--d:${.15+i*.15}s"><div class="c">${icon(x[0])}<i>${i+1}</i></div><div class="bx"><h3>${x[1]}</h3>${x[2]}</div></div>`).join('')}</div></div>`,`${no} / ${N}`,pl.name+' • '+p.name)}
 function sThx(s,no,N){const p=s.p,pl=s.pl,id=ident(p),nx=s.next;
  return frame({col:id.col},`<div class="body thx"><div style="transform:scale(.5);height:300px;margin-top:-130px">${emblem(p)}</div>
   <h1 class="rv" style="--d:.2s">شكرًا لاستماعكم</h1><div class="bar rv" style="--d:.3s;margin:26px auto 0"></div>
@@ -368,12 +388,14 @@ const progBtn=(p,own)=>{const id=ident(p),cu=SL[cur]&&SL[cur].p&&SL[cur].p.id===
 function renderIdx(q){const k=norm(q);let h='';
  document.querySelectorAll('#idx .tg').forEach(b=>b.classList.toggle('on',b.dataset.m===IDXMODE));
  if(IDXMODE==='owner'){
+  let cards='';
   for(const g of ownerGroups()){
    const nameHit=!k||norm(g.name).includes(k);
    const hit=g.progs.filter(p=>nameHit||norm(p.name).includes(k)||norm(p.code).includes(k)||norm(planOf(p).name).includes(k));
    if(!hit.length)continue;
    const n=g.progs.length;
-   h+=`<div class="pg2"><div class="xh" data-owner="${esc(g.key)}" tabindex="0">${avatar({name:g.name,photo:g.photo})}<div><b>${esc(g.name)}</b><small>${g.title?esc(g.title)+' • ':''}${n} ${n===1?'برنامج':n===2?'برنامجان':n<=10?'برامج':'برنامجًا'} • اضغط لعرض كل برامجه</small></div></div><div class="gr">${hit.map(p=>progBtn(p,g.key)).join('')}</div></div>`}
+   cards+=`<div class="xc"><div class="xh" data-owner="${esc(g.key)}" tabindex="0">${avatar({name:g.name,photo:g.photo})}<div><b>${esc(g.name)}</b><small>${g.title?esc(g.title)+' • ':''}${wd(n,'برنامج واحد','برنامجان','برامج','برنامجًا')}${n>1?' • اضغط لعرضها كلها':''}</small></div></div><div class="gr">${hit.map(p=>progBtn(p,g.key)).join('')}</div></div>`}
+  h=cards?`<div class="xg">${cards}</div>`:'';
  }else{
   for(const pl of PLANS.slice().sort((a,b)=>(+a.id||0)-(+b.id||0))){
    const list=PROGS.filter(p=>String(p.plan_id)===String(pl.id));if(!list.length)continue;
