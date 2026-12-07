@@ -621,3 +621,11 @@ html,body{overflow-x:clip}
 .dk-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .dk-chip.on b{background:rgba(255,255,255,.22);color:#fff}
 .dk-pick small{margin-inline-start:4px}
+
+/* مراجعة التقرير: اختيار صورة الغلاف (الأولى = الغلاف) */
+.rv-th figure.is-cover{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 35%,transparent)}
+.rv-th .cvr{border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink2,var(--ink));border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.rv-th .cvr .ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;background:#fff;color:transparent}
+.rv-th .cvr .ck svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:3}
+.rv-th .cvr.on{color:var(--brand2,var(--brand))}
+.rv-th .cvr.on .ck{background:var(--brand);border-color:var(--brand);color:#fff}

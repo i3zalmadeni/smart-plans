@@ -168,8 +168,9 @@ function reviewReport(eid){
    </div><div class="cd-err" id="rv-err"></div>
    <div class="cd-ma"><span>${ok&&CA?'<button class="btn cd-bad" id="rv-un">سحب الاعتماد</button>':''}</span><span><button class="btn" data-x>إلغاء</button><button class="btn" id="rv-save">حفظ التعديلات</button>${!ok&&CA?`<button class="btn pri" id="rv-ap">${ic('check')} حفظ واعتماد</button>`:''}</span></div>`);
   const $=s=>m.querySelector(s);
-  const draw=()=>{$('#rv-n').textContent='('+imgs.length+')';$('#rv-th').innerHTML=imgs.map((a,i)=>`<figure><img src="${esc(imgUrl(a))}" alt="" loading="lazy"><input type="text" data-c="${i}" placeholder="وصف الصورة" value="${esc(a.caption||'')}"><button type="button" class="btn cd-sm cd-bad" data-d="${i}" aria-label="حذف الصورة">حذف</button></figure>`).join('')||'<p class="muted">لا توجد صور.</p>';
+  const draw=()=>{$('#rv-n').textContent='('+imgs.length+')';$('#rv-th').innerHTML=imgs.map((a,i)=>`<figure class="${i===0?'is-cover':''}"><img src="${esc(imgUrl(a))}" alt="" loading="lazy"><input type="text" data-c="${i}" placeholder="وصف الصورة" value="${esc(a.caption||'')}"><button type="button" class="cvr${i===0?' on':''}" data-cv="${i}" aria-pressed="${i===0}"><span class="ck">${ic('check')}</span>صورة الغلاف</button><button type="button" class="btn cd-sm cd-bad" data-d="${i}" aria-label="حذف الصورة">حذف</button></figure>`).join('')||'<p class="muted">لا توجد صور.</p>';
     m.querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>imgs[+i.dataset.c].caption=i.value);
+    m.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cv;if(i>0){imgs.unshift(imgs.splice(i,1)[0]);draw()}});
     m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{removed.push(imgs[+b.dataset.d]);imgs.splice(+b.dataset.d,1);draw()})};
   draw();
   const run=async(btn,mode)=>{const er=$('#rv-err');er.textContent='';
