@@ -131,7 +131,7 @@
     var role = window.CD_role ? window.CD_role(it.owner) : '';
     var exName = (last.executor && String(last.executor).trim()) || it.owner;
     var goal = p.goal || p.standard_goal, ch = [last.challenges, last.corrective].filter(has).join('\n— ');
-    var q = qrFor(p);
+    var q = qrFor(p), coord = String(o.pl.owner || '').trim();
     var ben = has(last.beneficiaries) ? (isNaN(Number(last.beneficiaries)) ? String(last.beneficiaries) : Number(last.beneficiaries).toLocaleString('ar-SA-u-nu-latn')) : '';
     var kv = function (k, v, cls) { return has(v) ? '<div class="ac-kv ' + (cls || '') + '"><small>' + k + '</small><b>' + esc(clip(v, 60)) + '</b></div>' : ''; };
     var box = function (t, v, cls, n) { return has(v) ? '<div class="ac-bx ' + (cls || '') + '"><h4>' + t + '</h4><p>' + esc(clip(v, n)) + '</p></div>' : ''; };
@@ -148,7 +148,7 @@
       (has(last.outputs) || has(ch) ? '<div class="ac-two">' + box('النتائج والمخرجات', last.outputs, 'ok', 300) + box('التحديات والإجراءات التصحيحية', ch, 'wa', 260) + '</div>' : '') +
       '</div></div>' +
       '<div class="ac-qrb"><div class="ac-qr">' + (q.svg ? q.svg : '') + '</div><div class="ac-qt"><b>صفحة البرنامج في الموقع</b><span>امسح الباركود لفتح صفحة البرنامج وتقرير تنفيذه كاملًا.</span><code dir="ltr">' + esc(q.url.replace(/^https?:\/\//, '')) + '</code></div>' +
-      '<div class="ac-sg"><small>اعتماد التقرير</small><i></i><span>' + (ex.length && last.approved_at ? 'معتمد بتاريخ ' + dmyFull(String(last.approved_at).slice(0, 10)) : 'غير معتمد') + '</span></div></div>';
+      '<div class="ac-sg"><small>' + (coord ? 'منسق الخطة' : 'منسق الخطط الذكية') + '</small><b>' + esc(coord || '') + '</b><i></i><span>التوقيع والاعتماد</span></div></div>';
     return { kind: 'prog', plan: o.pl.name, html: html };
   }
 
@@ -247,7 +247,7 @@
     '.ac-qrb{flex:none;height:26mm;display:grid;grid-template-columns:auto 1fr auto;gap:5mm;align-items:center;padding:0 10mm;background:linear-gradient(100deg,#f4fafb,#fff);border-top:.4mm solid #cdd9d6}' +
     '.ac-qr{width:21mm;height:21mm;border:.3mm solid #cdd9d6;border-radius:2mm;padding:.8mm;background:#fff}.ac-qr svg{width:100%;height:100%;display:block}' +
     '.ac-qt{display:flex;flex-direction:column;gap:.7mm;min-width:0}.ac-qt b{font-size:10pt;color:#0d2b45}.ac-qt span{font-size:8pt;color:#4b6073}.ac-qt code{font-size:6.8pt;color:#6b7f90;overflow-wrap:anywhere;text-align:left}' +
-    '.ac-sg{width:52mm;text-align:center}.ac-sg small{display:block;font-size:7.6pt;color:#6b7f90;font-weight:700}.ac-sg i{display:block;margin:6mm 4mm 1mm;border-top:.4mm dotted #9fb4bf}.ac-sg span{font-size:7.4pt;color:#4b6073}' +
+    '.ac-sg{width:52mm;text-align:center}.ac-sg small{display:block;font-size:7.6pt;color:#6b7f90;font-weight:700}.ac-sg b{display:block;font-size:9.4pt;color:#0d2b45;margin-top:.6mm}.ac-sg i{display:block;margin:7mm 4mm 1mm;border-top:.4mm dotted #9fb4bf}.ac-sg span{font-size:7.4pt;color:#4b6073}' +
     '.ac-ft{flex:none;display:flex;justify-content:space-between;padding:1.6mm 10mm 2.4mm;font-size:7.5pt;color:#6b7f90;border-top:.25mm solid #d4dde4;background:#fff}' +
     '.ac-note{margin:0;font-size:8pt;color:#6b7f90;text-align:center}' +
     '.ac-tg{font-style:normal;font-size:7.4pt;border-radius:1.2mm;padding:.3mm 2mm;color:#fff;white-space:nowrap;display:inline-block;background:#8aa3a0}.ac-tg.ok{background:#1f7a6c}.ac-tg.now{background:#2b6fa8}.ac-tg.late{background:#b8434f}.ac-tg.new{background:#8aa3a0}' +
