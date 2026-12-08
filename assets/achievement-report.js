@@ -154,8 +154,20 @@
       return '<div class="ac-sg"><div class="ac-sgh"><span class="ac-av sg">' + avatar(nm || 'غير محدد', 44) + '</span><div><small>' + x.label + '</small><b>' + esc(nm || ' ') + '</b>' + (r && r.job ? '<em>' + esc(r.job) + '</em>' : '') + '</div></div><span class="im">' + (r && r.image ? '<img src="' + esc(r.image) + '" alt="توقيع ' + esc(nm) + '">' : '<i>التوقيع</i>') + '</span></div>';
     };
     var ben = has(last.beneficiaries) ? (isNaN(Number(last.beneficiaries)) ? String(last.beneficiaries) : Number(last.beneficiaries).toLocaleString('ar-SA-u-nu-latn')) : '';
-    var kv = function (k, v, cls) { return has(v) ? '<div class="ac-kv ' + (cls || '') + '"><small>' + k + '</small><b>' + esc(clip(v, 60)) + '</b></div>' : ''; };
-    var box = function (t, v, cls, n) { return has(v) ? '<div class="ac-bx ' + (cls || '') + '"><h4>' + t + '</h4><p>' + esc(clip(v, n)) + '</p></div>' : ''; };
+    var IC = {
+      cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+      pin: '<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.3 4.5 2.5 4.5 5.3"/>',
+      doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+      target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+      chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+      award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
+      warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>'
+    };
+    var ico = function (n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>'; };
+    var kv = function (k, v, cls, ic) { return has(v) ? '<div class="ac-kv ' + (cls || '') + '"><span class="ac-ki">' + ico(ic) + '</span><div class="ac-kt"><small>' + k + '</small><b>' + esc(clip(v, 60)) + '</b></div></div>' : ''; };
+    var box = function (t, v, cls, n, ic) { return has(v) ? '<div class="ac-bx ' + (cls || '') + '"><h4' + (ic ? ' class="ic"' : '') + '>' + (ic ? '<span class="ac-hi">' + ico(ic) + '</span>' : '') + t + '</h4><p>' + esc(clip(v, n)) + '</p></div>' : ''; };
     var html = head('تقرير إنجاز برنامج') +
       '<div class="ac-body ac-prog" style="--pc:' + o.col + '">' +
       '<div class="ac-vis"><div class="ac-ph1">' + (hero ? '<img src="' + esc(imgSrc(hero)) + '" alt="" loading="eager">' : '<div class="ac-noimg">' + (it.done ? 'لم تُرفق صور للتنفيذ' : 'لم يُنفَّذ البرنامج بعد') + '</div>') + '</div><div class="ac-vgr"></div>' +
@@ -165,12 +177,12 @@
       (rest.length ? '<div class="ac-th n' + rest.length + '">' + rest.map(function (a, i) { return '<figure><img src="' + esc(imgSrc(a)) + '" alt="" loading="eager">' + (i === rest.length - 1 && more > 0 ? '<span class="ac-more" dir="ltr">+' + more + '</span>' : '') + '</figure>'; }).join('') + '</div>' : '') + '</div></div>' +
       '<div class="ac-info">' +
       '<div class="ac-ptl"><small>البرنامج</small><b>' + esc(p.name) + '</b></div>' +
-      (has(last.description) ? box('ما تم تنفيذه', last.description, 'wide', 560) : '') +
-      (has(goal) || has(p.indicator) ? '<div class="ac-two">' + box('الهدف', goal, '', 230) + box('مؤشر التنفيذ', p.indicator, '', 160) + '</div>' : '') +
+      (has(last.description) ? box('ما تم تنفيذه', last.description, 'wide', 560, 'doc') : '') +
+      (has(goal) || has(p.indicator) ? '<div class="ac-two">' + box('الهدف', goal, '', 230, 'target') + box('مؤشر التنفيذ', p.indicator, '', 160, 'chart') + '</div>' : '') +
       '<div class="ac-who2"><span class="ac-av">' + avatar(it.owner, 60) + '</span><div><small>منفذ البرنامج</small><b>' + esc(exName) + '</b>' + (role ? '<em>' + esc(role) + '</em>' : '') + '</div></div>' +
-      '<div class="ac-two ac-dr"><div class="ac-kvs2">' + kv(dates.length > 1 ? 'تواريخ التنفيذ' : (it.done ? 'تاريخ التنفيذ' : 'الموعد المخطط'), it.done ? dates.join(' • ') : (p.planned_range || p.planned_text)) + kv('مكان التنفيذ', last.location || p.location) + kv('الوقت / المدة', last.time) + (has(ben) ? '<div class="ac-kv big"><small>المستفيدون</small><b>' + esc(ben) + '</b></div>' : '') + '</div>' +
-      box('النتائج والمخرجات', last.outputs, 'ok', 300) + '</div>' +
-      (has(ch) ? box('التحديات والإجراءات التصحيحية', ch, 'wa', 260) : '') +
+      '<div class="ac-two ac-dr"><div class="ac-kvs2">' + kv(dates.length > 1 ? 'تواريخ التنفيذ' : (it.done ? 'تاريخ التنفيذ' : 'الموعد المخطط'), it.done ? dates.join(' • ') : (p.planned_range || p.planned_text), 'd', 'cal') + kv('مكان التنفيذ', last.location || p.location, 'pl', 'pin') + kv('الوقت / المدة', last.time, 'tm', 'clock') + (has(ben) ? '<div class="ac-kv big be"><span class="ac-ki">' + ico('users') + '</span><div class="ac-kt"><small>المستفيدون</small><b>' + esc(ben) + '</b></div></div>' : '') + '</div>' +
+      box('النتائج والمخرجات', last.outputs, 'ok', 300, 'award') + '</div>' +
+      (has(ch) ? box('التحديات والإجراءات التصحيحية', ch, 'wa', 260, 'warn') : '') +
       '<div class="ac-aprv"><div class="ac-qrs"><div class="ac-qr">' + (q.svg ? q.svg : '') + '</div><div class="ac-qt"><b>صفحة البرنامج</b><span>امسح الباركود لفتحها في الموقع</span></div></div>' +
       '<div class="ac-sgs">' + sig({ label: 'منفذ البرنامج', staff_id: last.executor_staff_id || p.owner_staff_id, name: exName }) + sig({ label: 'منسق الخطة', staff_id: o.pl.owner_staff_id, role: 'coordinator:smart_plans', name: coord }) + sig({ label: 'مدير المدرسة', role: 'principal', name: mgr }) + '</div></div>' +
       '<div class="ac-mft"><span>' + esc(o.pl.name) + ' · الخطط الذكية · ' + longDate(today()) + '</span><span>@@PG@@</span></div>' +
@@ -314,6 +326,10 @@
     '.ac-mft{flex:none;display:flex;justify-content:space-between;font-size:7.2pt;color:#6b7f90;padding-top:1.6mm}' +
     '.ac-info{padding-bottom:2mm}.ac-info>*{flex-shrink:0}' +
     '.ac-ptl{background:#fff;border:.3mm solid #cdd9d6;border-inline-start:2mm solid var(--pc,#1f7a6c);border-radius:2.5mm;padding:1.8mm 4mm;box-shadow:0 .4mm 1.2mm #0d2b4514}.ac-ptl small{display:block;font-size:7.6pt;color:#6b7f90;font-weight:700}.ac-ptl b{display:block;font-size:15pt;color:#0d2b45;line-height:1.3}' +
+    '.ac-kv{display:flex;align-items:center;gap:2.4mm;padding:1.6mm 2.6mm;border:.3mm solid #d6e6ea;border-inline-start:1.2mm solid var(--kc,#0f5f6b);border-radius:2.5mm;background:linear-gradient(100deg,color-mix(in srgb,var(--kc,#0f5f6b) 9%,#fff),#fff);box-shadow:0 .4mm 1.2mm #0d2b4512}.ac-kv.d{--kc:#0f5f6b}.ac-kv.pl{--kc:#2f6fb0}.ac-kv.tm{--kc:#b8780b}.ac-kv.be{--kc:#8f1d1d;grid-column:1/-1}' +
+    '.ac-ki{flex:none;width:8.4mm;height:8.4mm;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--kc,#0f5f6b);color:#fff}.ac-ki svg{width:4.6mm;height:4.6mm}.ac-kt{min-width:0}.ac-kv small{font-size:7.4pt;color:#5d7387}.ac-kv b{font-size:9.6pt;color:#0d2b45;line-height:1.35}.ac-kv.big b{font-size:15pt;color:var(--kc);line-height:1.15}' +
+    '.ac-bx h4.ic::before{display:none}.ac-hi{display:inline-flex;width:5mm;height:5mm;border-radius:50%;background:#ffffff2e;align-items:center;justify-content:center;flex:none}.ac-hi svg{width:3.4mm;height:3.4mm}' +
+    '.ac-pg.t2 .ac-ki,.ac-pg.t3 .ac-ki{width:6.6mm;height:6.6mm}.ac-pg.t2 .ac-ki svg,.ac-pg.t3 .ac-ki svg{width:3.6mm;height:3.6mm}.ac-pg.t2 .ac-kv,.ac-pg.t3 .ac-kv{padding:1mm 2mm}' +
     '.ac-kvs2{display:grid;grid-template-columns:1fr 1fr;gap:2mm;align-content:start}.ac-dr{align-items:start}.ac-info .ac-who2{margin:0}' +
     '.ac-pg.t1 .ac-ptl b{font-size:13pt}.ac-pg.t2 .ac-ptl b{font-size:12pt}.ac-pg.t3 .ac-ptl{padding:1mm 3mm}.ac-pg.t3 .ac-ptl b{font-size:11pt}' +
     '.ac-sgs .ac-sg .im{display:flex;align-items:center;justify-content:center;height:11mm;margin:.6mm 0 .8mm;border-bottom:.3mm dashed #9fb4bf}.ac-sgs .ac-sg .im img{max-height:10.5mm;max-width:100%;object-fit:contain}.ac-sgs .ac-sg .im i{font-style:normal;font-size:7.6pt;color:#9fb4bf}.ac-sgs .ac-sg em{display:block;font-style:normal;font-size:7pt;color:#71859a}' +
