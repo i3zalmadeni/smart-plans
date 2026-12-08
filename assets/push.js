@@ -17,6 +17,15 @@
   };
   var laterBtn = '<button type="button" class="btn" data-later>لاحقاً</button>';
 
+  // زر «إشعار» في صفوف البرامج: تذكير من منسق الخطة يصل إلى جوال المنفذ
+  var ANSWERS = { sent: 'أُرسل الإشعار ✅', no_device: 'لم يفعّل الإشعارات', no_owner: 'لا منفذ مرتبط', recent: 'ذُكّر قبل قليل' };
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-push]'); if (!b) return;
+    e.preventDefault(); b.disabled = true;
+    var r = await SP.sb.rpc('sp_push_remind', { p_pid: b.getAttribute('data-push') });
+    b.textContent = r.error ? 'تعذر الإرسال' : (ANSWERS[r.data] || r.data);
+  });
+
   SP.ready.then(async function () {
     if (!SP.signedIn) return;
     if (ios && !installed) { if (!later()) card('<b>تصلك الإشعارات على جوالك</b><p style="margin:6px 0 10px">اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»، وافتح الخطط الذكية من الأيقونة.</p>' + laterBtn); return; }

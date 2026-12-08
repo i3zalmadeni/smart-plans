@@ -64,5 +64,4 @@ begin
 end $$;
 revoke all on function public.sp_push_send(uuid[], text, text, text), public.sp_push_on_record() from public, anon, authenticated;
 
-drop trigger if exists sp_push_t on public.sp_records;
-create trigger sp_push_t after insert or update on public.sp_records for each row execute function public.sp_push_on_record();
+create or replace trigger sp_push_t after insert or update on public.sp_records for each row execute function public.sp_push_on_record();
