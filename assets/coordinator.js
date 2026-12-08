@@ -163,16 +163,18 @@ function reviewReport(eid){
     <div class="f full"><label for="rv-out">النتائج والمخرجات</label><textarea id="rv-out" rows="3">${esc(e.outputs||'')}</textarea></div>
     <div class="f"><label for="rv-ch">التحديات</label><textarea id="rv-ch" rows="2">${esc(e.challenges||'')}</textarea></div>
     <div class="f"><label for="rv-co">الإجراءات التصحيحية / التوصيات</label><textarea id="rv-co" rows="2">${esc(e.corrective||'')}</textarea></div>
-    <div class="f full"><label>صور التنفيذ <small id="rv-n"></small></label><div class="rv-th" id="rv-th"></div></div>
+    <div class="f full"><label>صور التنفيذ <small id="rv-n"></small></label><div class="rv-th" id="rv-th"></div><div class="rv-add"><input type="file" id="rv-file" accept="image/*" multiple hidden><button type="button" class="btn" id="rv-addb">${ic('rep')} إضافة صور</button><small class="muted">الصور الجديدة تُرفع عند الحفظ، ويمكنك حذف أي صورة واستبدالها بغيرها.</small></div></div>
     <div class="f full"><label>المرفقات الخاصة</label><div class="attl" data-attx="${esc(e.id)}" hidden></div><small class="muted">لا يراها إلا منفذ البرنامج ومنسق الخطة والمعتمدون، ولا تُنشر.</small></div>
    </div><div class="cd-err" id="rv-err"></div>
    <div class="cd-ma"><span>${ok&&CA?'<button class="btn cd-bad" id="rv-un">سحب الاعتماد</button>':''}</span><span><button class="btn" data-x>إلغاء</button><button class="btn" id="rv-save">حفظ التعديلات</button>${!ok&&CA?`<button class="btn pri" id="rv-ap">${ic('check')} حفظ واعتماد</button>`:''}</span></div>`);
   const $=s=>m.querySelector(s);
-  const draw=()=>{$('#rv-n').textContent='('+imgs.length+')';$('#rv-th').innerHTML=imgs.map((a,i)=>`<figure class="${i===0?'is-cover':''}"><img src="${esc(imgUrl(a))}" alt="" loading="lazy"><input type="text" data-c="${i}" placeholder="وصف الصورة" value="${esc(a.caption||'')}"><button type="button" class="cvr${i===0?' on':''}" data-cv="${i}" aria-pressed="${i===0}"><span class="ck">${ic('check')}</span>صورة الغلاف</button><button type="button" class="btn cd-sm cd-bad" data-d="${i}" aria-label="حذف الصورة">حذف</button></figure>`).join('')||'<p class="muted">لا توجد صور.</p>';
+  const draw=()=>{$('#rv-n').textContent='('+imgs.length+')';$('#rv-th').innerHTML=imgs.map((a,i)=>`<figure class="${i===0?'is-cover':''}"><img src="${esc(a._p||imgUrl(a))}" alt="" loading="lazy">${a._f?'<span class="rv-new">جديدة</span>':''}<input type="text" data-c="${i}" placeholder="وصف الصورة" value="${esc(a.caption||'')}"><button type="button" class="cvr${i===0?' on':''}" data-cv="${i}" aria-pressed="${i===0}"><span class="ck">${ic('check')}</span>صورة الغلاف</button><button type="button" class="btn cd-sm cd-bad" data-d="${i}" aria-label="حذف الصورة">حذف</button></figure>`).join('')||'<p class="muted">لا توجد صور.</p>';
     m.querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>imgs[+i.dataset.c].caption=i.value);
     m.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cv;if(i>0){imgs.unshift(imgs.splice(i,1)[0]);draw()}});
     m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{removed.push(imgs[+b.dataset.d]);imgs.splice(+b.dataset.d,1);draw()})};
   draw();
+  const fi=$('#rv-file');$('#rv-addb').onclick=()=>fi.click();
+  fi.onchange=()=>{[...fi.files].filter(f=>/^image\//.test(f.type)).forEach(f=>imgs.push({_f:f,_p:URL.createObjectURL(f),caption:''}));fi.value='';draw()};
   const run=async(btn,mode)=>{const er=$('#rv-err');er.textContent='';
     if(mode==='approve'&&imgs.length<2){er.textContent='لا يُعتمد تقرير بأقل من صورتين. أبقِ صورتين على الأقل أو أعده للمنفذ.';return}
     const ex=$('#rv-exec').value.trim();
@@ -183,11 +185,15 @@ function reviewReport(eid){
     if(mode==='approve'){patch.approved_at=T();patch.approved_by=meName()}
     if(mode==='revoke'){patch.approved_at=null;patch.approved_by=null}
     btn.disabled=true;
-    try{await DB.collection('executions').doc(e.id).update(patch);
+    try{const ups=imgs.filter(a=>a._f);
+      if(ups.length){const AS=window.ASSETS||(typeof ASSETS!=='undefined'?ASSETS:null);if(!AS)throw new Error('سجّل الدخول لرفع الصور');
+        let n=0;for(const a of ups){btn.textContent='جارٍ رفع الصور '+(++n)+' من '+ups.length+'…';const f=(typeof shrink==='function'?await shrink(a._f).catch(()=>a._f):a._f);const r=await AS.upload(f);a.id=r.id;a.url=r.url}
+        patch.images=imgs.map(a=>({id:a.id,url:a.url,caption:(a.caption||'').trim()}))}
+      await DB.collection('executions').doc(e.id).update(patch);
       const ids=removed.map(a=>a.id).filter(Boolean);if(ids.length&&window.SP&&SP.sb)SP.sb.storage.from('sp-evidence').remove(ids).catch(()=>{});
       if(mode==='approve'){const rest=pend(p).filter(x=>String(x.id)!==String(e.id));if(!rest.length)await saveEdit(p,{status:'مكتمل',stall_note:'',approved_at:T()},'اعتُمد تقرير البرنامج')}
       close();toast(mode==='approve'?'اعتُمد التقرير ونُشر':mode==='revoke'?'سُحب الاعتماد وأُخفي التقرير':'حُفظت التعديلات')}
-    catch(err){btn.disabled=false;er.textContent=err.message||'تعذّر الحفظ'}};
+    catch(err){btn.disabled=false;btn.textContent=mode==='approve'?'حفظ واعتماد':mode==='revoke'?'سحب الاعتماد':'حفظ التعديلات';er.textContent=err.message||'تعذّر الحفظ'}};
   $('#rv-save').onclick=ev=>run(ev.currentTarget,'save');
   const ap=$('#rv-ap');if(ap)ap.onclick=ev=>run(ev.currentTarget,'approve');
   const un=$('#rv-un');if(un)un.onclick=ev=>run(ev.currentTarget,'revoke');
