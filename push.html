@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تجربة الإشعارات | الخطط الذكية</title>
+<meta name="theme-color" content="#0f8a94">
+<link rel="manifest" href="push.webmanifest"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="الخطط الذكية">
+<style>
+body{margin:0;background:#f5fafb;color:#0d2b45;font:16px/1.7 -apple-system,"Segoe UI",Tahoma,sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 16px 40px}
+main{max-width:460px;margin:0 auto;background:#fff;border:1px solid #e2edf1;border-top:5px solid #0f8a94;border-radius:18px;padding:20px}
+h1{font-size:1.3rem;margin:0 0 8px}
+input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:12px;padding:12px;margin-top:10px}
+input{border:1px solid #cfe0e6}button{border:0;background:#0f8a94;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}
+#msg{margin-top:14px;font-weight:700;min-height:1.7em}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>تجربة الإشعارات</h1>
+<div id="ios" hidden><p>على الآيفون والآيباد:</p><ol><li>افتح هذه الصفحة في Safari.</li><li>اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</li><li>افتح «الخطط الذكية» من الأيقونة الجديدة.</li></ol></div>
+<form id="login" hidden><p>سجّل دخولك بحسابك في النواة الرقمية.</p><input id="u" autocomplete="username" placeholder="المعرّف" required><input id="p" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button>دخول</button></form>
+<div id="go" hidden><p>اضغط الزر، ووافق على الإشعارات، ثم أغلق التطبيق أو اقفل الشاشة. يصلك الإشعار بعد نحو 8 ثوانٍ.</p><button id="send" type="button">أرسل لي إشعاراً تجريبياً</button></div>
+<p id="msg" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="assets/config.js"></script>
+<script>
+(function () {
+  var C = window.SMART_PLANS_CONFIG, sb = supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+  var $ = function (i) { return document.getElementById(i); }, say = function (t) { $("msg").textContent = t; };
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (ios && !installed) { $("ios").hidden = false; return; }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !window.Notification) { say("هذا المتصفح لا يدعم الإشعارات. على الآيفون يلزم iOS 16.4 فأحدث."); return; }
+  var key = null, reg = null;
+  var bytes = function (s) { var b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, function (c) { return c.charCodeAt(0); }); };
+  var call = async function (body) { var r = await sb.functions.invoke("sp-push-test", { body: body }); if (r.error) throw r.error; return r.data; };
+  // يُجهَّز المفتاح وعامل الخدمة قبل الضغط، لأن آيفون يشترط طلب الإذن مباشرة من لمسة المستخدم
+  var show = async function () {
+    var s = (await sb.auth.getSession()).data.session;
+    $("login").hidden = !!s; $("go").hidden = !s;
+    if (!s) return;
+    $("send").disabled = true; say("جارٍ التجهيز…");
+    try { await navigator.serviceWorker.register("sw.js"); reg = await navigator.serviceWorker.ready; key = (await call({ action: "key" })).key; $("send").disabled = false; say(""); }
+    catch (e) { say("تعذر التجهيز. حدّث الصفحة وحاول مرة أخرى."); }
+  };
+  $("login").onsubmit = async function (e) {
+    e.preventDefault(); var v = $("u").value.trim().toLowerCase(); say("جارٍ الدخول…");
+    var r = await sb.auth.signInWithPassword({ email: v.indexOf("@") >= 0 ? v : v + "@" + (C.loginDomain || "id.invalid"), password: $("p").value });
+    if (r.error) { say("المعرّف أو كلمة المرور غير صحيحة."); return; }
+    say(""); show();
+  };
+  $("send").onclick = async function () {
+    $("send").disabled = true;
+    try {
+      if ((await Notification.requestPermission()) !== "granted") { say("لم يُسمح بالإشعارات. فعّلها من إعدادات الجهاز ثم أعد المحاولة."); return; }
+      var sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) }));
+      say("أُرسل الطلب. أغلق التطبيق الآن…");
+      await call({ subscription: sub.toJSON() });
+      say("أُرسل الإشعار ✅");
+    } catch (e) { console.error(e); say("تعذر الإرسال: " + (e.message || e)); }
+    finally { $("send").disabled = false; }
+  };
+  show();
+})();
+</script>
+</body>
+</html>
