@@ -18,12 +18,24 @@
   var laterBtn = '<button type="button" class="btn" data-later>لاحقاً</button>';
 
   // زر «إشعار» في صفوف البرامج: تذكير من منسق الخطة يصل إلى جوال المنفذ
-  var ANSWERS = { sent: 'أُرسل الإشعار ✅', no_device: 'لم يفعّل الإشعارات', no_owner: 'لا منفذ مرتبط', recent: 'ذُكّر قبل قليل' };
+  var say = function (text, ok) {
+    var old = document.getElementById('sp-push-msg'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'sp-push-msg'; d.setAttribute('role', 'alert'); d.textContent = text;
+    d.style.cssText = 'position:fixed;z-index:200;inset-inline:12px;top:calc(env(safe-area-inset-top,0px) + 14px);max-width:440px;margin-inline:auto;padding:14px 18px;border-radius:14px;font-weight:700;text-align:center;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.25);background:' + (ok ? '#1f7a4d' : '#a85b00');
+    d.onclick = function () { d.remove(); }; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 7000);
+  };
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-push]'); if (!b) return;
     e.preventDefault(); b.disabled = true;
+    var who = b.getAttribute('data-owner') || 'المنفذ';
     var r = await SP.sb.rpc('sp_push_remind', { p_pid: b.getAttribute('data-push') });
-    b.textContent = r.error ? 'تعذر الإرسال' : (ANSWERS[r.data] || r.data);
+    b.disabled = false;
+    if (r.error) return say('تعذر إرسال الإشعار. حاول مرة أخرى.');
+    if (r.data === 'sent') return say('أُرسل الإشعار إلى ' + who + ' ✅', true);
+    if (r.data === 'no_owner') return say('هذا البرنامج غير مرتبط بمنفذ من منسوبي النواة.');
+    if (r.data === 'recent') return say('أُرسل تذكير بهذا البرنامج خلال الساعة الأخيرة.');
+    if (who === (SP.access && SP.access.name)) return say('أنت منفذ هذا البرنامج، والتذكير لا يُرسل إلى صاحبه.');
+    say(who + ' لم يفعّل الإشعارات بعد. استخدم زر «تذكير» (واتساب).');
   });
 
   SP.ready.then(async function () {
