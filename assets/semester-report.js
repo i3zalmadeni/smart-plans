@@ -39,13 +39,32 @@
     return ws.length ? ws[ws.length - 1].end_date : (p.planned_date || '');
   }
 
+  /* النماذج المعتمدة: «تقرير الفصل» (ملفات الخطط)، و«تقارير الإنجاز» في نافذة مستقلة */
+  var GROUPS = {
+    term: { title: 'تقرير الفصل · ملفات الخطط', models: [[2, 'بطاقات الأسابيع'], [4, 'تقرير الخطة'], [5, 'ملف الخطة المتكامل'], [6, 'الخطة الشاملة للمدرسة']] },
+    ach: { title: 'تقارير الإنجاز', models: [[7, 'تقرير إنجاز الخطة'], [8, 'تقرير إنجاز الخطة الشاملة']] }
+  };
+
+  /* المسموح بعرضه للمستخدم: المسؤول يرى الكل، ومنسق الخطة خططه، والمنفذ برامجه؛ وعند تعذّر التحقق لا يُعرض شيء */
+  function scope() { return window.SP_achievement ? window.SP_achievement.scope() : { kind: 'none', label: '' }; }
+  function visP() {
+    var sc = scope(), all = typeof P !== 'undefined' ? P : [];
+    return sc.kind === 'full' ? all : all.filter(function (p) { return sc.kind !== 'none' && window.SP_achievement.allowed(sc, p); });
+  }
+  function visPL() {
+    var all = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null; });
+    if (scope().kind === 'full') return all;
+    var ids = {}; visP().forEach(function (p) { ids[String(p.plan_id)] = 1; });
+    return all.filter(function (x) { return ids[String(x.id)]; });
+  }
+
   /* يبني بيانات الفصل: أسابيعه والبرامج الداخلة فيه */
   function build(term) {
     var weeks = (DATA.weeks || []).filter(function (w) { return +w.term === +term; });
     if (!weeks.length) return null;
     var first = weeks[0].start_date, last = weeks[weeks.length - 1].end_date;
     var scheduled = [], yearLong = [];
-    (typeof P !== 'undefined' ? P : []).forEach(function (p) {
+    visP().forEach(function (p) {
       if (p.status === 'ملغي') return;
       if (SELPLANS && SELPLANS.indexOf(String(p.plan_id)) < 0) return;
       var s = startOf(p), e = endOf(p) || s;
@@ -268,7 +287,7 @@
     var today = todayISO();
     var items = data.scheduled.map(function (r) { return { p: r.p, s: r.s, e: r.e }; })
       .concat(data.yearLong.map(function (p) { return { p: p, s: '', e: '', year: true }; }));
-    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null; });
+    var plans = visPL();
     var f0 = data.weeks[0].start_date, l0 = data.weeks[data.weeks.length - 1].end_date;
     var fy = f0.slice(0, 4), ly = l0.slice(0, 4);
     var out = [];
@@ -289,7 +308,7 @@
       var pct = Math.round(done.length / mine.length * 100);
       var coord = String(pl.owner || '').trim() || 'غير محدد';
       var col = planColor(pl.id);
-      var allP = (typeof P !== 'undefined' ? P : []).filter(function (x) { return String(x.plan_id) === String(pl.id) && x.status !== 'ملغي'; });
+      var allP = visP().filter(function (x) { return String(x.plan_id) === String(pl.id) && x.status !== 'ملغي'; });
       var starts = allP.map(startOf).filter(Boolean).sort(), ends = allP.map(endOf).filter(Boolean).sort();
       var pS = starts[0] || '', pE = ends[ends.length - 1] || '';
       var span = pS && pE ? Math.max(1, Math.ceil((new Date(pE) - new Date(pS)) / 604800000)) : 0;
@@ -387,11 +406,11 @@
   }
   function reportHTML5() {
     var today = todayISO();
-    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null && (!SELPLANS || SELPLANS.indexOf(String(x.id)) >= 0); });
+    var plans = visPL().filter(function (x) { return (!SELPLANS || SELPLANS.indexOf(String(x.id)) >= 0); });
     var out = [];
     plans.forEach(function (pl) {
       var seen = {}, progs = [];
-      (typeof P !== 'undefined' ? P : []).forEach(function (p) {
+      visP().forEach(function (p) {
         if (String(p.plan_id) !== String(pl.id) || p.status === 'ملغي') return;
         var k = String(p.name || '').trim() + '|' + ownerName(p);
         if (seen[k]) return;
@@ -662,6 +681,7 @@
   }
 
   var CSS = '' +
+    '.sr-scope{position:absolute;bottom:1mm;left:5mm;font-size:7pt;font-weight:700;color:#5b7085}' +
     '#' + ID + '{position:fixed;inset:0;z-index:9999;background:#e9eef2;overflow:auto;font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;direction:rtl}' +
     '.sr-bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#0f3d44;color:#fff}' +
     '.sr-bar b{font-size:1rem;margin-inline-end:auto}' +
@@ -830,14 +850,16 @@
     var old = document.getElementById(ID);
     if (old) old.remove();
     var t = +term || 1;
+    var g = GROUPS[+model === 7 || +model === 8 ? 'ach' : 'term'];
+    if (!g.models.some(function (m) { return m[0] === +model; })) model = g.models[0][0];
     var ov = document.createElement('div');
     ov.id = ID;
     ov.setAttribute('role', 'dialog');
-    ov.setAttribute('aria-label', 'التقرير الفصلي');
-    ov.innerHTML = '<div class="sr-bar"><b>التقرير الفصلي للبرامج</b>' +
+    ov.setAttribute('aria-label', g.title);
+    ov.innerHTML = '<div class="sr-bar"><b>' + g.title + '</b>' +
       '<select id="sr-term" aria-label="الفصل الدراسي"><option value="1">الفصل الدراسي الأول</option><option value="2">الفصل الدراسي الثاني</option></select>' +
       '<div class="sr-pls"><button type="button" class="x" id="sr-plb" aria-expanded="false"></button><div class="sr-pop" id="sr-pop" hidden></div></div>' +
-      '<select id="sr-model" aria-label="النموذج"><option value="1">النموذج الأول: جدول الأسابيع</option><option value="2">النموذج الثاني: بطاقات الأسابيع</option><option value="4">النموذج الرابع: تقرير الخطة</option><option value="5">النموذج الخامس: ملف الخطة المتكامل</option><option value="6">النموذج السادس: الخطة الشاملة للمدرسة</option><option value="7">النموذج السابع: تقرير إنجاز الخطة</option><option value="8">النموذج الثامن: تقرير إنجاز الخطة الشاملة</option></select>' +
+      '<select id="sr-model" aria-label="التقرير">' + g.models.map(function (m) { return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select>' +
       '<label class="sr-dn" id="sr-dnl" hidden><input type="checkbox" id="sr-dn" checked> المنفذة فقط</label>' +
       '<span class="sr-zm"><button type="button" class="x" id="sr-zo" aria-label="تصغير">−</button><button type="button" class="x" id="sr-zi" aria-label="تكبير">+</button></span>' +
       '<button type="button" class="p" id="sr-print">طباعة / حفظ PDF</button>' +
@@ -847,7 +869,7 @@
     document.body.classList.add('sr-open');
     var sel = ov.querySelector('#sr-term');
     sel.value = String(t);
-    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x && x.id != null; });
+    var plans = visPL();
     var plb = ov.querySelector('#sr-plb'), pop = ov.querySelector('#sr-pop');
     var FUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:5px"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>';
     var chosen = function () { return SELPLANS || plans.map(function (x) { return String(x.id); }); };
@@ -876,13 +898,19 @@
     };
     ov.addEventListener('click', function (e) { if (!e.target.closest('.sr-pls') && !e.target.closest('#sr-pop')) { pop.hidden = true; plb.setAttribute('aria-expanded', 'false'); } });
     var mdl = ov.querySelector('#sr-model');
-    mdl.value = String(model || 1);
+    mdl.value = String(model);
     var draw = function () { ov.querySelector('#sr-body').innerHTML = (+mdl.value === 2 ? reportHTML2 : reportHTML)(+sel.value); };
     sel.onchange = draw; mdl.onchange = draw;
     var draw0 = draw;
     draw = function () {
       var body = ov.querySelector('#sr-body');
       var acm = +mdl.value === 7 || +mdl.value === 8;
+      var sc = scope();
+      if (sc.kind === 'none') {
+        ov.querySelector('#sr-dnl').hidden = true;
+        body.innerHTML = '<div class="sr-empty">هذه التقارير متاحة لمسؤولي الخطط ومنفذي البرامج بعد تسجيل الدخول.</div>';
+        return;
+      }
       ov.querySelector('#sr-dnl').hidden = !acm;
       if (acm && window.SP_achievement) {
         window.SP_achievement.ensureStyle();
@@ -897,6 +925,9 @@
       else if (+mdl.value === 5) { body.innerHTML = reportHTML5(); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
       else if (+mdl.value === 4) { body.innerHTML = reportHTML4(+sel.value); body.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; }); fit(); }
       else { draw0(); fit(); }
+      if (!acm && sc.kind !== 'full') body.querySelectorAll('.sr-pg').forEach(function (pg) {
+        pg.insertAdjacentHTML('beforeend', '<span class="sr-scope">نطاق التقرير: ' + esc(sc.label) + '</span>');
+      });
       scalePages();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); if (acm && window.SP_achievement) window.SP_achievement.fit(); scalePages(); });
     };

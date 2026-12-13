@@ -4,7 +4,7 @@
  *   يفتح صفحة البرنامج في الموقع (#p-<رقم>).
  * - تقرأ البيانات حيّة من الموقع (P وPL وEX)، ولا تعتمد إلا التقارير المعتمدة (approved_at).
  * - تظهر حسب الصلاحيات: صاحب صلاحية الإضافة/التعديل أو مدير النواة ومنسق الخطط يرى كل الخطط،
- *   ومنسق الخطة يرى خططه، والمنفذ يرى برامجه فقط، وغيرهم لا يرون شيئًا.
+ *   ومنسق الخطة يرى خططه، والمنفذ يرى برامجه فقط (ومن جمع بينهما يرى الاثنين)، وغيرهم لا يرون شيئًا.
  */
 (function () {
   'use strict';
@@ -35,22 +35,26 @@
     }).catch(function () { miss.forEach(function (k) { SIG[k] = false; }); return false; });
   }
 
-  /* ---------- الصلاحيات ---------- */
+  /* ---------- الصلاحيات (مشتركة مع «تقرير الفصل») ---------- */
+  var nn = function (v) { return String(v || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); };
   function scope() {
     var sp = window.SP || {}, a = sp.access || {}, can = function (k) { try { return !!(sp.can && sp.can(k)); } catch (e) { return false; } };
     var sid = a.staff_id || null;
     if (a.admin || a.coordinator || can('add') || can('edit')) return { kind: 'full', label: 'كل الخطط' };
-    if (sid) {
-      var mine = PL.filter(function (x) { return x.owner_staff_id === sid; }).map(function (x) { return String(x.id); });
-      if (mine.length) return { kind: 'coord', plans: mine, label: 'خطط المنسق' };
-      return { kind: 'exec', sid: sid, label: 'برامجك' };
-    }
-    return { kind: 'none', label: '' };
+    if (!sid) return { kind: 'none', label: '' };
+    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x.owner_staff_id === sid; }).map(function (x) { return String(x.id); });
+    var name = nn(((sp.dir || {})[sid] || {}).name || a.name);
+    var sc = { kind: 'own', sid: sid, name: name, plans: plans };
+    var mine = (typeof P !== 'undefined' ? P : []).some(function (p) { return isOwner(sc, p); });
+    if (!plans.length && !mine) return { kind: 'none', label: '' };
+    sc.label = plans.length ? (mine ? 'خططك وبرامجك' : 'خططك') : 'برامجك';
+    return sc;
   }
+  /* المنفذ: بمعرّفه، أو باسمه إن لم يُربط البرنامج بمعرّف بعد (كما في «مكتبي») */
+  function isOwner(sc, p) { return p.owner_staff_id ? p.owner_staff_id === sc.sid : (!!sc.name && nn(p.owner_name) === sc.name); }
   function allowed(sc, p) {
     if (sc.kind === 'full') return true;
-    if (sc.kind === 'coord') return sc.plans.indexOf(String(p.plan_id)) >= 0;
-    if (sc.kind === 'exec') return p.owner_staff_id === sc.sid;
+    if (sc.kind === 'own') return sc.plans.indexOf(String(p.plan_id)) >= 0 || isOwner(sc, p);
     return false;
   }
 
@@ -356,5 +360,5 @@
     });
   }
   window.addEventListener('beforeprint', fit);
-  window.SP_achievement = { html: html, models: MODELS, ensureStyle: ensureStyle, fit: fit, load: load };
+  window.SP_achievement = { scope: scope, allowed: allowed, html: html, models: MODELS, ensureStyle: ensureStyle, fit: fit, load: load };
 })();
