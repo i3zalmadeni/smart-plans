@@ -1023,36 +1023,36 @@ td.small .cd-who{font-weight:600;color:var(--ink)}
 .sx-vt button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .hl{display:flex;flex-direction:column;gap:16px}
 #exsec{scroll-margin-top:80px}
-.card.hcard{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr)}
-.card.hcard:hover{transform:translateY(-3px)}
-.hcard .cov{height:auto;min-height:230px;overflow:hidden}
-.hcard .cov>svg,.hcard .cov>img{position:absolute;inset:0;width:100%;height:100%}
-.hcard .cov>img{object-fit:cover;transition:transform .5s}
-.hcard:hover .cov>img{transform:scale(1.04)}
-.hcard .cov .pill{z-index:1}
-.hc-n{position:absolute;bottom:10px;inset-inline-start:10px;z-index:1;display:inline-flex;align-items:center;gap:5px;background:rgba(5,20,30,.65);color:#fff;border-radius:99px;padding:3px 11px;font-size:.76rem;font-weight:600}
-.hcard .cov .hc-n .ico{width:14px;height:14px}
-.hcard .body{padding:16px 20px}
-.hcard .body h3{font-size:1.18rem}
-.hcard .clamp{min-height:0}
-.hc-pr{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--ink2)}
-.hc-pr .bar{flex:1}
-.hcard .foot{justify-content:flex-start;flex-wrap:wrap}
-.hc-dom{margin-inline-start:auto}
-.hc-st{--dc:var(--muted);display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;font-size:.82rem;color:var(--dc);background:color-mix(in srgb,var(--dc) 12%,var(--surface));border:1px dashed color-mix(in srgb,var(--dc) 45%,var(--line))}
-.hc-st .ico{width:16px;height:16px}
-.hc-st small{color:var(--muted);font-size:.74rem}
-.hc-st.late{--dc:var(--bad)}.hc-st.stall{--dc:var(--warn)}.hc-st.now{--dc:var(--info)}.hc-st.soon{--dc:var(--cd-idle,var(--muted))}
-@media (max-width:760px){.card.hcard{grid-template-columns:116px minmax(0,1fr)}
-.hcard .cov{min-height:0}
-.hcard .cov>svg{inset:auto;left:-47%;top:calc(50% - 62px);width:194%;height:124px}
-.hcard .cov .pill{font-size:0;gap:0;padding:3px;top:8px;left:8px}
-.hc-n{font-size:.68rem;padding:2px 8px;bottom:8px;inset-inline-start:8px}
-.hcard .body{padding:12px;gap:6px}
-.hcard .body h3{font-size:1rem}
-.hcard .clamp,.hc-pr,.hc-dom{display:none}
-.hc-st{width:100%;flex-wrap:wrap;padding:6px 10px}
-.hcard .foot .btn{padding:7px 12px;font-size:.82rem}}
+.card.hcard{position:relative;display:grid;grid-template-columns:128px minmax(0,1fr) auto;align-items:center;border-radius:16px}
+.card.hcard:hover{transform:translateY(-2px)}
+.hcard .cov{align-self:stretch;height:auto;min-height:104px;overflow:hidden}
+.hcard .cov>svg{position:absolute;inset:0;width:100%;height:100%}
+.hcard .body{padding:10px 16px;gap:4px;justify-content:center}
+.hcard .body h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:1rem}
+.hc-go::after{content:"";position:absolute;inset:0}
+.hc-go:focus-visible::after{outline:2px solid var(--brand);outline-offset:-3px}
+.hcard h3 .pill{font-size:.72rem;box-shadow:none;background:color-mix(in srgb,var(--pc) 12%,var(--surface));padding-block:1px}
+.hcard h3 .pill i{width:17px;height:17px}
+.hc-pl{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--f);font-weight:600;min-width:0}
+.hc-pl .ico{width:14px;height:14px;flex:none}
+.hc-pl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard .meta{gap:4px 14px}
+.hcard .meta .cd-who{flex-basis:auto;order:0;font-size:.78rem}
+.hcard .meta .cd-av{width:24px!important;height:24px!important}
+.hc-doc{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-inline-end:14px;text-decoration:none;color:var(--ok)}
+.hc-doc b{font-size:.8rem;white-space:nowrap}
+.hc-doc:hover b{text-decoration:underline}
+.hc-th{position:relative;width:84px;height:62px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line))}
+.hc-th img{width:100%;height:100%;object-fit:cover}
+.hc-th .ico{width:22px;height:22px}
+.hc-th em{position:absolute;inset-inline-end:3px;bottom:3px;font-style:normal;font-size:.68rem;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff}
+@media (max-width:760px){.card.hcard{grid-template-columns:82px minmax(0,1fr)}
+.hcard .cov{grid-row:span 2}
+.hcard .cov>svg{inset:auto;left:-47%;top:calc(50% - 45px);width:194%;height:90px}
+.hcard .body{padding:10px 12px}
+.hcard .body h3{font-size:.94rem}
+.hc-doc{grid-column:2;margin:0 12px 10px;justify-content:space-between;flex-direction:row-reverse}
+.hc-th{width:64px;height:46px}}
 
 .ln-kp{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:760px){.ln-kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2449,17 +2449,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let CVIEW=(()=>{try{return localStorage.getItem('sp-cview')||'cards'}catch(e){return 'cards'}})();
 const viewBar=(extra='')=>`<div class="sx-bar">${extra}<div class="sx-vt" role="group" aria-label="طريقة العرض"><button type="button" data-cv="cards" class="${CVIEW==='cards'?'on':''}" aria-pressed="${CVIEW==='cards'}">${ic('grid')} بطاقات</button><button type="button" data-cv="list" class="${CVIEW==='list'?'on':''}" aria-pressed="${CVIEW==='list'}">${ic('list')} قائمة</button></div></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cv]');if(!b)return;CVIEW=b.dataset.cv;try{localStorage.setItem('sp-cview',CVIEW)}catch(err){}route(true)});
-/* عرض القائمة: بطاقة أفقية بهوية البطاقة نفسها؛ الغلاف صورة التنفيذ إن وُثّق، وإلا رسم البرنامج */
-function docState(p){const s=stat(p),t=todayISO(),ws=(p.weeks||[]).map(wkInfo).filter(Boolean),from=p.planned_date||(ws[0]||{}).start_date||'';
-  return s==='متأخر'?['late','bell','متأخر التوثيق','انتهت فترته']
-    :s==='متعثر'?['stall','x','متعثر','سُجّل سبب تعثره']
-    :s==='ملغي'?['off','x','ملغي','خارج الخطة']
-    :s==='مكتمل'?['off','check','مكتمل','لا يوجد توثيق منشور']
-    :from&&from<=t?['now','clock','بانتظار التوثيق','في فترة التنفيذ']
-    :['soon','cal','لم يحن موعده',from?'يبدأ '+dmy(from):'غير مجدول']}
-function hcard(p){const ex=exFor(p.id),imgs=ex.slice().reverse().flatMap(e=>e.images||[]),go=ex.length?` data-doc="${esc(String(p.id))}"`:'';
-  const [k,icon,title,sub]=ex.length?[]:docState(p);
-  return `<article class="card hcard" role="listitem" style="${C(PC(p.plan_id))}"><a class="cov" href="#p-${p.id}"${go} aria-label="${ex.length?'انتقل لتوثيق':'تفاصيل'} ${esc(p.name)}">${imgs.length?`<img src="${esc(imgUrl(imgs[0]))}" alt="" loading="lazy">`:art(p)}${pill(stat(p))}${imgs.length>1?`<span class="hc-n">${ic('rep')} ${fmt(imgs.length)} صور</span>`:''}</a><div class="body"><a class="pl-tag" href="#plan-${p.plan_id}" title="الخطة: ${esc(p.plan_name||'')}">${ic('plan')}<span>${esc(p.plan_name||'برنامج غير مدرج')}</span></a><h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="clamp">${esc(p.desc||p.goal||p.standard_goal||p.indicator||'')}</p><div class="meta"><span>${ic('user')}${esc(p.owner_name||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('cal')}${esc(when(p))}</span></div><div class="hc-pr"><span>نسبة التنفيذ</span><div class="bar"><span style="width:${epct(p)||0}%"></span></div><b>${pct(epct(p))}</b></div><div class="foot">${ex.length?`<a class="btn pri hc-doc" href="#p-${p.id}"${go}>${ic('rep')} انتقل للتوثيق</a>`:`<span class="hc-st ${k}">${ic(icon)}<b>${title}</b><small>${esc(sub)}</small></span>`}<a class="btn soft more" href="#p-${p.id}">${ic('arrow')} عرض التفاصيل</a><span class="muted small hc-dom">${esc(p.domain||'')}</span></div></div></article>`}
+/* عرض القائمة: بطاقة أفقية صغيرة برسم البرنامج، وصورة التنفيذ مصغّرة في آخرها.
+   القائمة ظاهرة للجميع: لا تعرض تأخرًا ولا عدم توثيق. */
+function hcard(p){const ex=exFor(p.id),imgs=ex.slice().reverse().flatMap(e=>e.images||[]),s=stat(p);
+  return `<article class="card hcard" role="listitem" style="${C(PC(p.plan_id))}"><span class="cov" aria-hidden="true">${art(p)}</span><div class="body"><h3><a class="hc-go" href="#p-${p.id}">${esc(p.name)}</a>${s==='مكتمل'||s==='قيد التنفيذ'?pill(s):''}</h3><div class="hc-pl">${ic('plan')}<span>${esc(p.plan_name||'برنامج غير مدرج')}${p.domain?' • '+esc(p.domain):''}</span></div><div class="meta"><span>${ic('user')}${esc(p.owner_name||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('cal')}${esc(when(p))}</span></div></div>${ex.length?`<a class="hc-doc" href="#p-${p.id}" data-doc="${esc(String(p.id))}" aria-label="انتقل لتوثيق ${esc(p.name)}"><span class="hc-th">${imgs.length?`<img src="${esc(imgUrl(imgs[0]))}" alt="" loading="lazy">${imgs.length>1?`<em>${fmt(imgs.length)}</em>`:''}`:ic('check')}</span><b>انتقل للتوثيق</b></a>`:''}</article>`}
 function progList(items){return `<div class="hl" role="list">${items.map(hcard).join('')}</div>`}
 /* «انتقل للتوثيق»: يفتح صفحة البرنامج عند سجل التنفيذ مباشرة */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-doc]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();location.hash='p-'+a.dataset.doc;
