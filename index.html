@@ -1021,37 +1021,38 @@ td.small .cd-who{font-weight:600;color:var(--ink)}
 .sx-vt button:hover{background:var(--soft)}
 .sx-vt button.on{background:var(--grad);color:#fff}
 .sx-vt button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.sx-list{display:flex;flex-direction:column;gap:8px}
-.sx-row{display:grid;position:relative;grid-template-columns:44px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--f);border-radius:16px;padding:10px 14px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s}
-.sx-row:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(13,59,102,.1);border-color:color-mix(in srgb,var(--f) 40%,var(--line))}
-.sx-st i{width:38px;height:38px;border-radius:12px;background:var(--sc);display:grid;place-items:center;box-shadow:0 6px 14px color-mix(in srgb,var(--sc) 30%,transparent)}
-.sx-st .ico{color:#fff;width:19px;height:19px}
-.sx-n{display:flex;flex-direction:column;min-width:0}
-.sx-n b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sx-n small{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sx-pl{color:var(--f);font-weight:700}
-.sx-m{margin:0;font-size:.86rem;min-width:0}
-.sx-w,.sx-b{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--ink2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sx-w .ico,.sx-b .ico{width:15px;height:15px;color:var(--f);flex:none}
+.hl{display:flex;flex-direction:column;gap:16px}
 #exsec{scroll-margin-top:80px}
-.sx-go{color:inherit;text-decoration:none;min-width:0;display:flex}
-.sx-go::after{content:"";position:absolute;inset:0;border-radius:inherit}
-.sx-go b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sx-go:focus-visible::after{outline:2px solid var(--brand);outline-offset:2px}
-.sx-doc{--dc:var(--muted);display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:var(--ink)}
-a.sx-doc{position:relative;z-index:1;--dc:var(--ok)}
-.sx-doc.late{--dc:var(--bad)}.sx-doc.stall{--dc:var(--warn)}.sx-doc.now{--dc:var(--info)}.sx-doc.soon{--dc:var(--cd-idle,var(--muted))}
-.sx-th{position:relative;flex:none;width:64px;height:48px;border-radius:11px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--dc) 12%,var(--surface));color:var(--dc);border:1px dashed color-mix(in srgb,var(--dc) 45%,var(--line))}
-a.sx-doc .sx-th{border-style:solid}
-.sx-th img{width:100%;height:100%;object-fit:cover}
-.sx-th .ico{width:20px;height:20px}
-.sx-th em{position:absolute;inset-inline-end:3px;bottom:3px;font-style:normal;font-size:.68rem;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff}
-.sx-dt{display:flex;flex-direction:column;min-width:0}
-.sx-dt b{font-size:.82rem;color:var(--dc);white-space:nowrap}
-.sx-dt small{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-a.sx-doc:hover .sx-dt b{text-decoration:underline}
-@media (max-width:900px){.sx-row{grid-template-columns:40px minmax(0,1fr);row-gap:8px}.sx-m,.sx-w,.sx-b,.sx-doc{grid-column:2}.sx-doc{border-top:1px solid var(--line);padding-top:8px}}
-@media (max-width:560px){.sx-row{grid-template-columns:36px minmax(0,1fr)}.sx-st i{width:34px;height:34px}}
+.card.hcard{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr)}
+.card.hcard:hover{transform:translateY(-3px)}
+.hcard .cov{height:auto;min-height:230px;overflow:hidden}
+.hcard .cov>svg,.hcard .cov>img{position:absolute;inset:0;width:100%;height:100%}
+.hcard .cov>img{object-fit:cover;transition:transform .5s}
+.hcard:hover .cov>img{transform:scale(1.04)}
+.hcard .cov .pill{z-index:1}
+.hc-n{position:absolute;bottom:10px;inset-inline-start:10px;z-index:1;display:inline-flex;align-items:center;gap:5px;background:rgba(5,20,30,.65);color:#fff;border-radius:99px;padding:3px 11px;font-size:.76rem;font-weight:600}
+.hcard .cov .hc-n .ico{width:14px;height:14px}
+.hcard .body{padding:16px 20px}
+.hcard .body h3{font-size:1.18rem}
+.hcard .clamp{min-height:0}
+.hc-pr{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--ink2)}
+.hc-pr .bar{flex:1}
+.hcard .foot{justify-content:flex-start;flex-wrap:wrap}
+.hc-dom{margin-inline-start:auto}
+.hc-st{--dc:var(--muted);display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;font-size:.82rem;color:var(--dc);background:color-mix(in srgb,var(--dc) 12%,var(--surface));border:1px dashed color-mix(in srgb,var(--dc) 45%,var(--line))}
+.hc-st .ico{width:16px;height:16px}
+.hc-st small{color:var(--muted);font-size:.74rem}
+.hc-st.late{--dc:var(--bad)}.hc-st.stall{--dc:var(--warn)}.hc-st.now{--dc:var(--info)}.hc-st.soon{--dc:var(--cd-idle,var(--muted))}
+@media (max-width:760px){.card.hcard{grid-template-columns:116px minmax(0,1fr)}
+.hcard .cov{min-height:0}
+.hcard .cov>svg{inset:auto;left:-25%;top:calc(50% - 48px);width:150%;height:96px}
+.hcard .cov .pill{font-size:0;gap:0;padding:3px;top:8px;left:8px}
+.hc-n{font-size:.68rem;padding:2px 8px;bottom:8px;inset-inline-start:8px}
+.hcard .body{padding:12px;gap:6px}
+.hcard .body h3{font-size:1rem}
+.hcard .clamp,.hc-pr,.hc-dom{display:none}
+.hc-st{width:100%;flex-wrap:wrap;padding:6px 10px}
+.hcard .foot .btn{padding:7px 12px;font-size:.82rem}}
 
 .ln-kp{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:760px){.ln-kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2448,26 +2449,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let CVIEW=(()=>{try{return localStorage.getItem('sp-cview')||'cards'}catch(e){return 'cards'}})();
 const viewBar=(extra='')=>`<div class="sx-bar">${extra}<div class="sx-vt" role="group" aria-label="طريقة العرض"><button type="button" data-cv="cards" class="${CVIEW==='cards'?'on':''}" aria-pressed="${CVIEW==='cards'}">${ic('grid')} بطاقات</button><button type="button" data-cv="list" class="${CVIEW==='list'?'on':''}" aria-pressed="${CVIEW==='list'}">${ic('list')} قائمة</button></div></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cv]');if(!b)return;CVIEW=b.dataset.cv;try{localStorage.setItem('sp-cview',CVIEW)}catch(err){}route(true)});
-/* خلية التوثيق: صورة التنفيذ ورابط التوثيق، أو سبب عدم التوثيق */
-function docCell(p){const ex=exFor(p.id);
-  if(ex.length){const imgs=ex.slice().reverse().flatMap(e=>e.images||[]);
-    return `<a class="sx-doc ok" href="#p-${p.id}" data-doc="${esc(String(p.id))}" aria-label="انتقل لتوثيق ${esc(p.name)}"><span class="sx-th">${imgs.length?`<img src="${esc(imgUrl(imgs[0]))}" alt="" loading="lazy">${imgs.length>1?`<em>${fmt(imgs.length)}</em>`:''}`:ic('check')}</span><span class="sx-dt"><b>انتقل للتوثيق</b><small>${imgs.length?'موثّق بالصور':'موثّق بلا صور'}</small></span></a>`}
-  const s=stat(p),t=todayISO(),ws=(p.weeks||[]).map(wkInfo).filter(Boolean),from=p.planned_date||(ws[0]||{}).start_date||'';
-  const [k,icon,title,sub]=s==='متأخر'?['late','bell','متأخر التوثيق','انتهت فترته']
+/* عرض القائمة: بطاقة أفقية بهوية البطاقة نفسها؛ الغلاف صورة التنفيذ إن وُثّق، وإلا رسم البرنامج */
+function docState(p){const s=stat(p),t=todayISO(),ws=(p.weeks||[]).map(wkInfo).filter(Boolean),from=p.planned_date||(ws[0]||{}).start_date||'';
+  return s==='متأخر'?['late','bell','متأخر التوثيق','انتهت فترته']
     :s==='متعثر'?['stall','x','متعثر','سُجّل سبب تعثره']
     :s==='ملغي'?['off','x','ملغي','خارج الخطة']
     :s==='مكتمل'?['off','check','مكتمل','لا يوجد توثيق منشور']
     :from&&from<=t?['now','clock','بانتظار التوثيق','في فترة التنفيذ']
-    :['soon','cal','لم يحن موعده',from?'يبدأ '+dmy(from):'غير مجدول'];
-  return `<span class="sx-doc ${k}"><span class="sx-th">${ic(icon)}</span><span class="sx-dt"><b>${title}</b><small>${esc(sub)}</small></span></span>`}
-function progList(items){return `<div class="sx-list" role="list">${items.map(p=>{const s=stat(p);return `<div role="listitem" class="sx-row" style="${C(PC(p.plan_id))};--sc:${KX.C[s]||KX.C['لم يبدأ']}">
-  <span class="sx-st"><i>${ic(KX.I[s]||'cal')}</i></span>
-  <span class="sx-n"><a class="sx-go" href="#p-${p.id}"><b>${esc(p.name)}</b></a><small>${esc(p.code)} • <span class="sx-pl">${esc(p.plan_name||'')}</span>${p.domain?' • '+esc(p.domain):''}</small></span>
-  <span class="sx-m meta"><span>${ic('user')}${esc(p.owner_name||'—')}</span></span>
-  <span class="sx-w">${ic('cal')}${esc(when(p))}</span>
-  <span class="sx-b">${ic('users')}${esc(p.beneficiary||'—')}</span>
-  ${docCell(p)}
-  </div>`}).join('')}</div>`}
+    :['soon','cal','لم يحن موعده',from?'يبدأ '+dmy(from):'غير مجدول']}
+function hcard(p){const ex=exFor(p.id),imgs=ex.slice().reverse().flatMap(e=>e.images||[]),go=ex.length?` data-doc="${esc(String(p.id))}"`:'';
+  const [k,icon,title,sub]=ex.length?[]:docState(p);
+  return `<article class="card hcard" role="listitem" style="${C(PC(p.plan_id))}"><a class="cov" href="#p-${p.id}"${go} aria-label="${ex.length?'انتقل لتوثيق':'تفاصيل'} ${esc(p.name)}">${imgs.length?`<img src="${esc(imgUrl(imgs[0]))}" alt="" loading="lazy">`:art(p)}${pill(stat(p))}${imgs.length>1?`<span class="hc-n">${ic('rep')} ${fmt(imgs.length)} صور</span>`:''}</a><div class="body"><a class="pl-tag" href="#plan-${p.plan_id}" title="الخطة: ${esc(p.plan_name||'')}">${ic('plan')}<span>${esc(p.plan_name||'برنامج غير مدرج')}</span></a><h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="clamp">${esc(p.desc||p.goal||p.standard_goal||p.indicator||'')}</p><div class="meta"><span>${ic('user')}${esc(p.owner_name||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('cal')}${esc(when(p))}</span></div><div class="hc-pr"><span>نسبة التنفيذ</span><div class="bar"><span style="width:${epct(p)||0}%"></span></div><b>${pct(epct(p))}</b></div><div class="foot">${ex.length?`<a class="btn pri hc-doc" href="#p-${p.id}"${go}>${ic('rep')} انتقل للتوثيق</a>`:`<span class="hc-st ${k}">${ic(icon)}<b>${title}</b><small>${esc(sub)}</small></span>`}<a class="btn soft more" href="#p-${p.id}">${ic('arrow')} عرض التفاصيل</a><span class="muted small hc-dom">${esc(p.domain||'')}</span></div></div></article>`}
+function progList(items){return `<div class="hl" role="list">${items.map(hcard).join('')}</div>`}
 /* «انتقل للتوثيق»: يفتح صفحة البرنامج عند سجل التنفيذ مباشرة */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-doc]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();location.hash='p-'+a.dataset.doc;
   let n=0;const go=()=>{const t=document.getElementById('exsec');if(t)t.scrollIntoView({block:'start'});else if(++n<20)setTimeout(go,100)};setTimeout(go,60)});
