@@ -42,7 +42,7 @@
     var sid = a.staff_id || null;
     if (a.admin || a.coordinator || can('add') || can('edit')) return { kind: 'full', label: 'كل الخطط' };
     if (!sid) return { kind: 'none', label: '' };
-    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x.owner_staff_id === sid; }).map(function (x) { return String(x.id); });
+    var plans = (typeof PL !== 'undefined' ? PL : []).filter(function (x) { return x.owner_staff_id === sid || x.assistant_staff_id === sid; }).map(function (x) { return String(x.id); });
     var name = nn(((sp.dir || {})[sid] || {}).name || a.name);
     var sc = { kind: 'own', sid: sid, name: name, plans: plans };
     var mine = (typeof P !== 'undefined' ? P : []).some(function (p) { return isOwner(sc, p); });

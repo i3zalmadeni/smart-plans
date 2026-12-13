@@ -96,11 +96,13 @@ function ownerSid(name,sid){const DIR=dirOf();if(sid&&DIR[sid])return sid;const 
 function linkOwners(docs){const DIR=dirOf();OLINK={};OGROUP={};
   for(const d of docs)if(d.type==='owner-link'&&d.from){delete OLINK[d.from];delete OGROUP[d.from];if(d.group)OGROUP[d.from]=true;else if(d.staff_id)OLINK[d.from]=d.staff_id}
   for(const p of P){const sid=ownerSid(p.owner_name,p.owner_staff_id);if(sid){p.owner_staff_id=sid;p.owner_name=DIR[sid].name}else delete p.owner_staff_id}
-  for(const x of PL){const sid=ownerSid(x.owner,x.owner_staff_id);if(sid){x.owner_staff_id=sid;x.owner=DIR[sid].name}else delete x.owner_staff_id}}
+  for(const x of PL){const sid=ownerSid(x.owner,x.owner_staff_id);if(sid){x.owner_staff_id=sid;x.owner=DIR[sid].name}else delete x.owner_staff_id;
+    const aid=ownerSid(x.assistant,x.assistant_staff_id);if(aid){x.assistant_staff_id=aid;x.assistant=DIR[aid].name}else delete x.assistant_staff_id}}
 function staffIdByName(n){n=(n||'').trim();if(!n)return null;const m=((window.SP&&SP.staff)||[]).filter(x=>x.name===n);return m.length?m[0].id:null}
 // كل كتابة تحمل معرّف المنفذ إن اختير من النواة (يتحقق الحارس في القاعدة من وجوده)
 function linkDoc(doc){const t=(o,k)=>{if(o&&typeof o==='object'&&k in o)o.owner_staff_id=staffIdByName(o[k])};
-  t(doc.fields,'owner_name');t(doc.data,'owner_name');t(doc.fields,'owner');t(doc.plan,'owner');return doc}
+  t(doc.fields,'owner_name');t(doc.data,'owner_name');t(doc.fields,'owner');t(doc.plan,'owner');
+  for(const o of [doc.fields,doc.plan])if(o&&typeof o==='object'&&'assistant' in o)o.assistant_staff_id=staffIdByName(o.assistant);return doc}
 window.CD_staffId=staffIdByName;
 
 async function write(doc){
@@ -214,8 +216,8 @@ function avatar(name,size){const pp=PEOPLE[name]||{};const sz=size||40;
   let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))>>>0;const i=h%6;
   return `<span class="cd-av" style="width:${sz}px;height:${sz}px;--b:var(--c${i}b);--f:var(--c${i}f);font-size:${Math.round(sz*.36)}px" role="img" aria-label="صورة افتراضية لـ ${esc(name)}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7" fill="var(--f)" opacity=".22"/><path d="M6 38c2-9 8-13 14-13s12 4 14 13" fill="var(--f)" opacity=".22"/></svg><b>${esc(initials(name))}</b></span>`}
 const peopleNames=()=>[...new Set([...Object.values(dirOf()).map(m=>m.name),...P.map(ownerOf)])].filter(n=>n!=='غير محدد').sort((a,b)=>a.localeCompare(b,'ar'));
-function ownerSelect(cur,attrs){const st=(window.SP&&SP.staff)||[];cur=cur&&cur!=='غير محدد'?cur:'';const names=new Set(st.map(m=>m.name));
-  return `<select ${attrs}><option value="">— بدون منفذ —</option>${st.map(m=>`<option value="${esc(m.name)}"${m.name===cur?' selected':''}>${esc(m.name)}${m.title?' — '+esc(m.title):''}</option>`).join('')}${cur&&!names.has(cur)?`<option selected value="${esc(cur)}">${esc(cur)} — غير مرتبط بالنواة</option>`:''}</select>`}
+function ownerSelect(cur,attrs,none){const st=(window.SP&&SP.staff)||[];cur=cur&&cur!=='غير محدد'?cur:'';const names=new Set(st.map(m=>m.name));
+  return `<select ${attrs}><option value="">${none||'— بدون منفذ —'}</option>${st.map(m=>`<option value="${esc(m.name)}"${m.name===cur?' selected':''}>${esc(m.name)}${m.title?' — '+esc(m.title):''}</option>`).join('')}${cur&&!names.has(cur)?`<option selected value="${esc(cur)}">${esc(cur)} — غير مرتبط بالنواة</option>`:''}</select>`}
 window.CD_ownerSelect=ownerSelect;
 const domainList=()=>[...new Set([...(LOOK().domain||[]),...P.map(p=>p.domain).filter(Boolean)])];
 function domainSelect(cur,attrs){const l=domainList();return `<select ${attrs}><option value="">— اختر المجال —</option>${l.map(d=>`<option value="${esc(d)}"${d===cur?' selected':''}>${esc(d)}</option>`).join('')}${cur&&!l.includes(cur)?`<option selected>${esc(cur)}</option>`:''}</select>`}
@@ -483,7 +485,8 @@ function planDialog(id){const isNew=id==null,pl=isNew?{name:'',desc:'',owner:'',
   const {m,close}=openModal(`<div class="cd-mh"><h3>${isNew?'إضافة خطة جديدة':'تعديل الخطة'}</h3><button class="btn cd-sm" data-x aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;display:block"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="cd-form">
    <div class="f full req"><label for="pl-name">اسم الخطة</label><input id="pl-name" value="${esc(pl.name||'')}" placeholder="مثال: خطة النشاط الطلابي 1448هـ"></div>
-   <div class="f"><label for="pl-own">منسق الخطة (المسؤول عنها)</label>${ownerSelect((pl.owner||'').trim(),'id="pl-own"')}</div>
+   <div class="f"><label for="pl-own">منسق الخطة (المسؤول عنها)</label>${ownerSelect((pl.owner||'').trim(),'id="pl-own"','— لم يُحدَّد —')}</div>
+   <div class="f"><label for="pl-ast">مساند المنسق <small class="muted">(له صلاحيات المنسق نفسها)</small></label>${ownerSelect((pl.assistant||'').trim(),'id="pl-ast"','— بدون مساند —')}</div>
    <div class="f"><label for="pl-year">العام / الفترة</label><input id="pl-year" value="${esc(pl.year||'1448هـ')}"></div>
    <div class="f full"><label for="pl-desc">وصف الخطة وهدفها</label><textarea id="pl-desc" placeholder="الهدف العام من الخطة ومجالها">${esc(pl.desc||'')}</textarea></div>
    <details class="f full pl-file"><summary>ملف الخطة المفصّل (للتقرير «ملف الخطة المتكامل»)</summary><div class="cd-form" style="margin-top:8px">
@@ -502,8 +505,9 @@ function planDialog(id){const isNew=id==null,pl=isNew?{name:'',desc:'',owner:'',
   <div class="cd-ma"><span>${!isNew?(n?`<small class="muted">لحذف الخطة انقل برامجها (${n}) أو احذفها أولًا.</small>`:'<button class="btn cd-bad" id="pl-del">حذف الخطة</button>'):''}</span><span><button class="btn" data-x>إلغاء</button><button class="btn pri" id="pl-save">${isNew?'إضافة الخطة':'حفظ'}</button></span></div>`);
   const $=s=>m.querySelector(s);
   const del=$('#pl-del');if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='اضغط مجددًا لتأكيد الحذف';return}del.disabled=true;try{await write({type:'plan-remove',planId:pl.id,name:pl.name});D.mplan='all';saveUI();close();toast('حُذفت الخطة')}catch(e){$('#pl-err').textContent=e.message}};
-  $('#pl-save').onclick=async e=>{const f={name:$('#pl-name').value.trim().replace(/\s+/g,' '),owner:$('#pl-own').value.trim(),year:$('#pl-year').value.trim(),desc:$('#pl-desc').value.trim(),goals:$('#pl-goals').value.trim(),team_plan:$('#pl-tplan').value.trim(),team_exec:$('#pl-texec').value.trim(),swot_s:$('#pl-sw-s').value.trim(),swot_w:$('#pl-sw-w').value.trim(),swot_o:$('#pl-sw-o').value.trim(),swot_t:$('#pl-sw-t').value.trim(),outputs:$('#pl-outs').value.trim(),color:+((m.querySelector('[name=pl-color]:checked')||{}).value||0)};
+  $('#pl-save').onclick=async e=>{const f={name:$('#pl-name').value.trim().replace(/\s+/g,' '),owner:$('#pl-own').value.trim(),assistant:$('#pl-ast').value.trim(),year:$('#pl-year').value.trim(),desc:$('#pl-desc').value.trim(),goals:$('#pl-goals').value.trim(),team_plan:$('#pl-tplan').value.trim(),team_exec:$('#pl-texec').value.trim(),swot_s:$('#pl-sw-s').value.trim(),swot_w:$('#pl-sw-w').value.trim(),swot_o:$('#pl-sw-o').value.trim(),swot_t:$('#pl-sw-t').value.trim(),outputs:$('#pl-outs').value.trim(),color:+((m.querySelector('[name=pl-color]:checked')||{}).value||0)};
     if(!f.name){$('#pl-err').textContent='اكتب اسم الخطة.';return}
+    if(f.assistant&&f.assistant===f.owner){$('#pl-err').textContent='المساند هو المنسق نفسه. اختر شخصًا آخر أو اتركه بلا مساند.';return}
     if(PL.some(x=>x.name===f.name&&String(x.id)!==String(pl.id))){$('#pl-err').textContent='توجد خطة بهذا الاسم.';return}
     const file=$('#pl-pdf').files[0];
     if(file&&!(file.type==='application/pdf'||/\.pdf$/i.test(file.name))){$('#pl-err').textContent='الملف يجب أن يكون بصيغة PDF.';return}
@@ -536,12 +540,12 @@ function plansPage(){
     <td>${ED?`<input class="bn" data-f="beneficiary" list="cd-bens" value="${esc(p.beneficiary||'')}" aria-label="الفئة المستهدفة">`:esc(p.beneficiary||'—')}</td>
     ${ED?`<td><button class="btn cd-bad cd-sm" data-del="${id}" title="حذف البرنامج">حذف</button></td>`:''}</tr>`};
   const hv=all.filter(p=>p.status!=='ملغي'),hdn=hv.filter(p=>ds(p)==='مكتمل').length,hpc=hv.length?Math.round(hdn/hv.length*100):0;
-  const planHero=`<section class="pb-hero" style="${ALL?'':C(PC(pl.id))}"><div class="pb-tt"><h2>${esc(pl.name)}</h2><span class="pb-chip">${ic(ALL?'layers':'target')} ${ALL?plans.length+' خطط • '+hv.length+' برنامجًا':'منسق الخطة: '+esc(pl.owner||'لم يُحدَّد')}</span></div>
+  const planHero=`<section class="pb-hero" style="${ALL?'':C(PC(pl.id))}"><div class="pb-tt"><h2>${esc(pl.name)}</h2><span class="pb-chip">${ic(ALL?'layers':'target')} ${ALL?plans.length+' خطط • '+hv.length+' برنامجًا':'منسق الخطة: '+esc(pl.owner||'لم يُحدَّد')+(pl.assistant?' • المساند: '+esc(pl.assistant):'')}</span></div>
     <svg class="pb-pulse" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="b" d="${PB_PULSE}"/><path class="a" pathLength="100" d="${PB_PULSE}"/></svg>
     <div class="pb-pc"><small>إدارة الخطة${!ALL&&pl.year?' • '+esc(pl.year):''}</small><b>${hpc}%</b><span>${hdn} من ${hv.length} مكتمل</span><i style="--w:${hpc}%"></i></div></section>`;
   return `<div class="cd cp-board">${planHero}${PSEG}
   <section class="panel"><div class="cd-mgh"><label class="cd-plpick"><span>الخطة</span><select id="cd-mplan" aria-label="اختر الخطة"><option value="all"${ALL?' selected':''}>كل الخطط (${P.length})</option>${plans.map(x=>`<option value="${x.id}"${x===pl?' selected':''}>${esc(x.name)} (${P.filter(p=>String(p.plan_id)===String(x.id)).length})</option>`).join('')}</select></label>${ED?`<button class="btn soft cd-sm" type="button" data-pl-new>${ic('plus')} خطة جديدة</button>${ALL?'':`<button class="btn cd-sm" type="button" data-pl-edit="${esc(String(pl.id))}">${ic('edit')} تعديل الخطة</button>`}`:''}<input type="search" class="cd-srch" id="cd-pq" placeholder="ابحث في برامج الخطة" value="${esc(D.pq||'')}" aria-label="بحث في برامج الخطة">${D.fs?`<button class="cd-fchip" style="--sc:${SC[D.fs]}" data-fs="">الحالة: ${SL[D.fs]} ✕</button>`:''}<span class="muted small">${list.length} برنامجًا</span></div>
-   ${!ALL&&(pl.desc||pl.owner)?`<div class="pl-info" style="${C(PC(pl.id))}">${ic('plan')}<span>${pl.desc?esc(pl.desc):''}${pl.owner?`<small>المسؤول: ${esc(pl.owner)}${pl.year?' • '+esc(pl.year):''}</small>`:''}</span></div>`:''}
+   ${!ALL&&(pl.desc||pl.owner)?`<div class="pl-info" style="${C(PC(pl.id))}">${ic('plan')}<span>${pl.desc?esc(pl.desc):''}${pl.owner?`<small>المسؤول: ${esc(pl.owner)}${pl.assistant?' • المساند: '+esc(pl.assistant):''}${pl.year?' • '+esc(pl.year):''}</small>`:''}</span></div>`:''}
    <datalist id="cd-bens">${benList().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
    <div class="cd-tw"><table class="cd-t cd-plt"><thead><tr><th>#</th><th>اسم البرنامج</th><th>المنفذ</th><th>تاريخ البداية</th><th>تاريخ النهاية</th><th>الفئة المستهدفة</th>${ED?'<th></th>':''}</tr></thead><tbody>
    ${list.map(row).join('')||`<tr><td colspan="7"><div class="cd-empty">${q?'لا توجد برامج مطابقة للبحث.':'لا توجد برامج في هذه الخطة بعد.'}</div></td></tr>`}
@@ -555,7 +559,7 @@ function plansSetupPage(){
   if(!READY)return '<div class="empty">جارٍ التحميل…</div>';
   const rows=PL.map(pl=>{const l=P.filter(p=>String(p.plan_id)===String(pl.id)&&p.status!=='ملغي'),dn=l.filter(p=>ds(p)==='مكتمل').length;
     return `<tr><td><span class="pl-dot" style="${C(PC(pl.id))}"></span> <b>${esc(pl.name)}</b>${pl.desc?`<br><small class="muted">${esc(pl.desc)}</small>`:''}</td>
-    <td>${pl.owner&&pl.owner.trim()?esc(pl.owner):'<span class="cd-doc no">لم يُحدَّد</span>'}</td><td>${esc(pl.year||'—')}</td><td>${l.length}</td><td>${l.length?Math.round(dn/l.length*100)+'%':'—'}</td>
+    <td>${pl.owner&&pl.owner.trim()?esc(pl.owner):'<span class="cd-doc no">لم يُحدَّد</span>'}${pl.assistant?`<br><small class="muted">المساند: ${esc(pl.assistant)}</small>`:''}</td><td>${esc(pl.year||'—')}</td><td>${l.length}</td><td>${l.length?Math.round(dn/l.length*100)+'%':'—'}</td>
     <td class="acts"><button class="btn cd-sm" type="button" data-pl-edit="${esc(String(pl.id))}">${ic('edit')} تعديل الخطة</button><button class="btn soft cd-sm" type="button" data-plan="${esc(String(pl.id))}">${ic('plan')} برامجها</button></td></tr>`}).join('');
   const noCoord=PL.filter(pl=>!(pl.owner||'').trim()).length;
   return `<div class="cd"><section class="panel"><div class="cd-mgh"><h2>${ic('layers')} الخطط ومنسقوها</h2><button class="btn pri cd-sm" type="button" data-pl-new>${ic('plus')} خطة جديدة</button></div>
@@ -688,13 +692,13 @@ const PINFO={
   'admin-trash':'الخطوة الثالثة: ما حُذف من البرامج والخطط، مع إمكانية استعادته.'};
 const panelHash=h=>!!h&&(ADM.includes(h)||EXP.includes(h)||h===NTF||h==='coord-plan'||h==='dashboard');
 const hhmm=d=>{try{return d.toLocaleTimeString('ar-SA-u-ca-gregory-nu-latn',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
-const roleName=()=>{const a=(window.SP&&SP.access)||{};return a.admin?'مدير النواة الرقمية':a.coordinator?'منسق الخطط الذكية':canAdd()?'محرر الخطط الذكية':(READY&&myPlans().length)?'منسق الخطة':'منفذ البرامج'};
+const roleName=()=>{const a=(window.SP&&SP.access)||{};return a.admin?'مدير النواة الرقمية':a.coordinator?'منسق الخطط الذكية':canAdd()?'محرر الخطط الذكية':(READY&&myPlans().length)?(myPlans().some(x=>x.owner_staff_id===a.staff_id)?'منسق الخطة':'مساند منسق الخطة'):'منفذ البرامج'};
 
 /* ---------- نبض الخطة (#coord-plan): لمن أُسندت إليه خطة («المسؤول عن الخطة» من إدارة الخطة) ----------
  * لا تعديل على قاعدة البيانات: الاطلاع عام، وأزرار التعديل والاعتماد تظهر لمن يملك صلاحيتها فقط (canAdd/canApprove).
  * كل خطة في تبويب مستقل، ولا توجد صفحة تدمج الخطط معًا. */
 const PB='coord-plan';
-const myPlans=()=>{const id=isExec()?SP.access.staff_id:null;return id?PL.filter(x=>x.owner_staff_id===id):[]};
+const myPlans=()=>{const id=isExec()?SP.access.staff_id:null;return id?PL.filter(x=>x.owner_staff_id===id||x.assistant_staff_id===id):[]};
 const isPlanCoord=()=>READY&&myPlans().length>0;
 const pbAppr=apprNeeded;
 const pbAttn=p=>p.status!=='ملغي'&&(needs(p)||p.status==='متعثر'||pbAppr(p));
@@ -708,10 +712,10 @@ function planBoardPage(){
   const pl=plans.find(x=>String(x.id)===String(D.pb)),ED=canAdd(),today=T();
   const L=P.filter(p=>String(p.plan_id)===String(pl.id)&&p.status!=='ملغي');
   const dn=L.filter(p=>ds(p)==='مكتمل').length,pct=L.length?Math.round(dn/L.length*100):0;
-  const attn=L.filter(pbAttn),nm=(dirOf()[SP.access.staff_id]||{}).name||SP.access.name||'';
+  const attn=L.filter(pbAttn),nm=(pl.owner||'').trim()||'لم يُحدَّد';
   const f0=PBT.some(x=>x[0]===D.pbf)?D.pbf:(attn.length?'attn':'all'),f=f0==='attn'||PBT.some(x=>x[0]===f0)?f0:'all',q=(D.pbq||'').trim();
   // البانر
-  const head=`<section class="pb-hero" style="${C(PC(pl.id))}"><div class="pb-tt"><h2>${esc(pl.name)}</h2><span class="pb-chip">${ic('target')} منسق الخطة: ${esc(nm)}</span></div>
+  const head=`<section class="pb-hero" style="${C(PC(pl.id))}"><div class="pb-tt"><h2>${esc(pl.name)}</h2><span class="pb-chip">${ic('target')} منسق الخطة: ${esc(nm)}${pl.assistant?' • المساند: '+esc(pl.assistant):''}</span></div>
     <svg class="pb-pulse" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="b" d="${PB_PULSE}"/><path class="a" pathLength="100" d="${PB_PULSE}"/></svg>
     <div class="pb-pc"><small>${typeof hijri==='function'?esc(hijri(today)):''}</small><b>${pct}%</b><span>${dn} من ${L.length} مكتمل</span><i style="--w:${pct}%"></i></div></section>`;
   // تبويبات الخطط عند تعددها
