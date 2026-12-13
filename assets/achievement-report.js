@@ -347,16 +347,27 @@
 
   /* يضبط كثافة صفحة البرنامج تدريجيًا حتى يتسع محتواها فوق التذييل دون قص أو تداخل */
   function fit() {
+    /* صفحات الفهرس والملخص: أسماء المنفذين الطويلة تطيل الصفوف فيُصغَّر المتن حتى يتسع */
+    document.querySelectorAll('.ac-pg:not([data-prog]):not(.ac-cv-pg) .ac-body').forEach(function (b) {
+      if (!window.SP_squeeze) return;
+      window.SP_unsqueeze(b);
+      var W = b.offsetWidth, H = b.offsetHeight;
+      for (var z = .98; b.scrollHeight > b.clientHeight + 1 && z >= .55; z -= .02) window.SP_squeeze(b, W, H, z);
+    });
     document.querySelectorAll('.ac-pg[data-prog]').forEach(function (pg) {
       var b = pg.querySelector('.ac-info') || pg.querySelector('.ac-body');
       if (!b) return;
       pg.classList.remove('t1', 't2', 't3');
+      if (window.SP_unsqueeze) window.SP_unsqueeze(b);
       for (var k = 0; k <= 3; k++) {
         if (k) pg.classList.add('t' + k);
         if (b.scrollHeight <= b.clientHeight + 1) break;
         if (k) pg.classList.remove('t' + k);
         if (k === 3) pg.classList.add('t3');
       }
+      /* إن لم تكفِ درجات الكثافة (توثيق طويل) صُغّر عمود المعلومات كله حتى تبقى التوقيعات والتذييل داخل الورقة */
+      var W = b.offsetWidth, H = b.offsetHeight;
+      for (var z = .98; window.SP_squeeze && b.scrollHeight > b.clientHeight + 1 && z >= .55; z -= .02) window.SP_squeeze(b, W, H, z);
     });
   }
   window.addEventListener('beforeprint', fit);

@@ -682,7 +682,7 @@
 
   var CSS = '' +
     '.sr-scope{position:absolute;bottom:1mm;left:5mm;font-size:7pt;font-weight:700;color:#5b7085}' +
-    '#' + ID + '{position:fixed;inset:0;z-index:9999;background:#e9eef2;overflow:auto;font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;direction:rtl}' +
+    '#' + ID + '{-webkit-text-size-adjust:100%;text-size-adjust:100%;position:fixed;inset:0;z-index:9999;background:#e9eef2;overflow:auto;font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;direction:rtl}' +
     '.sr-bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#0f3d44;color:#fff}' +
     '.sr-bar b{font-size:1rem;margin-inline-end:auto}' +
     '.sr-bar button,.sr-bar select{font:inherit;font-size:.85rem;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}' +
@@ -766,7 +766,7 @@
     '.g4-cols{display:flex;gap:3mm;flex:1 1 auto!important;min-height:0;align-items:flex-start}.g4-col{flex:1;min-width:0}' +
     '.g4-ch{display:flex;justify-content:space-between;align-items:center;color:#fff;border-radius:2mm 2mm 0 0;padding:1.6mm 3mm;font-size:10pt}.g4-ch span{background:#ffffff33;border-radius:4mm;padding:0 3mm;font-weight:800}' +
     '.g4-col.ok .g4-ch{background:#1f7a6c}.g4-col.wr .g4-ch{background:#c27a10}' +
-    '.g4-lt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}.g4-lt col.a{width:9mm}.g4-lt col.b{width:auto}.g4-lt col.c{width:34mm}.g4-lt col.d{width:29mm}' +
+    '.g4-lt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}.g4-lt col.a{width:9mm}.g4-lt col.b{width:auto}.g4-lt col.c{width:42mm}.g4-lt col.d{width:29mm}' +
     '.g4-lt th{background:#eef4f3;color:#24425a;font-size:8pt;border:.2mm solid #cdd9d6;padding:.9mm 1.4mm;text-align:right}' +
     '.g4-lt td{border:.2mm solid #d4dfdd;padding:1.7mm 1.5mm;vertical-align:top;line-height:1.3;overflow-wrap:anywhere}.g4-lt tr:nth-child(even) td{background:#f7faf9}' +
     '.g4-n{text-align:center;color:#6b7f90;padding-inline:0!important;white-space:nowrap}.g4-pn{font-weight:700;color:#14263a}.g4-po{color:#24425a}.g4-pw{color:#4b6073;font-size:8pt;direction:ltr;text-align:right}' +
@@ -972,21 +972,41 @@
   window.addEventListener('beforeprint', function () { var o = document.getElementById(ID); if (o) o.classList.add('sr-printing'); });
   window.addEventListener('afterprint', function () { var o = document.getElementById(ID); if (o) o.classList.remove('sr-printing'); });
 
-  /* يضغط محتوى النموذج الثاني تدريجيًا حتى يتسع في الصفحة فلا يتداخل مع التذييل أو يُقص */
+  /* تصغير كتلة داخل صفحة بنسبة z دون خاصية zoom: سفاري الآيباد يصغّر بها الأعمدة ولا يصغّر الخط، فيتشوّه التقرير.
+     نكبّر مساحة التخطيط بمقدار 1/z ثم نصغّرها بـ transform، والهامش السالب يبقي حيّزها في الصفحة كما هو. */
+  function squeeze(el, W, H, z) {
+    var w = W / z, h = H / z, s = el.style;
+    s.flex = 'none'; s.minWidth = '0'; s.width = w + 'px'; s.height = h + 'px';
+    s.marginInlineEnd = -(w - W) + 'px'; s.marginBottom = -(h - H) + 'px';
+    s.transformOrigin = 'top right'; s.transform = 'scale(' + z + ')';
+  }
+  function unsqueeze(el) {
+    var s = el.style;
+    s.flex = s.minWidth = s.width = s.height = s.marginInlineEnd = s.marginBottom = s.transformOrigin = s.transform = '';
+  }
+  window.SP_squeeze = squeeze; window.SP_unsqueeze = unsqueeze;
+
+  /* يضغط محتوى الصفحة تدريجيًا حتى يتسع فيها فلا يتداخل مع التذييل أو يُقص */
   function fit() {
     var minZ = 1;
     document.querySelectorAll('#' + ID + ' .g2').forEach(function (pg) {
       var inn = pg.querySelector('.g2-in');
       if (!inn) return;
-      inn.style.zoom = '';
+      unsqueeze(inn);
+      var cs = getComputedStyle(pg);
+      var H = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      var W = pg.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var avail = H - 16, z = .96, n = 0;
       inn.classList.add('g2-measure');
-      inn.style.height = 'auto';
-      var cs = getComputedStyle(pg), avail = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 16, z = .96, n = 0;
-      inn.style.zoom = z;
-      while (inn.scrollHeight * z > avail && z > .35 && n++ < 70) { z -= .02; inn.style.zoom = z; }
+      for (;;) {
+        squeeze(inn, W, H, z);
+        inn.style.height = 'auto';
+        if (inn.scrollHeight * z <= avail || z <= .35 || n++ >= 70) break;
+        z -= .02;
+      }
       if (z < minZ) minZ = z;
-      inn.style.height = '';
       inn.classList.remove('g2-measure');
+      squeeze(inn, W, H, z);
     });
     return minZ;
   }
