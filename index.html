@@ -1725,7 +1725,7 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  <section class="panel head" style="--hf:var(--c${ci}f);--hb:var(--c${ci}b)"><div class="hero-art" style="${C(ci)}">${art(p)}</div><div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="p-plan">${ic('plan')}${esc(p.plan_name)}</span>${pill(stat(p))}<span class="tag">${esc(p.code)}</span>${p.priority?`<span class="tag">أولوية ${esc(p.priority)}</span>`:''}${p.record_type?`<span class="tag">${esc(p.record_type)}</span>`:''}</div><h1>${esc(p.name)}</h1><p class="muted" style="margin:0 0 10px">${esc(p.goal||'')}</p><div class="owner-card" data-owner="${esc(p.owner_name||'')}"></div><div class="meta big"><span>${ic('plan')}${esc(p.plan_name)}</span><span>${ic('cal')}${esc(when(p))}</span><span>${ic('pin')}${esc(p.location||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('user')}${esc(p.owner_name||'—')}</span></div></div></section>
  <div class="kp">${[['نسبة التنفيذ',pct(epct(p)),0],['تحقق المستهدف',p.target_value!=null?'0%':'—',3],['عمليات التنفيذ',fmt(exs.length),1],['الصور المرفوعة',fmt(nimg),4]].map(([l,v,c])=>`<div class="k" style="${C(c)}"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
  <div class="stack">
- <section class="panel"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${lead}</p>
+ <section class="panel"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${p.desc?esc(p.desc):lead}</p>
   <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div>
   ${p.standard_goal&&p.standard_goal!==p.goal?`<p class="small muted" style="margin:12px 0 0"><b>المعيار المرتبط في التقويم:</b> ${esc(p.standard_goal)}</p>`:''}</section>
  <section class="panel"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
@@ -2578,7 +2578,7 @@ addEventListener('hashchange',()=>route());route();initRuntime();
 <script src="https://i3zalmadeni.github.io/digital-core/assets/report-kit.js?v=20261122nb"></script>
 <script src="assets/unified-bar.js?v=20261119z"></script>
 <script src="assets/unified-kit.js?v=20261117a"></script>
-<script src="assets/coordinator.js?v=20261213d"></script>
+<script src="assets/coordinator.js?v=20261213e"></script>
 <script src="assets/qr.js?v=20261208a"></script>
 <script src="assets/achievement-report.js?v=20261213d"></script>
 <script src="assets/semester-report.js?v=20261213b"></script>
