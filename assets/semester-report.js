@@ -773,8 +773,8 @@
     '.g2-ti{text-align:center}.g2-ti h1{margin:0;font-size:19pt;color:#1f6f63;line-height:1.2}' +
     '.g2-chips{display:flex;justify-content:center;gap:3mm;margin:1.4mm 0}.g2-chip{background:#1f7a6c;color:#fff;font-weight:700;font-size:10pt;padding:.8mm 4mm;border-radius:5mm}' +
     '.g2-ti p{margin:0;font-size:8.5pt;color:#4b6073}' +
-    '.g2-st{display:flex;flex-wrap:wrap;gap:1.6mm;text-align:center;align-content:center}.g2-st div{flex:1;background:#fff;border:.25mm solid #cdd9d6;border-radius:2mm;padding:.8mm 2mm}' +
-    '.g2-st b{display:block;font-size:15pt;color:#1f6f63;line-height:1.1}.g2-st div span{font-size:7.5pt;color:#4b6073}.g2-st small{width:100%;font-size:7pt;color:#6b7f90;text-align:center}' +
+    '.g2-st{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm;text-align:center;align-content:center}.g2-st div{background:#fff;border:.25mm solid #cdd9d6;border-radius:2mm;padding:.8mm 2mm}' +
+    '.g2-st b{display:block;font-size:15pt;color:#1f6f63;line-height:1.1}.g2-st div span{font-size:7.5pt;color:#4b6073}.g2-st small{grid-column:1/-1;font-size:7pt;color:#6b7f90;text-align:center}' +
     '.g2-measure .g2-b1{flex:none!important}.g2-measure .g2-main{height:auto!important}' +
     '.g2-hd2{display:flex;align-items:center;gap:4mm;background:#eeeeee;border-radius:2.5mm;border-inline-start:6mm solid #a69a7c;padding:2.2mm 4mm;margin-bottom:2mm}.g2-hd2 b{font-size:11pt;color:#1f6f63}.g2-hd2 span{font-size:8.5pt;color:#4b6073}' +
     '.g2-b1{flex:1 1 auto!important;display:flex;min-height:0}' +
@@ -912,7 +912,9 @@
       '<select id="sr-model" aria-label="التقرير">' + g.models.map(function (m) { return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select>' +
       '<label class="sr-dn" id="sr-dnl" hidden><input type="checkbox" id="sr-dn" checked> المنفذة فقط</label>' +
       '<span class="sr-zm"><button type="button" class="x" id="sr-zo" aria-label="تصغير">−</button><button type="button" class="x" id="sr-zi" aria-label="تكبير">+</button></span>' +
-      '<button type="button" class="p" id="sr-print">طباعة / حفظ PDF</button>' +
+      '<button type="button" class="p" id="sr-pdf">حفظ PDF (A4)</button>' +
+      /* الطباعة المباشرة تحترم المقاس في غير سفاري فقط */
+      (/Apple/.test(navigator.vendor || '') ? '' : '<button type="button" class="x" id="sr-print">طباعة</button>') +
       '<button type="button" class="x" id="sr-close" aria-label="إغلاق">إغلاق ✕</button></div>' +
       '<div class="sr-body" id="sr-body"></div>';
     document.body.appendChild(ov);
@@ -998,7 +1000,12 @@
     ZM = 1;
     ov.querySelector('#sr-zi').onclick = function () { ZM = Math.min(4, ZM * 1.4); scalePages(); };
     ov.querySelector('#sr-zo').onclick = function () { ZM = Math.max(1, ZM / 1.4); scalePages(); };
-    ov.querySelector('#sr-print').onclick = function () { window.print(); };
+    var pr = ov.querySelector('#sr-print');
+    if (pr) pr.onclick = function () { window.print(); };
+    ov.querySelector('#sr-pdf').onclick = function () {
+      var m = ov.querySelector('#sr-model');
+      window.SP_pdf.save(ov, m.options[m.selectedIndex].textContent.replace(/[()]/g, '').trim());
+    };
     var close = function () { ov.remove(); document.body.classList.remove('sr-open'); document.removeEventListener('keydown', onKey); };
     var onKey = function (e) { if (e.key === 'Escape') close(); };
     ov.querySelector('#sr-close').onclick = close;
