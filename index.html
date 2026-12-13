@@ -1022,7 +1022,7 @@ td.small .cd-who{font-weight:600;color:var(--ink)}
 .sx-vt button.on{background:var(--grad);color:#fff}
 .sx-vt button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .sx-list{display:flex;flex-direction:column;gap:8px}
-.sx-row{display:grid;grid-template-columns:44px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 150px;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--f);border-radius:16px;padding:10px 14px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s}
+.sx-row{display:grid;position:relative;grid-template-columns:44px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 190px;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--f);border-radius:16px;padding:10px 14px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s}
 .sx-row:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(13,59,102,.1);border-color:color-mix(in srgb,var(--f) 40%,var(--line))}
 .sx-st i{width:38px;height:38px;border-radius:12px;background:var(--sc);display:grid;place-items:center;box-shadow:0 6px 14px color-mix(in srgb,var(--sc) 30%,transparent)}
 .sx-st .ico{color:#fff;width:19px;height:19px}
@@ -1033,12 +1033,25 @@ td.small .cd-who{font-weight:600;color:var(--ink)}
 .sx-m{margin:0;font-size:.86rem;min-width:0}
 .sx-w,.sx-b{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--ink2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sx-w .ico,.sx-b .ico{width:15px;height:15px;color:var(--f);flex:none}
-.sx-s{display:flex;flex-direction:column;gap:6px;align-items:stretch}
-.sx-pill{align-self:flex-start;font-size:.76rem;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,var(--surface));border-radius:99px;padding:2px 10px}
-.sx-pb{height:6px;border-radius:99px;background:var(--cd-track,var(--soft));overflow:hidden}
-.sx-pb span{display:block;height:100%;background:var(--sc);border-radius:inherit}
-@media (max-width:900px){.sx-row{grid-template-columns:40px minmax(0,1fr) 120px;row-gap:6px}.sx-m,.sx-w,.sx-b{grid-column:2/4}.sx-s{grid-row:1;grid-column:3}}
-@media (max-width:560px){.sx-row{grid-template-columns:36px minmax(0,1fr)}.sx-s{grid-row:auto;grid-column:2;flex-direction:row;align-items:center}.sx-s .sx-pb{flex:1}.sx-m,.sx-w,.sx-b{grid-column:2}.sx-st i{width:34px;height:34px}}
+#exsec{scroll-margin-top:80px}
+.sx-go{color:inherit;text-decoration:none;min-width:0;display:flex}
+.sx-go::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.sx-go b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-go:focus-visible::after{outline:2px solid var(--brand);outline-offset:2px}
+.sx-doc{--dc:var(--muted);display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:var(--ink)}
+a.sx-doc{position:relative;z-index:1;--dc:var(--ok)}
+.sx-doc.late{--dc:var(--bad)}.sx-doc.stall{--dc:var(--warn)}.sx-doc.now{--dc:var(--info)}.sx-doc.soon{--dc:var(--cd-idle,var(--muted))}
+.sx-th{position:relative;flex:none;width:64px;height:48px;border-radius:11px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--dc) 12%,var(--surface));color:var(--dc);border:1px dashed color-mix(in srgb,var(--dc) 45%,var(--line))}
+a.sx-doc .sx-th{border-style:solid}
+.sx-th img{width:100%;height:100%;object-fit:cover}
+.sx-th .ico{width:20px;height:20px}
+.sx-th em{position:absolute;inset-inline-end:3px;bottom:3px;font-style:normal;font-size:.68rem;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff}
+.sx-dt{display:flex;flex-direction:column;min-width:0}
+.sx-dt b{font-size:.82rem;color:var(--dc);white-space:nowrap}
+.sx-dt small{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.sx-doc:hover .sx-dt b{text-decoration:underline}
+@media (max-width:900px){.sx-row{grid-template-columns:40px minmax(0,1fr);row-gap:8px}.sx-m,.sx-w,.sx-b,.sx-doc{grid-column:2}.sx-doc{border-top:1px solid var(--line);padding-top:8px}}
+@media (max-width:560px){.sx-row{grid-template-columns:36px minmax(0,1fr)}.sx-st i{width:34px;height:34px}}
 
 .ln-kp{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:760px){.ln-kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1680,7 +1693,7 @@ function drawChips(){const el=document.getElementById('chips');const items=[];fo
 function renderList(){const l=filtered();document.getElementById('cnt').textContent=`(${fmt(l.length)} من ${fmt(P.length)} برنامجًا)`;
  drawPanel();drawChips();drawStat();
  {const ps=document.getElementById('pstrip');if(ps){const t=document.createElement('div');t.innerHTML=planStrip();t.querySelectorAll('.ps').forEach(n=>{const o=ps.querySelector(`.ps[data-plan="${n.dataset.plan}"]`);if(!o)return;o.className=n.className;o.title=n.title;o.setAttribute('aria-pressed',n.getAttribute('aria-pressed'));o.querySelector('i').innerHTML=n.querySelector('i').innerHTML;o.querySelector('small').textContent=n.querySelector('small').textContent;o.querySelector('.ps-p').textContent=n.querySelector('.ps-p').textContent;o.querySelector('.ps-bar span').style.width=n.querySelector('.ps-bar span').style.width});bindStrip()}}
- const body=items=>VIEW==='list'?`<div class="tw"><table><thead><tr><th>البرنامج</th><th>المنفذ</th><th>المجال</th><th>الخطة</th><th>الفئة</th><th>الأسابيع</th><th>الحالة</th><th>التنفيذ</th></tr></thead><tbody>${items.map(p=>`<tr><td><a href="#p-${p.id}"><b>${esc(p.name)}</b></a><div class="muted small">${esc(p.code)}</div></td><td class="small">${esc(p.owner_name||'—')}</td><td class="small">${esc(p.domain||'—')}</td><td class="small">${esc(p.plan_name)}</td><td class="small">${esc(p.beneficiary||'—')}</td><td class="small">${esc(p.weeks.join('، ')||'—')}</td><td>${pill(stat(p))}</td><td>${pct(epct(p))}</td></tr>`).join('')}</tbody></table></div>`:`<div class="grid">${items.map(card).join('')}</div>`;
+ const body=items=>VIEW==='list'?progList(items):`<div class="grid">${items.map(card).join('')}</div>`;
  let html;
  if(!l.length)html='<div class="empty">لا توجد برامج مطابقة للفرز الحالي. جرّب إزالة بعض الشروط.</div>';
  else if(GROUP){const g={};for(const p of l){let v=FV(GROUP)(p);v=Array.isArray(v)?(v[0]!=null?'الأسبوع '+v[0]:'غير محدد'):(v||'غير محدد');(g[v]||=[]).push(p)}
@@ -2435,14 +2448,29 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let CVIEW=(()=>{try{return localStorage.getItem('sp-cview')||'cards'}catch(e){return 'cards'}})();
 const viewBar=(extra='')=>`<div class="sx-bar">${extra}<div class="sx-vt" role="group" aria-label="طريقة العرض"><button type="button" data-cv="cards" class="${CVIEW==='cards'?'on':''}" aria-pressed="${CVIEW==='cards'}">${ic('grid')} بطاقات</button><button type="button" data-cv="list" class="${CVIEW==='list'?'on':''}" aria-pressed="${CVIEW==='list'}">${ic('list')} قائمة</button></div></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cv]');if(!b)return;CVIEW=b.dataset.cv;try{localStorage.setItem('sp-cview',CVIEW)}catch(err){}route(true)});
-function progList(items){return `<div class="sx-list" role="list">${items.map(p=>{const s=stat(p),e=epct(p)||0;return `<a role="listitem" class="sx-row" href="#p-${p.id}" style="${C(PC(p.plan_id))};--sc:${KX.C[s]||KX.C['لم يبدأ']}">
+/* خلية التوثيق: صورة التنفيذ ورابط التوثيق، أو سبب عدم التوثيق */
+function docCell(p){const ex=exFor(p.id);
+  if(ex.length){const imgs=ex.slice().reverse().flatMap(e=>e.images||[]);
+    return `<a class="sx-doc ok" href="#p-${p.id}" data-doc="${esc(String(p.id))}" aria-label="انتقل لتوثيق ${esc(p.name)}"><span class="sx-th">${imgs.length?`<img src="${esc(imgUrl(imgs[0]))}" alt="" loading="lazy">${imgs.length>1?`<em>${fmt(imgs.length)}</em>`:''}`:ic('check')}</span><span class="sx-dt"><b>انتقل للتوثيق</b><small>${imgs.length?'موثّق بالصور':'موثّق بلا صور'}</small></span></a>`}
+  const s=stat(p),t=todayISO(),ws=(p.weeks||[]).map(wkInfo).filter(Boolean),from=p.planned_date||(ws[0]||{}).start_date||'';
+  const [k,icon,title,sub]=s==='متأخر'?['late','bell','متأخر التوثيق','انتهت فترته']
+    :s==='متعثر'?['stall','x','متعثر','سُجّل سبب تعثره']
+    :s==='ملغي'?['off','x','ملغي','خارج الخطة']
+    :s==='مكتمل'?['off','check','مكتمل','لا يوجد توثيق منشور']
+    :from&&from<=t?['now','clock','بانتظار التوثيق','في فترة التنفيذ']
+    :['soon','cal','لم يحن موعده',from?'يبدأ '+dmy(from):'غير مجدول'];
+  return `<span class="sx-doc ${k}"><span class="sx-th">${ic(icon)}</span><span class="sx-dt"><b>${title}</b><small>${esc(sub)}</small></span></span>`}
+function progList(items){return `<div class="sx-list" role="list">${items.map(p=>{const s=stat(p);return `<div role="listitem" class="sx-row" style="${C(PC(p.plan_id))};--sc:${KX.C[s]||KX.C['لم يبدأ']}">
   <span class="sx-st"><i>${ic(KX.I[s]||'cal')}</i></span>
-  <span class="sx-n"><b>${esc(p.name)}</b><small><span class="sx-pl">${esc(p.plan_name||'')}</span>${p.domain?' • '+esc(p.domain):''}</small></span>
+  <span class="sx-n"><a class="sx-go" href="#p-${p.id}"><b>${esc(p.name)}</b></a><small>${esc(p.code)} • <span class="sx-pl">${esc(p.plan_name||'')}</span>${p.domain?' • '+esc(p.domain):''}</small></span>
   <span class="sx-m meta"><span>${ic('user')}${esc(p.owner_name||'—')}</span></span>
   <span class="sx-w">${ic('cal')}${esc(when(p))}</span>
   <span class="sx-b">${ic('users')}${esc(p.beneficiary||'—')}</span>
-  <span class="sx-s"><span class="sx-pill">${KX.L[s]||s}</span><span class="sx-pb"><span style="width:${e}%"></span></span></span>
-  </a>`}).join('')}</div>`}
+  ${docCell(p)}
+  </div>`}).join('')}</div>`}
+/* «انتقل للتوثيق»: يفتح صفحة البرنامج عند سجل التنفيذ مباشرة */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-doc]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();location.hash='p-'+a.dataset.doc;
+  let n=0;const go=()=>{const t=document.getElementById('exsec');if(t)t.scrollIntoView({block:'start'});else if(++n<20)setTimeout(go,100)};setTimeout(go,60)});
 const progBlock=items=>CVIEW==='list'?progList(items):`<div class="grid">${items.map(card).join('')}</div>`;
 
 /* ===== الخط الزمني: بطاقات أو مخطط جانت ===== */
