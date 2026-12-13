@@ -35,7 +35,7 @@
     }).catch(function () { miss.forEach(function (k) { SIG[k] = false; }); return false; });
   }
 
-  /* ---------- الصلاحيات (مشتركة مع «تقرير الفصل») ---------- */
+  /* ---------- الصلاحيات (مشتركة مع «ملف الخطة») ---------- */
   var nn = function (v) { return String(v || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); };
   function scope() {
     var sp = window.SP || {}, a = sp.access || {}, can = function (k) { try { return !!(sp.can && sp.can(k)); } catch (e) { return false; } };
