@@ -22,7 +22,7 @@ const SC={'مكتمل':'var(--ok)','قيد التنفيذ':'var(--info)','لم �
 const SL={'مكتمل':'مكتمل','قيد التنفيذ':'قيد التنفيذ','لم يبدأ':'مخطط','متأخر':'متأخر التوثيق','متعثر':'متعثر','ملغي':'ملغي'};
 const ORDER=['مكتمل','قيد التنفيذ','لم يبدأ','متأخر','متعثر','ملغي'];
 const REASONS=['تعارض مع جدول المدرسة','غياب المنفذ','نقص الموارد أو المتطلبات','تأجيل بقرار الإدارة','لم يُرفع التوثيق في وقته'];
-const FL={periods:'الحصص',beneficiary:'الفئة المستهدفة',name:'الاسم',plan_id:'الخطة',domain:'الموضوع',planned_date:'تاريخ البداية',planned_end:'تاريخ النهاية',time:'الوقت',location:'المكان',facility_id:'المكان',owner_name:'المنفذ',beneficiary:'المستفيد',goal:'الهدف',indicator:'المؤشر',required_evidence:'الشواهد',status:'الحالة',stall_note:'سبب التعثر',approved_at:'الاعتماد'};
+const FL={periods:'الحصص',beneficiary:'الفئة المستهدفة',name:'الاسم',plan_id:'الخطة',domain:'المجال',subdomain:'المجال الفرعي',planned_date:'تاريخ البداية',planned_end:'تاريخ النهاية',time:'الوقت',location:'المكان',facility_id:'المكان',owner_name:'المنفذ',beneficiary:'المستفيد',goal:'الهدف',indicator:'المؤشر',required_evidence:'الشواهد',status:'الحالة',stall_note:'سبب التعثر',approved_at:'الاعتماد'};
 const T=()=>todayISO();
 const addDays=(s,n)=>{const x=new Date(s+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
@@ -219,7 +219,8 @@ const peopleNames=()=>[...new Set([...Object.values(dirOf()).map(m=>m.name),...P
 function ownerSelect(cur,attrs,none){const st=(window.SP&&SP.staff)||[];cur=cur&&cur!=='غير محدد'?cur:'';const names=new Set(st.map(m=>m.name));
   return `<select ${attrs}><option value="">${none||'— بدون منفذ —'}</option>${st.map(m=>`<option value="${esc(m.name)}"${m.name===cur?' selected':''}>${esc(m.name)}${m.title?' — '+esc(m.title):''}</option>`).join('')}${cur&&!names.has(cur)?`<option selected value="${esc(cur)}">${esc(cur)} — غير مرتبط بالنواة</option>`:''}</select>`}
 window.CD_ownerSelect=ownerSelect;
-const domainList=()=>[...new Set([...(LOOK().domain||[]),...P.map(p=>p.domain).filter(Boolean)])];
+const domainList=()=>Object.keys(SUBDOMS);
+const subOptions=(dom,cur)=>`<option value="">— اختر المجال الفرعي —</option>${(SUBDOMS[dom]||[]).map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(x)}</option>`).join('')}`;
 function domainSelect(cur,attrs){const l=domainList();return `<select ${attrs}><option value="">— اختر المجال —</option>${l.map(d=>`<option value="${esc(d)}"${d===cur?' selected':''}>${esc(d)}</option>`).join('')}${cur&&!l.includes(cur)?`<option selected>${esc(cur)}</option>`:''}</select>`}
 const legend=keys=>`<div class="cd-legend">${keys.map(s=>`<span style="--sc:${SC[s]}"><i></i>${SL[s]}</span>`).join('')}</div>`;
 
@@ -427,6 +428,7 @@ function editor0(id,preset){const isNew=id==null;const p0=isNew?null:P.find(x=>S
    <div class="f full req"><label for="cf-name">اسم البرنامج</label><input id="cf-name" value="${esc(p.name)}"></div>
    <div class="f"><label for="cf-plan">الخطة</label><select id="cf-plan">${plans.map(pl=>`<option value="${pl.id}"${String(pl.id)===String(p.plan_id)?' selected':''}>${esc(pl.name)}</option>`).join('')}</select></div>
    <div class="f"><label for="cf-dom">المجال</label>${domainSelect(p.domain||'','id="cf-dom"')}</div>
+   <div class="f"><label for="cf-sub">المجال الفرعي</label><select id="cf-sub">${subOptions(p.domain,p.subdomain)}</select></div>
    <div class="f req"><label for="cf-s">من تاريخ</label><input id="cf-s" type="date" value="${esc(p.planned_date||'')}"></div>
    <div class="f"><label for="cf-e">إلى تاريخ</label><input id="cf-e" type="date" value="${esc(p.planned_end||'')}"></div>
    <div class="f full"><label>الحصص</label><div class="cd-rs" id="cf-per" style="margin:0">${PER.length?PER.map(x=>`<button type="button" data-pc="${esc(x.code)}" class="${(p.periods||[]).includes(x.code)?'on':''}" title="${esc(x.starts+' – '+x.ends)}">${esc(x.name)}</button>`).join(''):'<span class="muted small">تعذّر تحميل الحصص</span>'}</div><small id="cf-pbusy" class="muted"></small></div>
@@ -461,12 +463,13 @@ function editor0(id,preset){const isNew=id==null;const p0=isNew?null:P.find(x=>S
   if(facSel)facSel.addEventListener('change',busy);$('#cf-s').addEventListener('change',busy);paint();busy();
   m.__periods=()=>PER.filter(x=>sel.has(x.code)).map(x=>x.code);
   $('#cf-plan').onchange=syncPlc;syncPlc();
+  $('#cf-dom').onchange=()=>{$('#cf-sub').innerHTML=subOptions($('#cf-dom').value,'')};
   $('#cf-st').onchange=()=>{$('#cf-nw').hidden=$('#cf-st').value!=='متعثر'};
   $('#cf-s').onchange=()=>{if(!$('#cf-e').value||$('#cf-e').value<$('#cf-s').value)$('#cf-e').value=$('#cf-s').value};
   m.querySelectorAll('#cf-nw [data-r]').forEach(b=>b.onclick=()=>{const t=$('#cf-note');t.value=t.value.trim()?t.value.trim()+'، '+b.dataset.r:b.dataset.r});
   const del=$('#cf-del');if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='اضغط مجددًا لتأكيد الحذف';return}del.disabled=true;try{await write({type:'remove',progId:String(p0.id),name:p0.name});try{await SP.sb.rpc('sp_unbook_program',{p_ref:String(p0.id)})}catch(_){}close();toast('حُذف البرنامج، ويمكنك استعادته من «المحذوفات»')}catch(e){$('#cf-err').textContent=e.message}};
   $('#cf-save').onclick=async e=>{
-    const f={name:$('#cf-name').value.trim(),plan_id:+$('#cf-plan').value,domain:$('#cf-dom').value.trim(),planned_date:$('#cf-s').value,planned_end:$('#cf-e').value||$('#cf-s').value,periods:m.__periods(),time:((PER.find(x=>x.code===m.__periods()[0])||{}).starts)||'',...(()=>{const fs=$('#cf-fac');if(!fs)return {location:$('#cf-loc').value.trim()};const fc=FAC.find(x=>x.id===fs.value);return fc?{location:fc.name,facility_id:fc.id}:{location:fs.value==='__other'?$('#cf-loc').value.trim():'',facility_id:''}})(),owner_name:$('#cf-own').value.trim(),beneficiary:$('#cf-ben').value.trim(),desc:$('#cf-desc').value.trim(),goal:$('#cf-goal').value.trim(),indicator:$('#cf-ind').value.trim(),required_evidence:$('#cf-ev').value.trim(),status:$('#cf-st').value,stall_note:$('#cf-st').value==='متعثر'?$('#cf-note').value.trim():''};
+    const f={name:$('#cf-name').value.trim(),plan_id:+$('#cf-plan').value,domain:$('#cf-dom').value.trim(),subdomain:$('#cf-sub').value,planned_date:$('#cf-s').value,planned_end:$('#cf-e').value||$('#cf-s').value,periods:m.__periods(),time:((PER.find(x=>x.code===m.__periods()[0])||{}).starts)||'',...(()=>{const fs=$('#cf-fac');if(!fs)return {location:$('#cf-loc').value.trim()};const fc=FAC.find(x=>x.id===fs.value);return fc?{location:fc.name,facility_id:fc.id}:{location:fs.value==='__other'?$('#cf-loc').value.trim():'',facility_id:''}})(),owner_name:$('#cf-own').value.trim(),beneficiary:$('#cf-ben').value.trim(),desc:$('#cf-desc').value.trim(),goal:$('#cf-goal').value.trim(),indicator:$('#cf-ind').value.trim(),required_evidence:$('#cf-ev').value.trim(),status:$('#cf-st').value,stall_note:$('#cf-st').value==='متعثر'?$('#cf-note').value.trim():''};
     f.approved_at=$('#cf-ap').checked?(p.approved_at||T()):'';
     const err=!f.name?'اكتب اسم البرنامج.':!f.planned_date?'حدد تاريخ البداية.':f.planned_end<f.planned_date?'تاريخ النهاية قبل تاريخ البداية.':f.status==='متعثر'&&!f.stall_note?'اكتب سبب التعثر.':'';
     if(err){$('#cf-err').textContent=err;return}

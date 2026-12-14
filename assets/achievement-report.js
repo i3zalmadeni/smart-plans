@@ -177,7 +177,7 @@
       '<div class="ac-vis"><div class="ac-ph1">' + (hero ? '<img src="' + esc(imgSrc(hero)) + '" alt="" loading="eager">' : '<div class="ac-noimg">' + (it.done ? 'لم تُرفق صور للتنفيذ' : 'لم يُنفَّذ البرنامج بعد') + '</div>') + '</div><div class="ac-vgr"></div>' +
       (hero ? '<span class="ac-cvb">صورة الغلاف</span>' : '') +
       '<div class="ac-vt"><span class="ac-chip">' + esc(o.pl.name) + '</span><h1>' + esc(p.name) + '</h1>' +
-      '<div class="ac-meta">' + (p.code ? '<span>الرمز <b dir="ltr">' + esc(p.code) + '</b></span>' : '') + (p.domain ? '<span>المجال <b>' + esc(p.domain) + '</b></span>' : '') + (p.beneficiary ? '<span>الفئة <b>' + esc(p.beneficiary) + '</b></span>' : '') + tag(it) + '</div>' +
+      '<div class="ac-meta">' + (p.code ? '<span>الرمز <b dir="ltr">' + esc(p.code) + '</b></span>' : '') + (p.domain ? '<span>المجال <b>' + esc(p.domain) + '</b></span>' : '') + (p.subdomain ? '<span>المجال الفرعي <b>' + esc(p.subdomain) + '</b></span>' : '') + (p.beneficiary ? '<span>الفئة <b>' + esc(p.beneficiary) + '</b></span>' : '') + tag(it) + '</div>' +
       (rest.length ? '<div class="ac-th n' + rest.length + '">' + rest.map(function (a, i) { return '<figure><img src="' + esc(imgSrc(a)) + '" alt="" loading="eager">' + (i === rest.length - 1 && more > 0 ? '<span class="ac-more" dir="ltr">+' + more + '</span>' : '') + '</figure>'; }).join('') + '</div>' : '') + '</div></div>' +
       '<div class="ac-info">' +
       '<div class="ac-ptl"><small>البرنامج</small><b>' + esc(p.name) + '</b></div>' +
