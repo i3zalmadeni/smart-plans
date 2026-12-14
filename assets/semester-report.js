@@ -422,7 +422,7 @@
   }
 
   function outs5(p) {
-    var a = String(p.required_evidence || p.indicator || '').split(/[؛;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var a = String(p.expected_outputs || p.required_evidence || p.indicator || '').split(/[؛;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
     return a.length ? '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<span class="g5-na">—</span>';
   }
   var DOMX = {
@@ -662,7 +662,7 @@
     /* 5) الخطة الأسبوعية: أسبوع في كل صفحة */
     var card = function (it, lvl) {
       var col = planColor(it.p.plan_id), p = it.p, role = window.CD_role ? window.CD_role(it.owner) : '';
-      var outs = String(p.required_evidence || '').split(/[؛;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var outs = String(p.expected_outputs || p.required_evidence || '').split(/[؛;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
       var when = it.s ? (it.s === it.e ? dmy(it.s) : dmy(it.s) + ' – ' + dmy(it.e)) : 'طوال الفصل';
       return '<div class="g6-cd l' + lvl + '" style="--c:' + col + '"><div class="g6-cd-t"><span class="g5-av sm">' + (it.owner === 'غير محدد' ? '<span class="g5-ini">—</span>' : avatar5(it.owner, 44)) + '</span><div class="g6-cd-n"><b>' + esc(p.name) + '</b><span>' + esc(it.owner) + (role ? ' · ' + esc(role) : '') + '</span></div>' + tagH(it.tag) + '</div>' +
         '<div class="g6-cd-m"><span class="g6-cd-pl">' + esc(it.pl.name) + '</span><span>' + when + '</span>' + (p.location ? '<span>' + esc(p.location) + '</span>' : '') + '</div>' +

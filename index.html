@@ -376,6 +376,11 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .fx-page .panel.about>h3 .ico,.fx-page .panel.c-facts>h3 .ico,.fx-page .panel.c-time>h3 .ico,.fx-page .panel.c-ev>h3 .ico{color:var(--pi);background:var(--surface)}
 .fx-page .about .chain>div{background:color-mix(in srgb,var(--pc) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--pc) 14%,var(--line))}
 .fx-page .about .chain b,.fx-page .c-facts .fact i .ico{color:var(--pi)}
+.xout{margin-top:12px;border-radius:14px;padding:14px;background:color-mix(in srgb,var(--pc) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--pc) 14%,var(--line))}
+.xout>b{display:flex;gap:6px;align-items:center;color:var(--pi);margin-bottom:8px}
+.xout ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.xout li{line-height:1.9}
+.xout li span{display:block;font-weight:700;font-size:.82rem;color:var(--pi)}
 .fx-page .about .chain{grid-template-columns:1fr;grid-auto-rows:auto}
 .fx-page .about .chain>div:first-child{grid-column:1/-1;font-size:1.02rem}
 .fx-page .about .chain>div:not(:first-child){min-height:0}
@@ -1886,7 +1891,7 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  <section class="panel head" style="--hf:var(--c${ci}f);--hb:var(--c${ci}b)"><div class="hero-art" style="${C(ci)}">${art(p)}</div><div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="p-plan">${ic('plan')}${esc(p.plan_name)}</span>${pill(stat(p))}<span class="tag">${esc(p.code)}</span>${p.priority?`<span class="tag">أولوية ${esc(p.priority)}</span>`:''}${p.record_type?`<span class="tag">${esc(p.record_type)}</span>`:''}</div><h1>${esc(p.name)}</h1><p class="muted" style="margin:0 0 10px">${esc(p.goal||'')}</p><div class="own-box"><div class="owner-card" data-owner="${esc(p.owner_name||'')}"></div><div class="ex-ring"><b>${fmt(exs.length)}</b><small>مرات التنفيذ</small></div></div><div class="meta big"><span>${ic('plan')}${esc(p.plan_name)}</span><span>${ic('cal')}${esc(when(p))}</span><span>${ic('pin')}${esc(p.location||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('user')}${esc(p.owner_name||'—')}</span></div></div></section>
  <div class="stack" style="--pc:var(--c${ci%6}f)">
  <section class="panel about" style="--hf:var(--c${ci}f)"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${p.desc?esc(p.desc):lead}</p>
-  <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div></section>
+  <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div>${p.expected_outputs?`<div class="xout"><b>${ic('target')} المخرجات المتوقعة</b><ol>${String(p.expected_outputs).split('\n').filter(x=>x.trim()).map((x,i)=>`<li><span>${['لدى المستفيد','الأثر على أداء المدرسة'][i]||'مخرج'}</span>${esc(x)}</li>`).join('')}</ol></div>`:''}</section>
  <section class="panel c-facts"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
   ${p.links&&p.links.length?`<h4 style="margin:16px 0 8px">الارتباط بالخطط</h4><div class="tags">${p.links.map(l=>`<span class="tag">${esc(l.plan)} • ${esc(l.rel||'')}</span>`).join('')}</div>`:''}
   </section>
@@ -2758,10 +2763,10 @@ addEventListener('hashchange',()=>route());route();initRuntime();
 <script src="https://i3zalmadeni.github.io/digital-core/assets/report-kit.js?v=20261122nb"></script>
 <script src="assets/unified-bar.js?v=20261119z"></script>
 <script src="assets/unified-kit.js?v=20261117a"></script>
-<script src="assets/coordinator.js?v=20261214e"></script>
+<script src="assets/coordinator.js?v=20261215a"></script>
 <script src="assets/qr.js?v=20261208a"></script>
 <script src="assets/achievement-report.js?v=20261214d"></script>
-<script src="assets/semester-report.js?v=20261214a"></script>
+<script src="assets/semester-report.js?v=20261215a"></script>
 <script src="assets/pdf-export.js?v=20261214f"></script>
 <script src="assets/plans.js?v=20261124a"></script>
 <script src="assets/executor.js?v=20261120u"></script>
