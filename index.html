@@ -286,15 +286,6 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .ev-top::after{width:70px;height:70px;border-width:11px;inset-inline-end:64px;top:auto;bottom:-46px}
 .panel.evalbox .ev-top h3{margin:0;color:#fff;position:relative}
 .ev-top small{display:block;margin-top:4px;opacity:.9;position:relative}
-.ev-path{list-style:none;margin:0;padding:18px 18px 6px;background:linear-gradient(180deg,color-mix(in srgb,#c62839 9%,var(--surface)),var(--surface))}
-.ev-path li{position:relative;display:flex;gap:12px;padding-bottom:14px}
-.ev-path li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:17px;top:36px;bottom:0;width:2px;background:linear-gradient(#c62839,#f5a69e)}
-.ev-path i{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(145deg,#f06457,#8e1426);box-shadow:0 0 0 5px color-mix(in srgb,#c62839 14%,transparent)}
-.ev-path div{flex:1;min-width:0;border-radius:14px;padding:9px 12px;background:var(--surface);border:1px solid color-mix(in srgb,#c62839 22%,var(--line))}
-.ev-path span{display:block;font-size:.78rem;color:color-mix(in srgb,#c62839 80%,var(--ink));font-weight:700}
-.ev-path b{display:block;line-height:1.8}
-.ev-why{margin:0 18px 18px;padding:12px 14px;border-radius:14px;line-height:1.9;background:color-mix(in srgb,#c62839 9%,var(--surface));border-inline-start:5px solid #c62839}
-.ev-why span{display:block;font-weight:800;color:color-mix(in srgb,#c62839 85%,var(--ink));font-size:.85rem}
 /* حركة وتنقل */
 .fx-in{opacity:0;transform:translateY(22px)}
 .fx-go{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -348,6 +339,18 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .fx-page .about .chain>div:nth-child(-n+2){grid-column:auto;padding:14px;font-size:.98rem}
 .fx-page .about .chain>div{min-height:160px}
 @media(min-width:760px){.fx-page .about .chain{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* محتوى صندوق التقويم: المجال والمعيار متجاوران، ثم المؤشر، ثم المبرر */
+.ev-body{padding:16px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,color-mix(in srgb,#c62839 8%,var(--surface)),var(--surface) 70%)}
+.ev-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ev-pair>div{text-align:center;border-radius:18px;padding:14px 10px;background:var(--surface);border:1px solid color-mix(in srgb,#c62839 24%,var(--line));border-bottom:4px solid #c62839}
+.ev-pair .ico{width:22px;height:22px;box-sizing:content-box;padding:9px;border-radius:50%;color:#c62839;background:color-mix(in srgb,#c62839 11%,var(--surface))}
+.ev-pair span{display:block;margin-top:6px;font-size:.8rem;color:var(--muted)}
+.ev-pair b{display:block;font-size:1.02rem;line-height:1.7}
+.ev-ind{border-radius:18px;padding:16px;text-align:center;color:#fff;background:linear-gradient(135deg,#8e1426,#c62839)}
+.ev-ind span{display:inline-block;font-size:.82rem;padding:3px 14px;border-radius:999px;background:rgba(255,255,255,.18)}
+.ev-ind b{display:block;margin-top:10px;font-size:1.12rem;line-height:1.9}
+.ev-why{margin:0;padding:18px;border-radius:18px;text-align:center;font-size:1.22rem;line-height:2.1;color:var(--ink);background:color-mix(in srgb,#c62839 8%,var(--surface));border:2px dashed color-mix(in srgb,#c62839 40%,var(--line))}
+.ev-why span{display:block;margin-bottom:4px;font-weight:800;font-size:1rem;color:color-mix(in srgb,#c62839 85%,var(--ink))}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
@@ -1741,8 +1744,8 @@ const domOf=s=>Object.keys(SUBDOMS).find(d=>SUBDOMS[d].includes(s))||'';
 const SE_PRE={'التخطيط':'1-1-','قيادة العملية التعليمية':'1-2-','المجتمع المدرسي':'1-3-','التطوير المؤسسي':'1-4-','حقوق المتعلم وحمايته':'1-5-','بناء خبرات التعلم':'2-1-','تقويم التعلم':'2-2-','التحصيل التعليمي':'3-1-','التطور الشخصي والصحي والاجتماعي':'3-2-','المبنى المدرسي':'4-1-','الأمن والسلامة':'4-2-'};
 function sePanel(p){if(!SE_PRE[p.subdomain])return '';
  const ok=p.se_text&&String(p.se_code||'').startsWith(SE_PRE[p.subdomain]);
- const step=(n,k,v)=>`<li><i>${n}</i><div><span>${k}</span><b>${v}</b></div></li>`;
- return `<section class="panel evalbox"><div class="ev-top"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3><small>من المجال إلى المؤشر</small></div><ol class="ev-path">${step(1,'المجال',esc(domOf(p.subdomain)))}${step(2,'المعيار',esc(p.subdomain))}${ok?step(3,`المؤشر <bdi dir="ltr">${esc(p.se_code)}</bdi>`,esc(p.se_text)):''}</ol>${ok&&p.se_reason?`<p class="ev-why"><span>مبرر الربط</span>${esc(p.se_reason)}</p>`:''}</section>`}
+ const tile=(i,k,v)=>`<div>${ic(i)}<span>${k}</span><b>${esc(v)}</b></div>`;
+ return `<section class="panel evalbox"><div class="ev-top"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3></div><div class="ev-body"><div class="ev-pair">${tile('grid','المجال',domOf(p.subdomain))}${tile('target','المعيار',p.subdomain)}</div>${ok?`<div class="ev-ind"><span>المؤشر <bdi dir="ltr">${esc(p.se_code)}</bdi></span><b>${esc(p.se_text)}</b></div>${p.se_reason?`<p class="ev-why"><span>مبرر الربط</span>${esc(p.se_reason)}</p>`:''}`:''}</div></section>`}
 // حركة صفحة البرنامج: ظهور الأقسام، عدّ المؤشرات، بنمط هادئ
 let fxLast=null,fxIO=null;
 function fxDetail(v,id){const st=v.querySelector('.stack'),kp=v.querySelector('.kp4');if(!st)return;
