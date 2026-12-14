@@ -351,6 +351,11 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .ev-ind b{display:block;margin-top:10px;font-size:1.12rem;line-height:1.9}
 .ev-why{margin:0;padding:18px;border-radius:18px;text-align:center;font-size:1.22rem;line-height:2.1;color:var(--ink);background:color-mix(in srgb,#c62839 8%,var(--surface));border:2px dashed color-mix(in srgb,#c62839 40%,var(--line))}
 .ev-why span{display:block;margin-bottom:4px;font-weight:800;font-size:1rem;color:color-mix(in srgb,#c62839 85%,var(--ink))}
+/* الآيباد والحاسب: المجال والمعيار والمؤشر والمبرر في سطر واحد */
+@media(min-width:700px){.ev-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.9fr);gap:10px;align-items:stretch}
+.ev-pair{display:contents}
+.ev-pair>div,.ev-ind,.ev-why{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ev-ind b{font-size:1rem}.ev-why{font-size:1.05rem;line-height:2;padding:14px}}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
