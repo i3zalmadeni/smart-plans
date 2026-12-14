@@ -298,13 +298,6 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 @media(prefers-reduced-motion:reduce){.fx-in{opacity:1;transform:none}.fx-go,.fx-page .chain>div{transition:none}}
 /* بطاقات صفحة البرنامج بنمط صندوق التقويم: رأس متدرج وجسم هادئ */
 .fx-page .panel:not(.evalbox){--g1:#0b4f63;--g2:#17a2a8;overflow:hidden;border-color:color-mix(in srgb,var(--g2) 35%,var(--line));box-shadow:0 14px 34px -20px color-mix(in srgb,var(--g1) 70%,transparent)}
-.fx-page .panel.about{--g1:#064e46;--g2:#1aa08a}
-.fx-page .panel.c-facts{--g1:#16306b;--g2:#4a7ad0}
-.fx-page .panel.c-time{--g1:#4a2076;--g2:#9a63cf}
-.fx-page .panel.c-ev{--g1:#7a4a00;--g2:#c98a12}
-.fx-page .panel.rn-sec{--g1:#0d2b45;--g2:#2f7f9e}
-.fx-page .panel.gtop{--g1:#7d1f52;--g2:#cf5a8f}
-.fx-page .panel.c-rel{--g1:#2c3e50;--g2:#67849c}
 .fx-page .panel:not(.evalbox)>h3,.fx-page .panel:not(.evalbox)>.rn-h,.fx-page .panel:not(.evalbox)>.gtop-h{position:relative;overflow:hidden;margin:-18px -18px 16px;padding:17px 18px;color:#fff;background:linear-gradient(130deg,var(--g1),var(--g2))}
 .fx-page .panel:not(.evalbox)>h3::after,.fx-page .panel:not(.evalbox)>.rn-h::after,.fx-page .panel:not(.evalbox)>.gtop-h::after{content:"";position:absolute;pointer-events:none;width:110px;height:110px;border-radius:50%;border:16px solid rgba(255,255,255,.1);inset-inline-end:-34px;top:-48px}
 .fx-page .panel:not(.evalbox)>.rn-h h3,.fx-page .panel:not(.evalbox)>.gtop-h h3{margin:0;color:#fff}
@@ -320,6 +313,24 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .fx-page .about .chain>div:nth-child(-n+2){grid-column:1/-1;padding:18px;font-size:1.12rem}
 .fx-page .about .chain b{font-size:.95rem;margin-bottom:6px}
 .fx-page .about .chain>div::after{display:none}
+/* تهدئة الصفحة: لون واحد لكل البطاقات، والأحمر لصندوق التقويم وحده */
+.fx-page .panel:not(.evalbox){--g2:#17808a;border-color:var(--line);box-shadow:var(--shadow)}
+.fx-page .panel:not(.evalbox)>h3,.fx-page .panel:not(.evalbox)>.rn-h,.fx-page .panel:not(.evalbox)>.gtop-h{color:var(--ink);background:color-mix(in srgb,#17808a 7%,var(--surface));border-bottom:1px solid var(--line);padding-block:14px}
+.fx-page .panel:not(.evalbox)>h3::after,.fx-page .panel:not(.evalbox)>.rn-h::after,.fx-page .panel:not(.evalbox)>.gtop-h::after{display:none}
+.fx-page .panel:not(.evalbox)>.rn-h h3,.fx-page .panel:not(.evalbox)>.gtop-h h3{color:var(--ink)}
+.fx-page .panel:not(.evalbox)>.rn-h .muted,.fx-page .panel:not(.evalbox)>.gtop-h .muted{color:var(--muted)}
+.fx-page .panel:not(.evalbox) h3 .ico{color:#17808a;background:color-mix(in srgb,#17808a 12%,var(--surface))}
+.fx-page .about{background:var(--surface)}
+.fx-page .about .chain>div{--f:#17808a!important;background:var(--soft);border:0;border-radius:14px}
+.fx-page .c-facts .fact{background:var(--soft);border-color:transparent}
+.fx-page .c-facts .fact i .ico{color:#17808a}
+.kp.fx-page{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.kp.fx-page .k{--f:#17808a!important;background:none;border:0;border-radius:0;box-shadow:none}
+.kp.fx-page .k+.k{border-inline-start:1px solid var(--line)}
+.fx-page .fact:hover,.kp.fx-page .k:hover,.fx-page .chain>div:hover,.fx-page .chain>div:active{transform:none;box-shadow:none}
+.fx-page .evalbox{box-shadow:var(--shadow)}
+.fx-page .evalbox .ev-top::before,.fx-page .evalbox .ev-top::after{display:none}
+.fx-in{transform:translateY(8px)}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
@@ -1707,9 +1718,7 @@ function fxDetail(v,id){const st=v.querySelector('.stack'),kp=v.querySelector('.
  if(!fresh||calm||!('IntersectionObserver' in window))return;
  fxIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const x=e.target;fxIO.unobserve(x);x.classList.add('fx-go');x.classList.remove('fx-in');setTimeout(()=>x.classList.remove('fx-go'),700)}),{threshold:.04});
  [...st.querySelectorAll('.panel')].forEach(x=>{x.classList.add('fx-in');fxIO.observe(x)});
- if(kp)kp.querySelectorAll('.v').forEach(el=>{const m=el.textContent.trim().match(/^([0-9٠-٩]+)([%٪]?)$/);if(!m)return;
-  const txt=el.textContent,to=+m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(!to)return;let t0=null;
-  const f=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/900);el.textContent=k<1?Math.round(to*(1-Math.pow(1-k,3)))+m[2]:txt;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+}
 const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const curWeek=()=>{const t=todayISO();return CAL().find(w=>w.start_date<=t&&t<=w.end_date)||null};
 const wkInfo=n=>CAL().find(w=>w.number===+n);
