@@ -339,6 +339,20 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .ev-pair{display:contents}
 .ev-pair>div,.ev-ind,.ev-why{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ev-ind b{font-size:1rem}.ev-why{font-size:1.05rem;line-height:2;padding:14px}}
+/* بطاقات «حول» و«البطاقة التعريفية» و«الجدول» و«الشواهد» بلون الخطة */
+.fx-page .panel.about,.fx-page .panel.c-facts,.fx-page .panel.c-time,.fx-page .panel.c-ev{--pd:color-mix(in srgb,var(--pc) 72%,#000);border-color:color-mix(in srgb,var(--pc) 38%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 9%,var(--surface)),var(--surface) 75%);box-shadow:0 14px 30px -22px var(--pc)}
+.fx-page .panel.about>h3,.fx-page .panel.c-facts>h3,.fx-page .panel.c-time>h3,.fx-page .panel.c-ev>h3{color:#fff;border:0;padding-block:17px;background:linear-gradient(130deg,color-mix(in srgb,var(--pc) 58%,#000),var(--pd) 55%,color-mix(in srgb,var(--pc) 92%,#000))}
+.fx-page .panel.about>h3 .ico,.fx-page .panel.c-facts>h3 .ico,.fx-page .panel.c-time>h3 .ico,.fx-page .panel.c-ev>h3 .ico{color:#fff;background:rgba(255,255,255,.2)}
+.fx-page .about .chain>div{--f:var(--pc)!important;background:var(--surface);border:1px solid color-mix(in srgb,var(--pc) 28%,var(--line));border-bottom:4px solid var(--pc)}
+.fx-page .about .chain b{color:var(--pc)}
+.fx-page .c-facts .fact{background:var(--surface);border-color:color-mix(in srgb,var(--pc) 24%,var(--line))}
+.fx-page .c-facts .fact i{background:color-mix(in srgb,var(--pc) 12%,var(--surface));box-shadow:none}
+.fx-page .c-facts .fact i .ico{color:var(--pc)}
+.fx-page .c-time .ruler span{background:color-mix(in srgb,var(--pc) 10%,var(--surface))}
+.fx-page .c-time .ruler span.on{background:var(--pd);color:#fff}
+.fx-page .c-ev .ev li{padding:10px 12px;margin-bottom:8px;border-radius:14px;background:var(--surface);border:1px solid color-mix(in srgb,var(--pc) 24%,var(--line));border-inline-start:4px solid var(--pc)}
+.fx-page .c-ev .ev li i{border-color:var(--pc)}
+.fx-page .hlike h3 .ico{color:var(--hf);background:color-mix(in srgb,var(--hf) 12%,var(--surface))}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
@@ -1806,7 +1820,7 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  return `<a href="#list" class="btn soft" style="margin-bottom:14px">${ic('arrow')} العودة للبرامج</a>
  <section class="panel head" style="--hf:var(--c${ci}f);--hb:var(--c${ci}b)"><div class="hero-art" style="${C(ci)}">${art(p)}</div><div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="p-plan">${ic('plan')}${esc(p.plan_name)}</span>${pill(stat(p))}<span class="tag">${esc(p.code)}</span>${p.priority?`<span class="tag">أولوية ${esc(p.priority)}</span>`:''}${p.record_type?`<span class="tag">${esc(p.record_type)}</span>`:''}</div><h1>${esc(p.name)}</h1><p class="muted" style="margin:0 0 10px">${esc(p.goal||'')}</p><div class="owner-card" data-owner="${esc(p.owner_name||'')}"></div><div class="meta big"><span>${ic('plan')}${esc(p.plan_name)}</span><span>${ic('cal')}${esc(when(p))}</span><span>${ic('pin')}${esc(p.location||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('user')}${esc(p.owner_name||'—')}</span></div></div></section>
  <div class="kp kp4">${[['نسبة التنفيذ',pct(epct(p)),0],['تحقق المستهدف',p.target_value!=null?'0%':'—',3],['عمليات التنفيذ',fmt(exs.length),1],['الصور المرفوعة',fmt(nimg),4]].map(([l,v,c])=>`<div class="k" style="${C(c)}"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
- <div class="stack">
+ <div class="stack" style="--pc:var(--c${ci%6}f)">
  <section class="panel about" style="--hf:var(--c${ci}f)"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${lead}</p>
   <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div></section>
  <section class="panel c-facts"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
