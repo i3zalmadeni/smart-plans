@@ -376,6 +376,11 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .fx-page .panel.about>h3 .ico,.fx-page .panel.c-facts>h3 .ico,.fx-page .panel.c-time>h3 .ico,.fx-page .panel.c-ev>h3 .ico{color:var(--pi);background:var(--surface)}
 .fx-page .about .chain>div{background:color-mix(in srgb,var(--pc) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--pc) 14%,var(--line))}
 .fx-page .about .chain b,.fx-page .c-facts .fact i .ico{color:var(--pi)}
+.fx-page .about .chain{grid-template-columns:1fr;grid-auto-rows:auto}
+.fx-page .about .chain>div:first-child{grid-column:1/-1;font-size:1.02rem}
+.fx-page .about .chain>div:not(:first-child){min-height:0}
+@media(min-width:760px){.fx-page .about .chain{grid-template-columns:repeat(3,minmax(0,1fr))}.fx-page .about .chain>div:not(:first-child){min-height:140px}}
+.fx-page .about .chain>div:first-child{min-height:0}
 .fx-page .c-facts .fact{background:color-mix(in srgb,var(--pc) 4%,var(--surface));border-color:color-mix(in srgb,var(--pc) 12%,var(--line))}
 .fx-page .c-facts .fact i{background:color-mix(in srgb,var(--pc) 9%,var(--surface))}
 .fx-page .c-time .ruler span.on{background:color-mix(in srgb,var(--pc) 72%,var(--surface));color:#fff}
