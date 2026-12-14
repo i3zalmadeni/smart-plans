@@ -281,11 +281,34 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 @media(max-width:480px){.kp.kp4 .k .l{font-size:.7rem}.kp.kp4 .k .v{font-size:1.35rem}}
 .panel.about{background:linear-gradient(160deg,color-mix(in srgb,var(--hf) 15%,var(--surface)),color-mix(in srgb,var(--hf) 5%,var(--surface)));border-color:color-mix(in srgb,var(--hf) 40%,var(--line));border-inline-start:6px solid var(--hf)}
 .panel.about .lead{color:var(--ink);margin-bottom:14px;white-space:pre-line}
-.panel.evalbox{border:2px solid var(--primary,var(--c1f))}
-.evalbox .ev2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.evalbox .ev2>div{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--c1f) 10%,var(--surface))}
-.evalbox .ev2 span,.evalbox .evi span{display:block;font-size:.82rem;color:var(--ink2)}
-.evalbox .evi{margin-bottom:10px}
+/* صندوق التقويم: تدرجات الأحمر */
+.panel.evalbox{--r:#c62839;--rd:#8e1426;padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--r) 35%,var(--line));box-shadow:0 14px 34px -18px rgba(198,40,57,.55)}
+.ev-top{position:relative;overflow:hidden;padding:18px;color:#fff;background:linear-gradient(130deg,#7c0f22,#c62839 55%,#f06457)}
+.ev-top::before,.ev-top::after{content:"";position:absolute;border-radius:50%;border:18px solid rgba(255,255,255,.09);width:120px;height:120px;inset-inline-end:-34px;top:-46px}
+.ev-top::after{width:70px;height:70px;border-width:11px;inset-inline-end:64px;top:auto;bottom:-46px}
+.panel.evalbox .ev-top h3{margin:0;color:#fff;position:relative}
+.ev-top small{display:block;margin-top:4px;opacity:.9;position:relative}
+.ev-path{list-style:none;margin:0;padding:18px 18px 6px;background:linear-gradient(180deg,color-mix(in srgb,#c62839 9%,var(--surface)),var(--surface))}
+.ev-path li{position:relative;display:flex;gap:12px;padding-bottom:14px}
+.ev-path li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:17px;top:36px;bottom:0;width:2px;background:linear-gradient(#c62839,#f5a69e)}
+.ev-path i{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(145deg,#f06457,#8e1426);box-shadow:0 0 0 5px color-mix(in srgb,#c62839 14%,transparent)}
+.ev-path div{flex:1;min-width:0;border-radius:14px;padding:9px 12px;background:var(--surface);border:1px solid color-mix(in srgb,#c62839 22%,var(--line))}
+.ev-path span{display:block;font-size:.78rem;color:color-mix(in srgb,#c62839 80%,var(--ink));font-weight:700}
+.ev-path b{display:block;line-height:1.8}
+.ev-why{margin:0 18px 18px;padding:12px 14px;border-radius:14px;line-height:1.9;background:color-mix(in srgb,#c62839 9%,var(--surface));border-inline-start:5px solid #c62839}
+.ev-why span{display:block;font-weight:800;color:color-mix(in srgb,#c62839 85%,var(--ink));font-size:.85rem}
+/* حركة وتنقل */
+.secnav{position:sticky;z-index:15;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 2px;margin:0 0 -4px;background:color-mix(in srgb,var(--bg,var(--surface)) 88%,transparent);backdrop-filter:blur(10px)}
+.secnav button{flex:0 0 auto;font:inherit;font-size:.84rem;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .25s,color .25s,transform .2s}
+.secnav button:active{transform:scale(.95)}
+.secnav button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.fx-in{opacity:0;transform:translateY(22px)}
+.fx-go{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.fx-page .chain>div{transition:transform .25s,box-shadow .25s}
+.fx-page .chain>div:hover,.fx-page .chain>div:active{transform:translateY(-4px);box-shadow:var(--shadow)}
+.fx-page .panel:not(.evalbox) h3 .ico{box-sizing:content-box;padding:6px;border-radius:10px;background:var(--soft)}
+@media(max-width:600px){.fx-page .facts2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fx-page .fact{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;row-gap:3px;align-content:start}.fx-page .fact i{grid-row:auto;width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.fx-in{opacity:1;transform:none}.fx-go,.fx-page .chain>div{transition:none}}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
@@ -1679,7 +1702,36 @@ const domOf=s=>Object.keys(SUBDOMS).find(d=>SUBDOMS[d].includes(s))||'';
 const SE_PRE={'التخطيط':'1-1-','قيادة العملية التعليمية':'1-2-','المجتمع المدرسي':'1-3-','التطوير المؤسسي':'1-4-','حقوق المتعلم وحمايته':'1-5-','بناء خبرات التعلم':'2-1-','تقويم التعلم':'2-2-','التحصيل التعليمي':'3-1-','التطور الشخصي والصحي والاجتماعي':'3-2-','المبنى المدرسي':'4-1-','الأمن والسلامة':'4-2-'};
 function sePanel(p){if(!SE_PRE[p.subdomain])return '';
  const ok=p.se_text&&String(p.se_code||'').startsWith(SE_PRE[p.subdomain]);
- return `<section class="panel evalbox"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3><div class="ev2"><div><span>المجال</span><b>${esc(domOf(p.subdomain))}</b></div><div><span>المعيار</span><b>${esc(p.subdomain)}</b></div></div>${ok?`<div class="evi"><span>مؤشر التقويم <bdi dir="ltr">${esc(p.se_code)}</bdi></span><b style="font-weight:600">${esc(p.se_text)}</b></div>${p.se_reason?`<p class="lead" style="margin:0"><b>مبرر الربط:</b> ${esc(p.se_reason)}</p>`:''}`:''}</section>`}
+ const step=(n,k,v)=>`<li><i>${n}</i><div><span>${k}</span><b>${v}</b></div></li>`;
+ return `<section class="panel evalbox"><div class="ev-top"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3><small>من المجال إلى المؤشر</small></div><ol class="ev-path">${step(1,'المجال',esc(domOf(p.subdomain)))}${step(2,'المعيار',esc(p.subdomain))}${ok?step(3,`المؤشر <bdi dir="ltr">${esc(p.se_code)}</bdi>`,esc(p.se_text)):''}</ol>${ok&&p.se_reason?`<p class="ev-why"><span>مبرر الربط</span>${esc(p.se_reason)}</p>`:''}</section>`}
+// حركة صفحة البرنامج: ظهور الأقسام، عدّ المؤشرات، وشريط تنقل بين الأقسام
+let fxLast=null,fxIO=null,fxSpy=null;
+function fxDetail(v,id){const st=v.querySelector('.stack'),kp=v.querySelector('.kp4');if(!st)return;
+ v.querySelectorAll('.stack,.kp4').forEach(x=>x.classList.add('fx-page'));
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fresh=fxLast!==id;fxLast=id;
+ if(fxIO)fxIO.disconnect();
+ const secs=[...st.querySelectorAll('.panel')].filter(x=>x.querySelector('h3'));
+ const names=[['حول البرنامج','حول'],['البطاقة','البطاقة'],['بالتقويم','التقويم'],['الجدول','الجدول'],['الشواهد المطلوبة','الشواهد'],['التقارير','التقارير'],['صور','الصور']];
+ const nav=document.createElement('nav');nav.className='secnav';nav.setAttribute('aria-label','أقسام الصفحة');
+ const hdr=document.getElementById('hdr');nav.style.top=(hdr?hdr.offsetHeight:0)+'px';
+ const map=new Map();
+ secs.forEach(s=>{const t=s.querySelector('h3').textContent,n=names.find(x=>t.includes(x[0]));if(!n)return;
+  const b=document.createElement('button');b.type='button';b.textContent=n[1];
+  b.onclick=()=>window.scrollTo({top:s.getBoundingClientRect().top+scrollY-(hdr?hdr.offsetHeight:0)-nav.offsetHeight-8,behavior:calm?'auto':'smooth'});
+  nav.appendChild(b);map.set(s,b)});
+ st.parentNode.insertBefore(nav,st);
+ if(fxSpy)removeEventListener('scroll',fxSpy);
+ fxSpy=()=>{if(!nav.isConnected){removeEventListener('scroll',fxSpy);return}
+  const line=nav.getBoundingClientRect().bottom+60;let cur=null;map.forEach((b,s)=>{if(s.getBoundingClientRect().top<=line)cur=b});
+  map.forEach(b=>b.classList.toggle('on',b===cur));
+  if(cur&&nav.dataset.c!==cur.textContent){nav.dataset.c=cur.textContent;const a=cur.getBoundingClientRect(),r=nav.getBoundingClientRect();nav.scrollBy({left:a.left+a.width/2-r.left-r.width/2,behavior:calm?'auto':'smooth'})}};
+ addEventListener('scroll',fxSpy,{passive:true});fxSpy();
+ if(!fresh||calm||!('IntersectionObserver' in window))return;
+ fxIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const x=e.target;fxIO.unobserve(x);x.classList.add('fx-go');x.classList.remove('fx-in');setTimeout(()=>x.classList.remove('fx-go'),700)}),{threshold:.04});
+ [...st.querySelectorAll('.panel')].forEach(x=>{x.classList.add('fx-in');fxIO.observe(x)});
+ if(kp)kp.querySelectorAll('.v').forEach(el=>{const m=el.textContent.trim().match(/^([0-9٠-٩]+)([%٪]?)$/);if(!m)return;
+  const txt=el.textContent,to=+m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(!to)return;let t0=null;
+  const f=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/900);el.textContent=k<1?Math.round(to*(1-Math.pow(1-k,3)))+m[2]:txt;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const curWeek=()=>{const t=todayISO();return CAL().find(w=>w.start_date<=t&&t<=w.end_date)||null};
 const wkInfo=n=>CAL().find(w=>w.number===+n);
@@ -1762,10 +1814,10 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  <div class="stack">
  <section class="panel about" style="--hf:var(--c${ci}f)"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${p.desc?esc(p.desc):lead}</p>
   <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div></section>
- ${sePanel(p)}
  <section class="panel"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
   ${p.links&&p.links.length?`<h4 style="margin:16px 0 8px">الارتباط بالخطط</h4><div class="tags">${p.links.map(l=>`<span class="tag">${esc(l.plan)} • ${esc(l.rel||'')}</span>`).join('')}</div>`:''}
   ${p.verification_notes?`<p class="note">ملاحظة التحقق من المصدر: ${esc(p.verification_notes)}</p>`:''}${p.review_notes?`<p class="note" style="background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)">ملاحظة المراجعة: ${esc(p.review_notes)}</p>`:''}</section>
+ ${sePanel(p)}
  <div class="two" style="margin:0">
   <section class="panel"><h3>${ic('cal')} الجدول الزمني</h3>${p.weeks.length?(()=>{const t2=p.term===2||p.weeks[0]>=20;const ws=CAL().filter(w=>w.term===(t2?2:1));const cw=curWeek();const list=ws.length?ws.map(w=>w.number):Array.from({length:19},(_,i)=>i+1);return `<div class="ruler" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" aria-label="الأسابيع الدراسية">${list.map(n=>{const wi=wkInfo(n);return `<span class="${p.weeks.includes(n)?'on':''}${cw&&cw.number===n?' cur':''}" title="${wi?esc(wi.start_date+' – '+wi.end_date):''}">${n}</span>`}).join('')}</div><p class="small muted" style="margin:6px 0 0">الأسابيع المظللة أسابيع التنفيذ في ${t2?'الفصل الدراسي الثاني':'الفصل الدراسي الأول'}${cw?` • المؤطَّر هو الأسبوع الحالي (${cw.number})`:''}.</p>`})():`<p class="small">لم يرد البرنامج بأسابيع دراسية محددة.</p>`}${p.planned_range?`<p style="margin:10px 0 0"><b>التاريخ المخطط:</b> ${esc(p.planned_range)}</p>`:''}${p.planned_text?`<p style="margin:6px 0 0"><b>الموعد كما ورد في الخطة:</b> ${esc(p.planned_text)}</p>`:''}${p.period?`<p class="small muted" style="margin:4px 0 0">مدى البرنامج: ${esc(p.period)}</p>`:''}</section>
   <section class="panel"><h3>${ic('rep')} الشواهد المطلوبة</h3>${ev.length?`<ul class="ev">${ev.map(e=>`<li><i></i><span>${esc(e)}</span></li>`).join('')}</ul><p class="small muted" style="margin:10px 0 0">تُرفع صور التنفيذ من «سجل التنفيذ والتقارير» أدناه.</p>`:'<p class="small">لم تُحدد شواهد في الملف.</p>'}</section>
@@ -2603,7 +2655,7 @@ function route(keep){syncEX();const na=document.getElementById('cp');if(na)na.hi
  // صفحات لوحة التحكم تتولاها coordinator.js وexecutor.js بعد تحميلهما؛ هذا المسار الأول يسبقهما عند فتح الرابط مباشرة، فلا نعرض الصفحة الرئيسية مؤقتًا
  if(/^(admin|admin-alerts|admin-plans|admin-people|admin-trash|admin-portal|me|me-docs|notifications|dashboard|coord-plan)$/.test(h)){document.body.classList.add('cp-on');v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
  document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.n===h||(h==='home'&&a.dataset.n==='home')||(a.dataset.n==='week'&&/^(week|month|timeline)/.test(h));a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(h.startsWith('p-')){v.innerHTML=detail(h.slice(2));const pp=P.find(x=>x.id==h.slice(2));if(pp)bindDetail(pp)}else if(h==='stats'){v.innerHTML=stats();bindStats()}else if(h==='about'){v.innerHTML=aboutPage();bindAbout()}else if(h==='reports'){v.innerHTML=reportsPage();bindReports()}else if(h.startsWith('news-')){v.innerHTML=newsPage(h.slice(5));bindNews()}else if(h.startsWith('report-')){v.innerHTML=reportPage(h.slice(7));bindReport(h.slice(7))}else if(h==='week-next'){const cw=curWeek(),a=CAL(),nw=cw?a[a.findIndex(w=>w.number===cw.number)+1]:a.find(w=>w.start_date>todayISO());v.innerHTML=weekPage(nw?nw.number:null)}else if(h==='week'||/^week-\d+$/.test(h)){v.innerHTML=weekPage(h==='week'?null:+h.slice(5))}else if(h==='month'||/^month-\d{4}-\d{2}$/.test(h)){v.innerHTML=monthPage(h==='month'?null:h.slice(6))}else if(h==='timeline'){v.innerHTML=timeline();document.getElementById('towner').onchange=e=>{TL_OWNER=e.target.value;route(true)}}else{v.innerHTML=home(h==='list');bindHome()}
+ if(h.startsWith('p-')){v.innerHTML=detail(h.slice(2));const pp=P.find(x=>x.id==h.slice(2));if(pp){bindDetail(pp);fxDetail(v,pp.id)}}else if(h==='stats'){v.innerHTML=stats();bindStats()}else if(h==='about'){v.innerHTML=aboutPage();bindAbout()}else if(h==='reports'){v.innerHTML=reportsPage();bindReports()}else if(h.startsWith('news-')){v.innerHTML=newsPage(h.slice(5));bindNews()}else if(h.startsWith('report-')){v.innerHTML=reportPage(h.slice(7));bindReport(h.slice(7))}else if(h==='week-next'){const cw=curWeek(),a=CAL(),nw=cw?a[a.findIndex(w=>w.number===cw.number)+1]:a.find(w=>w.start_date>todayISO());v.innerHTML=weekPage(nw?nw.number:null)}else if(h==='week'||/^week-\d+$/.test(h)){v.innerHTML=weekPage(h==='week'?null:+h.slice(5))}else if(h==='month'||/^month-\d{4}-\d{2}$/.test(h)){v.innerHTML=monthPage(h==='month'?null:h.slice(6))}else if(h==='timeline'){v.innerHTML=timeline();document.getElementById('towner').onchange=e=>{TL_OWNER=e.target.value;route(true)}}else{v.innerHTML=home(h==='list');bindHome()}
  hxBind();if(keep===true)window.scrollTo(0,sy);else if(h!=='home'||!location.hash)window.scrollTo(0,0)}
 document.getElementById('cp').onclick=()=>unplannedForm();
 addEventListener('hashchange',()=>route());route();initRuntime();
