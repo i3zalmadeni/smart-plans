@@ -8,7 +8,7 @@
  */
 (function () {
   'use strict';
-  var MODELS = { 7: 'plan', 8: 'all' };
+  var MODELS = { 7: 'plan', 8: 'all', 11: 'domain' };
   var esc = function (v) { return v == null ? '' : String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var has = function (v) { return v != null && String(v).trim() !== ''; };
   var clip = function (s, n) { s = String(s == null ? '' : s).trim().replace(/[ \t]+/g, ' '); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; };
@@ -125,14 +125,14 @@
       var body = rows.map(function (it, i) {
         var last = it.ex[it.ex.length - 1];
         return '<tr><td class="ac-n">' + (k * ROWS + i + 1) + '</td><td class="ac-pn">' + esc(it.p.name) + '</td><td>' +
-          '<span class="ac-av sm">' + avatar(it.owner, 36) + '</span>' + esc(it.owner) + '</td><td class="ac-dm">' + esc(it.p.domain || '—') + '</td><td class="ac-dt">' + (last && last.date ? dmyFull(last.date) : esc(it.p.planned_range || '—')) + '</td><td>' + tag(it) + '</td></tr>';
+          '<span class="ac-av sm">' + avatar(it.owner, 36) + '</span>' + esc(it.owner) + '</td><td class="ac-dm">' + esc(o.dom ? it.plan : it.p.domain || '—') + '</td><td class="ac-dt">' + (last && last.date ? dmyFull(last.date) : esc(it.p.planned_range || '—')) + '</td><td>' + tag(it) + '</td></tr>';
       }).join('');
       out.push({
         kind: 'index', plan: o.pl.name,
-        html: head('فهرس برامج الخطة') + '<div class="ac-body" style="--pc:' + o.col + '"><div class="ac-ph"><div><small>الخطة</small><h2>' + esc(o.pl.name) + '</h2></div>' +
+        html: head(o.dom ? 'فهرس برامج المجال' : 'فهرس برامج الخطة') + '<div class="ac-body" style="--pc:' + o.col + '"><div class="ac-ph"><div><small>' + (o.dom ? 'المجال' : 'الخطة') + '</small><h2>' + esc(o.pl.name) + '</h2></div>' +
           '<div class="ac-ps">' + ring(o.pct) + '<div class="ac-pt">' + tile(o.total, 'برنامجًا') + tile(o.doneN, 'منفذة', 'ok') + tile(o.total - o.doneN, 'غير منفذة', 'wr') + '</div></div></div>' +
-          '<table class="ac-t"><colgroup><col class="a"><col><col class="c"><col class="c"><col class="d"><col class="d"></colgroup><thead><tr><th>#</th><th>البرنامج</th><th>المنفذ</th><th>المجال</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>' +
-          (body || '<tr><td colspan="6" class="ac-em">لا توجد برامج منفذة بعد. ألغِ خيار «المنفذة فقط» لعرض كل برامج الخطة.</td></tr>') + '</tbody></table>' +
+          '<table class="ac-t"><colgroup><col class="a"><col><col class="c"><col class="c"><col class="d"><col class="d"></colgroup><thead><tr><th>#</th><th>البرنامج</th><th>المنفذ</th><th>' + (o.dom ? 'الخطة' : 'المجال') + '</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>' +
+          (body || '<tr><td colspan="6" class="ac-em">لا توجد برامج منفذة بعد. ألغِ خيار «المنفذة فقط» لعرض كل البرامج.</td></tr>') + '</tbody></table>' +
           (n > 1 ? '<p class="ac-note">الفهرس ' + (k + 1) + ' من ' + n + '</p>' : '') + '</div>'
       });
     }
@@ -195,7 +195,7 @@
   }
 
   /* ---------- ملخص الخطة الشاملة ---------- */
-  function summaryPages(d, termName) {
+  function summaryPages(d, termName, byDom) {
     var tot = 0, dn = 0, ex = {};
     d.plans.forEach(function (o) { tot += o.total; dn += o.doneN; o.all.forEach(function (it) { var k = it.owner; ex[k] = ex[k] || { n: k, t: 0, d: 0 }; ex[k].t++; if (it.done) ex[k].d++; }); });
     var pct = tot ? Math.round(dn / tot * 100) : 0;
@@ -207,8 +207,8 @@
     var out = [{
       kind: 'sum', plan: '',
       html: head('الملخص التنفيذي') + '<div class="ac-body"><div class="ac-sect"><h2>ملخص الإنجاز — ' + esc(termName) + '</h2></div>' +
-        '<div class="ac-sumtop"><div class="ac-ps big">' + ring(pct) + '<div class="ac-pt">' + tile(d.plans.length, 'خطط') + tile(tot, 'برنامجًا') + tile(dn, 'منفذة', 'ok') + tile(tot - dn, 'غير منفذة', 'wr') + '</div></div></div>' +
-        '<table class="ac-t"><colgroup><col class="a"><col><col class="d"><col class="d"><col class="f"></colgroup><thead><tr><th>#</th><th>الخطة</th><th>البرامج</th><th>المنفذة</th><th>نسبة الإنجاز</th></tr></thead><tbody>' + plRows + '</tbody></table>' +
+        '<div class="ac-sumtop"><div class="ac-ps big">' + ring(pct) + '<div class="ac-pt">' + tile(d.plans.length, byDom ? 'مجالات' : 'خطط') + tile(tot, 'برنامجًا') + tile(dn, 'منفذة', 'ok') + tile(tot - dn, 'غير منفذة', 'wr') + '</div></div></div>' +
+        '<table class="ac-t"><colgroup><col class="a"><col><col class="d"><col class="d"><col class="f"></colgroup><thead><tr><th>#</th><th>' + (byDom ? 'المجال' : 'الخطة') + '</th><th>البرامج</th><th>المنفذة</th><th>نسبة الإنجاز</th></tr></thead><tbody>' + plRows + '</tbody></table>' +
         '<p class="ac-note">تُحتسب البرامج المنفذة من التقارير المعتمدة فقط؛ ولا تدخل التقارير المرسلة التي لم تعتمد بعد.</p></div>'
     }];
     var ER = 16, tb = function (arr, base) {
@@ -227,16 +227,51 @@
     return { pages: out, tot: tot, dn: dn, pct: pct };
   }
 
+  /* ---------- تجميع برامج الخطط المختارة حسب المجال ---------- */
+  var DOM_COLS = ['#1f7a6c', '#2b6fa8', '#8a5a9e', '#b36b05', '#a8434f', '#4d7c2f', '#0f7c8c', '#5b6b9a'];
+  function byDomain(d, onlyDone, only) {
+    var map = {};
+    d.plans.forEach(function (o) {
+      o.all.forEach(function (it) {
+        var k = String(it.p.domain || '').trim() || 'بلا مجال';
+        it.plan = o.pl.name; it.po = o;
+        (map[k] = map[k] || []).push(it);
+      });
+    });
+    var keys = Object.keys(map).sort(function (a, b) { return map[b].length - map[a].length || a.localeCompare(b); });
+    if (only) keys = keys.filter(function (k) { return k === only; });
+    return keys.map(function (k, i) {
+      var all = map[k], doneN = all.filter(function (x) { return x.done; }).length;
+      var list = onlyDone ? all.filter(function (x) { return x.done; }) : all.slice();
+      list.sort(function (a, b) { return String(a.p.planned_date || '9999').localeCompare(String(b.p.planned_date || '9999')) || String(a.p.code || '').localeCompare(String(b.p.code || '')); });
+      return { dom: true, pl: { name: k }, all: all, list: list, total: all.length, doneN: doneN, pct: Math.round(doneN / all.length * 100), col: DOM_COLS[i % DOM_COLS.length] };
+    });
+  }
+
   /* ---------- نقطة الدخول: يبني صفحات النموذج 7 (خطة/خطط مختارة) أو 8 (الشاملة) ---------- */
-  function html(model, term, planIds, onlyDone) {
+  function html(model, term, planIds, onlyDone, domain) {
     var mode = MODELS[model];
     if (!mode) return '';
-    var d = collect(term, mode === 'plan' ? planIds : null, onlyDone);
+    var d = collect(term, mode === 'all' ? null : planIds, onlyDone);
     var termName = TERM_NAMES[term] || '';
     if (d.sc.kind === 'none') return '<div class="sr-empty">هذا التقرير متاح بعد تسجيل الدخول لمن لديه صلاحية على الخطط أو برامج مسندة إليه.</div>';
     if (!d.plans.length) return '<div class="sr-empty">لا توجد خطط أو برامج مطابقة لصلاحياتك واختيارك في ' + esc(termName) + '.</div>';
     var pages = [], cover;
-    if (mode === 'all') {
+    if (mode === 'domain') {
+      var groups = byDomain(d, onlyDone, domain);
+      if (!groups.length) return '<div class="sr-empty">لا توجد برامج مطابقة لاختيارك في ' + esc(termName) + '.</div>';
+      var dt = 0, dd = 0;
+      groups.forEach(function (o) { dt += o.total; dd += o.doneN; });
+      pages.push({ kind: 'cover', html: coverPage({ kicker: 'تقرير إنجاز الخطة حسب المجال', title: domain || 'الإنجاز حسب المجال', sub: termName + ' · العام الدراسي 1448هـ', col: domain ? groups[0].col : '#1f7a6c', total: dt, doneN: dd, pct: dt ? Math.round(dd / dt * 100) : 0, who: d.sc.kind === 'full' ? '' : '<span>نطاق التقرير: ' + esc(d.sc.label) + '</span>' }) });
+      if (!domain) summaryPages({ plans: groups }, termName, true).pages.forEach(function (x) { pages.push(x); });
+      groups.forEach(function (o) {
+        /* في «كل المجالات» يكفي الملخص للمجال الذي لا برامج منفذة فيه */
+        if (!o.list.length && !domain) return;
+        indexPages(o).forEach(function (x) { pages.push(x); });
+        /* صفحة البرنامج تحمل خطته ومنسقها لا اسم المجال */
+        o.list.forEach(function (it) { pages.push(programPage(it, it.po)); });
+      });
+    } else if (mode === 'all') {
       var sm = summaryPages(d, termName), who = d.sc.kind === 'full' ? '' : '<span>نطاق التقرير: ' + esc(d.sc.label) + '</span>';
       pages.push({ kind: 'cover', html: coverPage({ kicker: 'تقرير إنجاز الخطة الشاملة', title: 'تقرير إنجاز الخطة الشاملة', sub: termName + ' · العام الدراسي 1448هـ', col: '#1f7a6c', total: sm.tot, doneN: sm.dn, pct: sm.pct, who: who }) });
       sm.pages.forEach(function (x) { pages.push(x); });
