@@ -266,6 +266,19 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .ptabs a{padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);text-decoration:none;font-weight:500}
 .ptabs a.on{background:var(--grad);color:#fff;border-color:transparent}
 @media (prefers-reduced-motion:reduce){.card,.tl-card{transition:none}}
+
+/* صفحة البرنامج: المؤشرات بعرض كامل، وتمييز «حول البرنامج» و«الارتباط بالتقويم» */
+.kp.kp4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kp.kp4 .k{width:auto;min-width:0;text-align:center;padding:12px 6px}
+.kp.kp4 .k .l{line-height:1.5}
+@media(max-width:480px){.kp.kp4 .k .l{font-size:.7rem}.kp.kp4 .k .v{font-size:1.35rem}}
+.panel.about{background:linear-gradient(160deg,color-mix(in srgb,var(--hf) 15%,var(--surface)),color-mix(in srgb,var(--hf) 5%,var(--surface)));border-color:color-mix(in srgb,var(--hf) 40%,var(--line));border-inline-start:6px solid var(--hf)}
+.panel.about .lead{color:var(--ink);margin-bottom:14px;white-space:pre-line}
+.panel.evalbox{border:2px solid var(--primary,var(--c1f))}
+.evalbox .ev2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.evalbox .ev2>div{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--c1f) 10%,var(--surface))}
+.evalbox .ev2 span,.evalbox .evi span{display:block;font-size:.82rem;color:var(--ink2)}
+.evalbox .evi{margin-bottom:10px}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
@@ -1640,9 +1653,9 @@ const SUBDOMS={'الإدارة المدرسية':['التخطيط','قيادة �
 const domOf=s=>Object.keys(SUBDOMS).find(d=>SUBDOMS[d].includes(s))||'';
 // ارتباط البرنامج بمؤشر التقويم المدرسي (الرمز يبدأ برقم المجال الفرعي)
 const SE_PRE={'التخطيط':'1-1-','قيادة العملية التعليمية':'1-2-','المجتمع المدرسي':'1-3-','التطوير المؤسسي':'1-4-','حقوق المتعلم وحمايته':'1-5-','بناء خبرات التعلم':'2-1-','تقويم التعلم':'2-2-','التحصيل التعليمي':'3-1-','التطور الشخصي والصحي والاجتماعي':'3-2-','المبنى المدرسي':'4-1-','الأمن والسلامة':'4-2-'};
-function sePanel(p){if(!p.se_text||!SE_PRE[p.subdomain]||!String(p.se_code||'').startsWith(SE_PRE[p.subdomain]))return '';
- const row=(k,v)=>`<div style="margin-bottom:10px"><div class="muted" style="font-size:.85em">${k}</div><b style="font-weight:600">${v}</b></div>`;
- return `<section class="panel"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3>${row('المجال',esc(domOf(p.subdomain)))}${row('المجال الفرعي',esc(p.subdomain))}${row(`مؤشر التقويم <bdi dir="ltr">${esc(p.se_code)}</bdi>`,esc(p.se_text))}${p.se_reason?`<p class="lead" style="margin:0"><b>مبرر الربط:</b> ${esc(p.se_reason)}</p>`:''}</section>`}
+function sePanel(p){if(!SE_PRE[p.subdomain])return '';
+ const ok=p.se_text&&String(p.se_code||'').startsWith(SE_PRE[p.subdomain]);
+ return `<section class="panel evalbox"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3><div class="ev2"><div><span>المجال</span><b>${esc(domOf(p.subdomain))}</b></div><div><span>المعيار</span><b>${esc(p.subdomain)}</b></div></div>${ok?`<div class="evi"><span>مؤشر التقويم <bdi dir="ltr">${esc(p.se_code)}</bdi></span><b style="font-weight:600">${esc(p.se_text)}</b></div>${p.se_reason?`<p class="lead" style="margin:0"><b>مبرر الربط:</b> ${esc(p.se_reason)}</p>`:''}`:''}</section>`}
 const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const curWeek=()=>{const t=todayISO();return CAL().find(w=>w.start_date<=t&&t<=w.end_date)||null};
 const wkInfo=n=>CAL().find(w=>w.number===+n);
@@ -1717,19 +1730,17 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  const ev=(p.required_evidence||'').split(/[؛;]/).map(s=>s.trim()).filter(Boolean);
  const exs=exFor(p.id), nimg=exs.reduce((s,e)=>s+(e.images||[]).length,0), started=exs.length>0||p.status==='قيد التنفيذ', fin=exs.length>0;
  const pdca=[['خطّط','ok','مكتمل',`مدرج في ${esc(p.plan_name)}${p.period?` • ${esc(p.period)}`:''}`],['نفّذ',fin?'ok':started?'now':'wait',fin?'مكتمل':started?'جارٍ':'لم يبدأ',fin?`آخر تنفيذ: ${esc(exs[exs.length-1].date)} • ${exs.length} مرة`:p.planned_text?`الموعد: ${esc(p.planned_text)}`:'لم يُحدد الموعد'],['تحقّق',fin?'now':'wait',fin?'جارٍ':'بانتظار التنفيذ',`قياس: ${esc(p.indicator||'المؤشر')}`],['حسّن','wait','لاحقًا','قرار تحسين بناءً على النتائج والشواهد']];
- const rows=[['رمز البرنامج',p.code],['نوع السجل',p.record_type],['الخطة',p.plan_name],['المجال',p.domain],['المجال الفرعي',p.subdomain],['الفئة المستفيدة',p.beneficiary],['التصنيف الفرعي',p.sub_beneficiary],['المنفذ/المسؤول',p.owner_name],['مكان التنفيذ',p.location],['المساندون/الشركاء',p.supporters],['وجود مساندين/شركاء',p.supporters_status],['الفصل الدراسي',p.term_text],['التاريخ المخطط',p.planned_range],['وحدة الجدولة',p.schedule_unit],['مدى البرنامج',p.period],['الأولوية',p.priority],['خط الأساس',p.baseline],['المستهدف الكمي',p.target_value!=null?p.target_value+' '+(p.target_unit||''):null],['المتطلبات',p.requirements||p.budget],['الميزانية التقديرية',p.budget_amount!=null?fmt(p.budget_amount)+' ريال':null],['حالة الميزانية',p.budget_status],['حالة المصدر',p.source_status]];
+ const rows=[['تفصيل المستفيدين',p.sub_beneficiary],['المساندون/الشركاء',p.supporters],['خط الأساس',p.baseline],['المستهدف الكمي',p.target_value!=null?p.target_value+' '+(p.target_unit||''):null],['المتطلبات',p.requirements||p.budget],['الميزانية التقديرية',p.budget_amount!=null?fmt(p.budget_amount)+' ريال':null],['حالة الميزانية',p.budget_status]].filter(x=>!/غير محدد/.test(String(x[1]??''))&&!(x[0]==='تفصيل المستفيدين'&&p.beneficiary&&String(x[1]??'').startsWith(p.beneficiary)));
  const related=P.filter(x=>x.id!==p.id&&(x.domain&&x.domain===p.domain||x.goal===p.goal||x.plan_id===p.plan_id)).sort((a,b)=>(b.goal===p.goal)-(a.goal===p.goal)||(b.domain===p.domain)-(a.domain===p.domain)).slice(0,4);
  return `<a href="#list" class="btn soft" style="margin-bottom:14px">${ic('arrow')} العودة للبرامج</a>
  <section class="panel head" style="--hf:var(--c${ci}f);--hb:var(--c${ci}b)"><div class="hero-art" style="${C(ci)}">${art(p)}</div><div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="p-plan">${ic('plan')}${esc(p.plan_name)}</span>${pill(stat(p))}<span class="tag">${esc(p.code)}</span>${p.priority?`<span class="tag">أولوية ${esc(p.priority)}</span>`:''}${p.record_type?`<span class="tag">${esc(p.record_type)}</span>`:''}</div><h1>${esc(p.name)}</h1><p class="muted" style="margin:0 0 10px">${esc(p.goal||'')}</p><div class="owner-card" data-owner="${esc(p.owner_name||'')}"></div><div class="meta big"><span>${ic('plan')}${esc(p.plan_name)}</span><span>${ic('cal')}${esc(when(p))}</span><span>${ic('pin')}${esc(p.location||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('user')}${esc(p.owner_name||'—')}</span></div></div></section>
- <div class="kp">${[['نسبة التنفيذ',pct(epct(p)),0],['تحقق المستهدف',p.target_value!=null?'0%':'—',3],['عمليات التنفيذ',fmt(exs.length),1],['الصور المرفوعة',fmt(nimg),4]].map(([l,v,c])=>`<div class="k" style="${C(c)}"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+ <div class="kp kp4">${[['نسبة التنفيذ',pct(epct(p)),0],['تحقق المستهدف',p.target_value!=null?'0%':'—',3],['عمليات التنفيذ',fmt(exs.length),1],['الصور المرفوعة',fmt(nimg),4]].map(([l,v,c])=>`<div class="k" style="${C(c)}"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
  <div class="stack">
+ <section class="panel about" style="--hf:var(--c${ci}f)"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${lead}</p>
+  <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div></section>
  ${sePanel(p)}
- <section class="panel"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${lead}</p>
-  <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div>
-  ${p.standard_goal&&p.standard_goal!==p.goal?`<p class="small muted" style="margin:12px 0 0"><b>المعيار المرتبط في التقويم:</b> ${esc(p.standard_goal)}</p>`:''}</section>
- <section class="panel"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
-  ${p.links&&p.links.length?`<h4 style="margin:16px 0 8px">الارتباط بالخطط</h4><div class="tags">${p.links.map(l=>`<span class="tag">${esc(l.plan)} • ${esc(l.rel||'')}</span>`).join('')}</div>`:''}
-  ${p.verification_notes?`<p class="note">ملاحظة التحقق من المصدر: ${esc(p.verification_notes)}</p>`:''}${p.review_notes?`<p class="note" style="background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)">ملاحظة المراجعة: ${esc(p.review_notes)}</p>`:''}</section>
+ ${(rows.some(x=>x[1]!=null&&x[1]!=='')||(p.links&&p.links.length))?`<section class="panel"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
+  ${p.links&&p.links.length?`<h4 style="margin:16px 0 8px">الارتباط بالخطط</h4><div class="tags">${p.links.map(l=>`<span class="tag">${esc(l.plan)} • ${esc(l.rel||'')}</span>`).join('')}</div>`:''}</section>`:''}
  <div class="two" style="margin:0">
   <section class="panel"><h3>${ic('cal')} الجدول الزمني</h3>${p.weeks.length?(()=>{const t2=p.term===2||p.weeks[0]>=20;const ws=CAL().filter(w=>w.term===(t2?2:1));const cw=curWeek();const list=ws.length?ws.map(w=>w.number):Array.from({length:19},(_,i)=>i+1);return `<div class="ruler" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" aria-label="الأسابيع الدراسية">${list.map(n=>{const wi=wkInfo(n);return `<span class="${p.weeks.includes(n)?'on':''}${cw&&cw.number===n?' cur':''}" title="${wi?esc(wi.start_date+' – '+wi.end_date):''}">${n}</span>`}).join('')}</div><p class="small muted" style="margin:6px 0 0">الأسابيع المظللة أسابيع التنفيذ في ${t2?'الفصل الدراسي الثاني':'الفصل الدراسي الأول'}${cw?` • المؤطَّر هو الأسبوع الحالي (${cw.number})`:''}.</p>`})():`<p class="small">لم يرد البرنامج بأسابيع دراسية محددة.</p>`}${p.planned_range?`<p style="margin:10px 0 0"><b>التاريخ المخطط:</b> ${esc(p.planned_range)}</p>`:''}${p.planned_text?`<p style="margin:6px 0 0"><b>الموعد كما ورد في الخطة:</b> ${esc(p.planned_text)}</p>`:''}${p.period?`<p class="small muted" style="margin:4px 0 0">مدى البرنامج: ${esc(p.period)}</p>`:''}</section>
   <section class="panel"><h3>${ic('rep')} الشواهد المطلوبة</h3>${ev.length?`<ul class="ev">${ev.map(e=>`<li><i></i><span>${esc(e)}</span></li>`).join('')}</ul><p class="small muted" style="margin:10px 0 0">تُرفع صور التنفيذ من «سجل التنفيذ والتقارير» أدناه.</p>`:'<p class="small">لم تُحدد شواهد في الملف.</p>'}</section>
