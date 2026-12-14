@@ -1662,6 +1662,11 @@ const CAL=()=>DATA.weeks||[], LOOK=()=>DATA.lookups||{};
 // مجالات التقويم المدرسي ومعاييرها (المجال الفرعي) كما في نظام التقويم الذاتي
 const SUBDOMS={'الإدارة المدرسية':['التخطيط','قيادة العملية التعليمية','المجتمع المدرسي','التطوير المؤسسي','حقوق المتعلم وحمايته'],'التعليم والتعلم':['بناء خبرات التعلم','تقويم التعلم'],'نواتج التعلم':['التحصيل التعليمي','التطور الشخصي والصحي والاجتماعي'],'البيئة المدرسية':['المبنى المدرسي','الأمن والسلامة']};
 const domOf=s=>Object.keys(SUBDOMS).find(d=>SUBDOMS[d].includes(s))||'';
+// ارتباط البرنامج بمؤشر التقويم المدرسي (الرمز يبدأ برقم المجال الفرعي)
+const SE_PRE={'التخطيط':'1-1-','قيادة العملية التعليمية':'1-2-','المجتمع المدرسي':'1-3-','التطوير المؤسسي':'1-4-','حقوق المتعلم وحمايته':'1-5-','بناء خبرات التعلم':'2-1-','تقويم التعلم':'2-2-','التحصيل التعليمي':'3-1-','التطور الشخصي والصحي والاجتماعي':'3-2-','المبنى المدرسي':'4-1-','الأمن والسلامة':'4-2-'};
+function sePanel(p){if(!p.se_text||!SE_PRE[p.subdomain]||!String(p.se_code||'').startsWith(SE_PRE[p.subdomain]))return '';
+ const row=(k,v)=>`<div style="margin-bottom:10px"><div class="muted" style="font-size:.85em">${k}</div><b style="font-weight:600">${v}</b></div>`;
+ return `<section class="panel"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3>${row('المجال',esc(domOf(p.subdomain)))}${row('المجال الفرعي',esc(p.subdomain))}${row(`مؤشر التقويم <bdi dir="ltr">${esc(p.se_code)}</bdi>`,esc(p.se_text))}${p.se_reason?`<p class="lead" style="margin:0"><b>مبرر الربط:</b> ${esc(p.se_reason)}</p>`:''}</section>`}
 const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const curWeek=()=>{const t=todayISO();return CAL().find(w=>w.start_date<=t&&t<=w.end_date)||null};
 const wkInfo=n=>CAL().find(w=>w.number===+n);
@@ -1742,6 +1747,7 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  <section class="panel head" style="--hf:var(--c${ci}f);--hb:var(--c${ci}b)"><div class="hero-art" style="${C(ci)}">${art(p)}</div><div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="p-plan">${ic('plan')}${esc(p.plan_name)}</span>${pill(stat(p))}<span class="tag">${esc(p.code)}</span>${p.priority?`<span class="tag">أولوية ${esc(p.priority)}</span>`:''}${p.record_type?`<span class="tag">${esc(p.record_type)}</span>`:''}</div><h1>${esc(p.name)}</h1><p class="muted" style="margin:0 0 10px">${esc(p.goal||'')}</p><div class="owner-card" data-owner="${esc(p.owner_name||'')}"></div><div class="meta big"><span>${ic('plan')}${esc(p.plan_name)}</span><span>${ic('cal')}${esc(when(p))}</span><span>${ic('pin')}${esc(p.location||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('user')}${esc(p.owner_name||'—')}</span></div></div></section>
  <div class="kp">${[['نسبة التنفيذ',pct(epct(p)),0],['تحقق المستهدف',p.target_value!=null?'0%':'—',3],['عمليات التنفيذ',fmt(exs.length),1],['الصور المرفوعة',fmt(nimg),4]].map(([l,v,c])=>`<div class="k" style="${C(c)}"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
  <div class="stack">
+ ${sePanel(p)}
  <section class="panel"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${p.desc?esc(p.desc):lead}</p>
   <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div>
   ${p.standard_goal&&p.standard_goal!==p.goal?`<p class="small muted" style="margin:12px 0 0"><b>المعيار المرتبط في التقويم:</b> ${esc(p.standard_goal)}</p>`:''}</section>
@@ -2595,7 +2601,7 @@ addEventListener('hashchange',()=>route());route();initRuntime();
 <script src="https://i3zalmadeni.github.io/digital-core/assets/report-kit.js?v=20261122nb"></script>
 <script src="assets/unified-bar.js?v=20261119z"></script>
 <script src="assets/unified-kit.js?v=20261117a"></script>
-<script src="assets/coordinator.js?v=20261214d"></script>
+<script src="assets/coordinator.js?v=20261214e"></script>
 <script src="assets/qr.js?v=20261208a"></script>
 <script src="assets/achievement-report.js?v=20261214d"></script>
 <script src="assets/semester-report.js?v=20261214a"></script>
