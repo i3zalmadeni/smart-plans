@@ -387,6 +387,15 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .ex-ring{flex:none;margin-inline-start:auto;text-align:center}
 .ex-ring b{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 4px;border-radius:50%;font-size:1.5rem;font-weight:800;color:var(--hf,var(--brand));background:var(--surface);border:5px solid color-mix(in srgb,var(--hf,var(--brand)) 55%,var(--surface))}
 .ex-ring small{display:block;font-size:.72rem;color:var(--muted)}
+/* الشاشات العريضة: دائرة مرات التنفيذ في يسار البطاقة العلوية */
+@media(min-width:900px){
+.panel.head{position:relative}
+.panel.head>div:last-child{padding-inline-end:190px}
+.panel.head .ex-ring{position:absolute;inset-inline-end:34px;top:50%;transform:translateY(-50%);margin:0}
+.panel.head .ex-ring b{width:132px;height:132px;border-width:10px;font-size:3.2rem;margin-bottom:8px}
+.panel.head .ex-ring small{font-size:.95rem;font-weight:600}
+.own-box:not(:has(.owner-card)){display:block;background:none;border:0;padding:0;margin:0}
+}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
