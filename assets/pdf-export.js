@@ -43,8 +43,11 @@
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
     obj(2, '<< /Type /Pages /Count ' + shots.length + ' /Kids [' + shots.map(function (s, i) { return (3 + i * 3) + ' 0 R'; }).join(' ') + '] >>');
     shots.forEach(function (s, i) {
-      var p = 3 + i * 3, draw = enc.encode('q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q');
-      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+      /* الصفحة الطولية A4 بهامش 5 مم، والعرضية تملأ الورقة */
+      var tall = s.h > s.w, PW = tall ? H : W, PH = tall ? W : H, iw = PW, ih = PH, ix = 0, iy = 0;
+      if (tall) { iw = PW - 28.35; ih = iw * s.h / s.w; if (ih > PH - 28.35) { ih = PH - 28.35; iw = ih * s.w / s.h; } ix = (PW - iw) / 2; iy = PH - 14.17 - ih; }
+      var p = 3 + i * 3, draw = enc.encode('q ' + iw + ' 0 0 ' + ih + ' ' + ix + ' ' + iy + ' cm /Im0 Do Q');
+      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
       obj(p + 1, '<< /Length ' + draw.length + ' >>', draw);
       obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + s.w + ' /Height ' + s.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + s.data.length + ' >>', s.data);
     });
@@ -84,9 +87,11 @@
   }
 
   /* نافذة التقدم، ثم زرّا المشاركة والتنزيل (المشاركة تحتاج ضغطة جديدة من المستخدم) */
-  function save(root, name) {
-    var pages = [].slice.call(root.querySelectorAll('.sr-body .sr-pg'));
-    if (!pages.length || root.querySelector('.pdfx')) return;
+  /* pagesIn: صفحات جاهزة (تقرير طولي) فيبدأ التنزيل تلقائياً؛ done: تنظيف بعد التجهيز */
+  function save(root, name, pagesIn, done) {
+    var pages = pagesIn || [].slice.call(root.querySelectorAll('.sr-body .sr-pg'));
+    var end = function () { if (done) { done(); done = null; } };
+    if (!pages.length || root.querySelector('.pdfx')) { end(); return; }
     var box = document.createElement('div'), stopped = false, url = '';
     box.className = 'pdfx';
     box.setAttribute('role', 'dialog');
@@ -96,12 +101,12 @@
       '<button type="button" class="pdfx-x" style="border:0;background:none;color:#64788a;font:inherit;cursor:pointer">إلغاء</button></div>';
     root.appendChild(box);
     var title = box.querySelector('.pdfx-t'), acts = box.querySelector('.pdfx-a'), x = box.querySelector('.pdfx-x');
-    x.onclick = function () { stopped = true; if (url) URL.revokeObjectURL(url); box.remove(); };
+    x.onclick = function () { stopped = true; end(); if (url) URL.revokeObjectURL(url); box.remove(); };
     var BTN = 'border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;background:#1f7a6d;color:#fff';
     build(pages, function (i, n) { title.textContent = 'جارٍ تجهيز الصفحة ' + i + ' من ' + n + '…'; }, function () { return stopped; }).then(function (blob) {
       if (!blob || stopped) return;
       var file = name + '.pdf';
-      title.textContent = 'الملف جاهز — ' + pages.length + ' صفحة (A4 بالعرض)';
+      title.textContent = 'الملف جاهز — ' + pages.length + ' صفحة (A4' + (pagesIn ? '' : ' بالعرض') + ')';
       url = URL.createObjectURL(blob);
       var f = null;
       try { f = new File([blob], file, { type: 'application/pdf' }); } catch (e) { f = null; }
@@ -115,9 +120,12 @@
       a.className = 'pdfx-dl'; a.href = url; a.download = file; a.setAttribute('style', BTN); a.textContent = 'تنزيل الملف';
       acts.appendChild(a);
       x.textContent = 'إغلاق';
+      end();
+      if (pagesIn) a.click();
     }).catch(function (e) {
       title.textContent = 'تعذّر تجهيز الملف. أعد المحاولة.';
       x.textContent = 'إغلاق';
+      end();
       if (window.console) console.error(e);
     });
   }

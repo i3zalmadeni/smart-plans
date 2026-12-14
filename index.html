@@ -279,8 +279,6 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .kp.kp4 .k{width:auto;min-width:0;text-align:center;padding:12px 6px}
 .kp.kp4 .k .l{line-height:1.5}
 @media(max-width:480px){.kp.kp4 .k .l{font-size:.7rem}.kp.kp4 .k .v{font-size:1.35rem}}
-.panel.about{background:linear-gradient(160deg,color-mix(in srgb,var(--hf) 15%,var(--surface)),color-mix(in srgb,var(--hf) 5%,var(--surface)));border-color:color-mix(in srgb,var(--hf) 40%,var(--line));border-inline-start:6px solid var(--hf)}
-.panel.about .lead{color:var(--ink);margin-bottom:14px;white-space:pre-line}
 /* صندوق التقويم: تدرجات الأحمر */
 .panel.evalbox{--r:#c62839;--rd:#8e1426;padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--r) 35%,var(--line));box-shadow:0 14px 34px -18px rgba(198,40,57,.55)}
 .ev-top{position:relative;overflow:hidden;padding:18px;color:#fff;background:linear-gradient(130deg,#7c0f22,#c62839 55%,#f06457)}
@@ -298,10 +296,6 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .ev-why{margin:0 18px 18px;padding:12px 14px;border-radius:14px;line-height:1.9;background:color-mix(in srgb,#c62839 9%,var(--surface));border-inline-start:5px solid #c62839}
 .ev-why span{display:block;font-weight:800;color:color-mix(in srgb,#c62839 85%,var(--ink));font-size:.85rem}
 /* حركة وتنقل */
-.secnav{position:sticky;z-index:15;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 2px;margin:0 0 -4px;background:color-mix(in srgb,var(--bg,var(--surface)) 88%,transparent);backdrop-filter:blur(10px)}
-.secnav button{flex:0 0 auto;font:inherit;font-size:.84rem;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .25s,color .25s,transform .2s}
-.secnav button:active{transform:scale(.95)}
-.secnav button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .fx-in{opacity:0;transform:translateY(22px)}
 .fx-go{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .fx-page .chain>div{transition:transform .25s,box-shadow .25s}
@@ -309,6 +303,30 @@ h1,h2,h3,.bm b,.tile b,.k .v{font-weight:800}
 .fx-page .panel:not(.evalbox) h3 .ico{box-sizing:content-box;padding:6px;border-radius:10px;background:var(--soft)}
 @media(max-width:600px){.fx-page .facts2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fx-page .fact{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;row-gap:3px;align-content:start}.fx-page .fact i{grid-row:auto;width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){.fx-in{opacity:1;transform:none}.fx-go,.fx-page .chain>div{transition:none}}
+/* بطاقات صفحة البرنامج بنمط صندوق التقويم: رأس متدرج وجسم هادئ */
+.fx-page .panel:not(.evalbox){--g1:#0b4f63;--g2:#17a2a8;overflow:hidden;border-color:color-mix(in srgb,var(--g2) 35%,var(--line));box-shadow:0 14px 34px -20px color-mix(in srgb,var(--g1) 70%,transparent)}
+.fx-page .panel.about{--g1:#064e46;--g2:#1aa08a}
+.fx-page .panel.c-facts{--g1:#16306b;--g2:#4a7ad0}
+.fx-page .panel.c-time{--g1:#4a2076;--g2:#9a63cf}
+.fx-page .panel.c-ev{--g1:#7a4a00;--g2:#c98a12}
+.fx-page .panel.rn-sec{--g1:#0d2b45;--g2:#2f7f9e}
+.fx-page .panel.gtop{--g1:#7d1f52;--g2:#cf5a8f}
+.fx-page .panel.c-rel{--g1:#2c3e50;--g2:#67849c}
+.fx-page .panel:not(.evalbox)>h3,.fx-page .panel:not(.evalbox)>.rn-h,.fx-page .panel:not(.evalbox)>.gtop-h{position:relative;overflow:hidden;margin:-18px -18px 16px;padding:17px 18px;color:#fff;background:linear-gradient(130deg,var(--g1),var(--g2))}
+.fx-page .panel:not(.evalbox)>h3::after,.fx-page .panel:not(.evalbox)>.rn-h::after,.fx-page .panel:not(.evalbox)>.gtop-h::after{content:"";position:absolute;pointer-events:none;width:110px;height:110px;border-radius:50%;border:16px solid rgba(255,255,255,.1);inset-inline-end:-34px;top:-48px}
+.fx-page .panel:not(.evalbox)>.rn-h h3,.fx-page .panel:not(.evalbox)>.gtop-h h3{margin:0;color:#fff}
+.fx-page .panel:not(.evalbox)>.rn-h .muted,.fx-page .panel:not(.evalbox)>.gtop-h .muted{color:rgba(255,255,255,.85)}
+.fx-page .panel:not(.evalbox) h3 .ico{color:#fff;background:rgba(255,255,255,.18)}
+.fx-page .c-facts .fact{background:color-mix(in srgb,#4a7ad0 7%,var(--surface));border-color:color-mix(in srgb,#4a7ad0 22%,var(--line))}
+.fx-page .c-facts .fact i .ico{color:#3560b0}
+/* حول البرنامج بحجم أكبر */
+.fx-page .about{background:linear-gradient(180deg,color-mix(in srgb,#1aa08a 10%,var(--surface)),var(--surface))}
+.fx-page .about .lead{font-size:1.15rem;line-height:2.1;color:var(--ink);white-space:pre-line;max-width:none}
+.fx-page .about .chain{grid-template-columns:1fr 1fr;gap:12px}
+.fx-page .about .chain>div{padding:14px;font-size:.98rem;line-height:1.9;background:var(--surface);border:1px solid color-mix(in srgb,var(--f) 30%,var(--line));border-top:4px solid var(--f)}
+.fx-page .about .chain>div:nth-child(-n+2){grid-column:1/-1;padding:18px;font-size:1.12rem}
+.fx-page .about .chain b{font-size:.95rem;margin-bottom:6px}
+.fx-page .about .chain>div::after{display:none}
 </style>
 <style>
 /* ===== الإصدار 2: الواجهة الرئيسية وصفحة البرنامج والتقارير المنفذة ===== */
@@ -1704,28 +1722,12 @@ function sePanel(p){if(!SE_PRE[p.subdomain])return '';
  const ok=p.se_text&&String(p.se_code||'').startsWith(SE_PRE[p.subdomain]);
  const step=(n,k,v)=>`<li><i>${n}</i><div><span>${k}</span><b>${v}</b></div></li>`;
  return `<section class="panel evalbox"><div class="ev-top"><h3>${ic('layers')} الارتباط بالتقويم المدرسي</h3><small>من المجال إلى المؤشر</small></div><ol class="ev-path">${step(1,'المجال',esc(domOf(p.subdomain)))}${step(2,'المعيار',esc(p.subdomain))}${ok?step(3,`المؤشر <bdi dir="ltr">${esc(p.se_code)}</bdi>`,esc(p.se_text)):''}</ol>${ok&&p.se_reason?`<p class="ev-why"><span>مبرر الربط</span>${esc(p.se_reason)}</p>`:''}</section>`}
-// حركة صفحة البرنامج: ظهور الأقسام، عدّ المؤشرات، وشريط تنقل بين الأقسام
-let fxLast=null,fxIO=null,fxSpy=null;
+// حركة صفحة البرنامج: ظهور الأقسام، عدّ المؤشرات، بنمط هادئ
+let fxLast=null,fxIO=null;
 function fxDetail(v,id){const st=v.querySelector('.stack'),kp=v.querySelector('.kp4');if(!st)return;
  v.querySelectorAll('.stack,.kp4').forEach(x=>x.classList.add('fx-page'));
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fresh=fxLast!==id;fxLast=id;
  if(fxIO)fxIO.disconnect();
- const secs=[...st.querySelectorAll('.panel')].filter(x=>x.querySelector('h3'));
- const names=[['حول البرنامج','حول'],['البطاقة','البطاقة'],['بالتقويم','التقويم'],['الجدول','الجدول'],['الشواهد المطلوبة','الشواهد'],['التقارير','التقارير'],['صور','الصور']];
- const nav=document.createElement('nav');nav.className='secnav';nav.setAttribute('aria-label','أقسام الصفحة');
- const hdr=document.getElementById('hdr');nav.style.top=(hdr?hdr.offsetHeight:0)+'px';
- const map=new Map();
- secs.forEach(s=>{const t=s.querySelector('h3').textContent,n=names.find(x=>t.includes(x[0]));if(!n)return;
-  const b=document.createElement('button');b.type='button';b.textContent=n[1];
-  b.onclick=()=>window.scrollTo({top:s.getBoundingClientRect().top+scrollY-(hdr?hdr.offsetHeight:0)-nav.offsetHeight-8,behavior:calm?'auto':'smooth'});
-  nav.appendChild(b);map.set(s,b)});
- st.parentNode.insertBefore(nav,st);
- if(fxSpy)removeEventListener('scroll',fxSpy);
- fxSpy=()=>{if(!nav.isConnected){removeEventListener('scroll',fxSpy);return}
-  const line=nav.getBoundingClientRect().bottom+60;let cur=null;map.forEach((b,s)=>{if(s.getBoundingClientRect().top<=line)cur=b});
-  map.forEach(b=>b.classList.toggle('on',b===cur));
-  if(cur&&nav.dataset.c!==cur.textContent){nav.dataset.c=cur.textContent;const a=cur.getBoundingClientRect(),r=nav.getBoundingClientRect();nav.scrollBy({left:a.left+a.width/2-r.left-r.width/2,behavior:calm?'auto':'smooth'})}};
- addEventListener('scroll',fxSpy,{passive:true});fxSpy();
  if(!fresh||calm||!('IntersectionObserver' in window))return;
  fxIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const x=e.target;fxIO.unobserve(x);x.classList.add('fx-go');x.classList.remove('fx-in');setTimeout(()=>x.classList.remove('fx-go'),700)}),{threshold:.04});
  [...st.querySelectorAll('.panel')].forEach(x=>{x.classList.add('fx-in');fxIO.observe(x)});
@@ -1806,7 +1808,7 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  const ev=(p.required_evidence||'').split(/[؛;]/).map(s=>s.trim()).filter(Boolean);
  const exs=exFor(p.id), nimg=exs.reduce((s,e)=>s+(e.images||[]).length,0), started=exs.length>0||p.status==='قيد التنفيذ', fin=exs.length>0;
  const pdca=[['خطّط','ok','مكتمل',`مدرج في ${esc(p.plan_name)}${p.period?` • ${esc(p.period)}`:''}`],['نفّذ',fin?'ok':started?'now':'wait',fin?'مكتمل':started?'جارٍ':'لم يبدأ',fin?`آخر تنفيذ: ${esc(exs[exs.length-1].date)} • ${exs.length} مرة`:p.planned_text?`الموعد: ${esc(p.planned_text)}`:'لم يُحدد الموعد'],['تحقّق',fin?'now':'wait',fin?'جارٍ':'بانتظار التنفيذ',`قياس: ${esc(p.indicator||'المؤشر')}`],['حسّن','wait','لاحقًا','قرار تحسين بناءً على النتائج والشواهد']];
- const rows=[['رمز البرنامج',p.code],['نوع السجل',p.record_type],['الخطة',p.plan_name],['المجال',p.domain],['المجال الفرعي',p.subdomain],['الفئة المستفيدة',p.beneficiary],['التصنيف الفرعي',p.sub_beneficiary],['المنفذ/المسؤول',p.owner_name],['مكان التنفيذ',p.location],['المساندون/الشركاء',p.supporters],['وجود مساندين/شركاء',p.supporters_status],['الفصل الدراسي',p.term_text],['التاريخ المخطط',p.planned_range],['وحدة الجدولة',p.schedule_unit],['مدى البرنامج',p.period],['الأولوية',p.priority],['خط الأساس',p.baseline],['المستهدف الكمي',p.target_value!=null?p.target_value+' '+(p.target_unit||''):null],['المتطلبات',p.requirements||p.budget],['الميزانية التقديرية',p.budget_amount!=null?fmt(p.budget_amount)+' ريال':null],['حالة الميزانية',p.budget_status],['حالة المصدر',p.source_status]];
+ const rows=[['التصنيف الفرعي',p.sub_beneficiary],['المساندون/الشركاء',p.supporters],['وحدة الجدولة',p.schedule_unit],['خط الأساس',p.baseline],['المستهدف الكمي',p.target_value!=null?p.target_value+' '+(p.target_unit||''):null],['المتطلبات',p.requirements||p.budget],['الميزانية التقديرية',p.budget_amount!=null?fmt(p.budget_amount)+' ريال':null],['حالة الميزانية',p.budget_status],['حالة المصدر',p.source_status]].filter(x=>!(x[0]==='التصنيف الفرعي'&&p.beneficiary&&String(x[1]??'').startsWith(p.beneficiary)));
  const related=P.filter(x=>x.id!==p.id&&(x.domain&&x.domain===p.domain||x.goal===p.goal||x.plan_id===p.plan_id)).sort((a,b)=>(b.goal===p.goal)-(a.goal===p.goal)||(b.domain===p.domain)-(a.domain===p.domain)).slice(0,4);
  return `<a href="#list" class="btn soft" style="margin-bottom:14px">${ic('arrow')} العودة للبرامج</a>
  <section class="panel head" style="--hf:var(--c${ci}f);--hb:var(--c${ci}b)"><div class="hero-art" style="${C(ci)}">${art(p)}</div><div style="min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="p-plan">${ic('plan')}${esc(p.plan_name)}</span>${pill(stat(p))}<span class="tag">${esc(p.code)}</span>${p.priority?`<span class="tag">أولوية ${esc(p.priority)}</span>`:''}${p.record_type?`<span class="tag">${esc(p.record_type)}</span>`:''}</div><h1>${esc(p.name)}</h1><p class="muted" style="margin:0 0 10px">${esc(p.goal||'')}</p><div class="owner-card" data-owner="${esc(p.owner_name||'')}"></div><div class="meta big"><span>${ic('plan')}${esc(p.plan_name)}</span><span>${ic('cal')}${esc(when(p))}</span><span>${ic('pin')}${esc(p.location||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('user')}${esc(p.owner_name||'—')}</span></div></div></section>
@@ -1814,17 +1816,17 @@ function detail(id){const p=P.find(x=>x.id==id);if(!p)return '<div class="empty"
  <div class="stack">
  <section class="panel about" style="--hf:var(--c${ci}f)"><h3>${ic('target')} حول البرنامج</h3><p class="lead">${p.desc?esc(p.desc):lead}</p>
   <div class="chain">${[['الاحتياج','bulb',p.need_desc?p.need_desc.replace(/^الوضع الوارد:\s*/,''):'لم يُذكر في الملف',0],['الهدف','target',p.goal||'—',1],['المؤشر','chart',p.indicator||'—',2],['الشواهد','rep',ev.length?ev.length+' شواهد مطلوبة':'لم تُحدد',4]].map(([h,i,v,c])=>`<div style="${C(c)}"><b>${ic(i)}${h}</b>${esc(v)}</div>`).join('')}</div></section>
- <section class="panel"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
+ <section class="panel c-facts"><h3>${ic('layers')} البطاقة التعريفية</h3>${factsHTML(rows)}
   ${p.links&&p.links.length?`<h4 style="margin:16px 0 8px">الارتباط بالخطط</h4><div class="tags">${p.links.map(l=>`<span class="tag">${esc(l.plan)} • ${esc(l.rel||'')}</span>`).join('')}</div>`:''}
   ${p.verification_notes?`<p class="note">ملاحظة التحقق من المصدر: ${esc(p.verification_notes)}</p>`:''}${p.review_notes?`<p class="note" style="background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)">ملاحظة المراجعة: ${esc(p.review_notes)}</p>`:''}</section>
  ${sePanel(p)}
  <div class="two" style="margin:0">
-  <section class="panel"><h3>${ic('cal')} الجدول الزمني</h3>${p.weeks.length?(()=>{const t2=p.term===2||p.weeks[0]>=20;const ws=CAL().filter(w=>w.term===(t2?2:1));const cw=curWeek();const list=ws.length?ws.map(w=>w.number):Array.from({length:19},(_,i)=>i+1);return `<div class="ruler" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" aria-label="الأسابيع الدراسية">${list.map(n=>{const wi=wkInfo(n);return `<span class="${p.weeks.includes(n)?'on':''}${cw&&cw.number===n?' cur':''}" title="${wi?esc(wi.start_date+' – '+wi.end_date):''}">${n}</span>`}).join('')}</div><p class="small muted" style="margin:6px 0 0">الأسابيع المظللة أسابيع التنفيذ في ${t2?'الفصل الدراسي الثاني':'الفصل الدراسي الأول'}${cw?` • المؤطَّر هو الأسبوع الحالي (${cw.number})`:''}.</p>`})():`<p class="small">لم يرد البرنامج بأسابيع دراسية محددة.</p>`}${p.planned_range?`<p style="margin:10px 0 0"><b>التاريخ المخطط:</b> ${esc(p.planned_range)}</p>`:''}${p.planned_text?`<p style="margin:6px 0 0"><b>الموعد كما ورد في الخطة:</b> ${esc(p.planned_text)}</p>`:''}${p.period?`<p class="small muted" style="margin:4px 0 0">مدى البرنامج: ${esc(p.period)}</p>`:''}</section>
-  <section class="panel"><h3>${ic('rep')} الشواهد المطلوبة</h3>${ev.length?`<ul class="ev">${ev.map(e=>`<li><i></i><span>${esc(e)}</span></li>`).join('')}</ul><p class="small muted" style="margin:10px 0 0">تُرفع صور التنفيذ من «سجل التنفيذ والتقارير» أدناه.</p>`:'<p class="small">لم تُحدد شواهد في الملف.</p>'}</section>
+  <section class="panel c-time"><h3>${ic('cal')} الجدول الزمني</h3>${p.weeks.length?(()=>{const t2=p.term===2||p.weeks[0]>=20;const ws=CAL().filter(w=>w.term===(t2?2:1));const cw=curWeek();const list=ws.length?ws.map(w=>w.number):Array.from({length:19},(_,i)=>i+1);return `<div class="ruler" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" aria-label="الأسابيع الدراسية">${list.map(n=>{const wi=wkInfo(n);return `<span class="${p.weeks.includes(n)?'on':''}${cw&&cw.number===n?' cur':''}" title="${wi?esc(wi.start_date+' – '+wi.end_date):''}">${n}</span>`}).join('')}</div><p class="small muted" style="margin:6px 0 0">الأسابيع المظللة أسابيع التنفيذ في ${t2?'الفصل الدراسي الثاني':'الفصل الدراسي الأول'}${cw?` • المؤطَّر هو الأسبوع الحالي (${cw.number})`:''}.</p>`})():`<p class="small">لم يرد البرنامج بأسابيع دراسية محددة.</p>`}${p.planned_range?`<p style="margin:10px 0 0"><b>التاريخ المخطط:</b> ${esc(p.planned_range)}</p>`:''}${p.planned_text?`<p style="margin:6px 0 0"><b>الموعد كما ورد في الخطة:</b> ${esc(p.planned_text)}</p>`:''}${p.period?`<p class="small muted" style="margin:4px 0 0">مدى البرنامج: ${esc(p.period)}</p>`:''}</section>
+  <section class="panel c-ev"><h3>${ic('rep')} الشواهد المطلوبة</h3>${ev.length?`<ul class="ev">${ev.map(e=>`<li><i></i><span>${esc(e)}</span></li>`).join('')}</ul><p class="small muted" style="margin:10px 0 0">تُرفع صور التنفيذ من «سجل التنفيذ والتقارير» أدناه.</p>`:'<p class="small">لم تُحدد شواهد في الملف.</p>'}</section>
  </div>
  ${reportsNews(p,exs)}
  ${galleryTop(p,exs)}
- ${related.length?`<section class="panel"><h3>${ic('grid')} برامج ذات صلة</h3><div class="rel">${related.map(r=>`<a href="#p-${r.id}"><span class="mini" style="${C(PC(r.plan_id))}">${art(r)}</span><span style="min-width:0"><b class="small">${esc(r.name)}</b><br><span class="muted small">${esc(r.domain||r.plan_name)}</span></span></a>`).join('')}</div></section>`:''}
+ ${related.length?`<section class="panel c-rel"><h3>${ic('grid')} برامج ذات صلة</h3><div class="rel">${related.map(r=>`<a href="#p-${r.id}"><span class="mini" style="${C(PC(r.plan_id))}">${art(r)}</span><span style="min-width:0"><b class="small">${esc(r.name)}</b><br><span class="muted small">${esc(r.domain||r.plan_name)}</span></span></a>`).join('')}</div></section>`:''}
  </div>`}
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function ptabs(active){const cw=curWeek();const all=CAL();const nw=cw?all[all.findIndex(w=>w.number===cw.number)+1]:null;const ym=todayISO().slice(0,7);
@@ -2064,7 +2066,7 @@ function bindReport(id){
   const show=()=>{if(!window.ReportKit){setTimeout(show,300);return}ReportKit.preview(kitOpts(p,e)).then(html=>{if(!fr.isConnected)return;fr.onload=()=>{try{fr.style.height=fr.contentDocument.documentElement.scrollHeight+'px'}catch(_){fr.style.height='1200px'}fr.hidden=false;if(ld)ld.remove();fitReport();setTimeout(fitReport,400)};fr.srcdoc=html}).catch(()=>{if(ld)ld.textContent='تعذّرت المعاينة. يمكنك الطباعة مباشرة.'})};
   if(fr&&p)show();
   const pr=document.getElementById('rpv-print');if(pr&&p)pr.onclick=()=>kitReport(p,e);
-  const dl=document.getElementById('rpv-dl');if(dl&&p)dl.onclick=()=>kitReport(p,e);
+  const dl=document.getElementById('rpv-dl');if(dl&&p)dl.onclick=()=>directPdf(p,e,dl);
   const na=document.querySelector('#nav a[data-n="reports"]');if(na)na.classList.add('on')}
 addEventListener('resize',()=>{if(document.getElementById('rpv'))fitReport()});
 /* تقرير التنفيذ بالهوية الموحدة للنواة الرقمية (ترويسة وتذييل ورمز تحقق في كل صفحة) */
@@ -2132,6 +2134,25 @@ function kitOpts(p,e){
     signers:[e.executor_staff_id?{label:'منفذ البرنامج',staff_id:e.executor_staff_id}:{label:'منفذ البرنامج',name:e.executor||p.owner_name||'—'},{label:'منسق التقويم الذاتي',role:'coordinator:self_evaluation'},{label:'مدير المدرسة',role:'principal'}]};
 }
 function kitReport(p,e){if(!window.ReportKit){toast('أداة الطباعة لم تُحمّل بعد، أعد المحاولة');return}ReportKit.print(kitOpts(p,e))}
+/* تنزيل مباشر: تصدر الأداة الموحدة التقرير (برمز التحقق) في «نافذة» وهمية نلتقط منها الصفحات، ثم تُحوَّل إلى ملف PDF */
+async function issuedHtml(opts){
+  let html='';const real=window.open;
+  const fake={closed:false,close(){},document:{open(){html=''},write(h){html+=h},close(){}}};
+  let job;window.open=()=>fake;try{job=ReportKit.print(opts)}finally{window.open=real}
+  if(!await job||!html.includes('rk-page'))throw new Error('تعذّر إعداد التقرير');
+  return html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<div class="rk-bar-np">[\s\S]*?<\/div>/,'')}
+async function directPdf(p,e,btn){
+  if(!window.ReportKit||!window.SP_pdf){toast('أداة التقارير لم تُحمّل بعد، أعد المحاولة');return}
+  const old=btn.innerHTML;btn.disabled=true;btn.textContent='جارٍ تجهيز التقرير…';let fr=null;
+  try{const html=await issuedHtml(kitOpts(p,e));
+    fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-10000px;top:0;width:230mm;height:320mm;border:0';
+    await new Promise(ok=>{fr.onload=ok;fr.srcdoc=html;document.body.appendChild(fr)});
+    const d=fr.contentDocument;try{await d.fonts.ready}catch(_){}
+    await Promise.all([...d.images].filter(i=>!i.complete).map(i=>new Promise(ok=>{i.onload=i.onerror=ok;setTimeout(ok,5000)})));
+    const frame=fr;fr=null;
+    SP_pdf.save(document.body,`Report_${p.code}_${e.date}`,[...d.querySelectorAll('.rk-page')],()=>frame.remove());
+  }catch(err){toast('تعذّر تنزيل التقرير: '+(err&&err.message||err))}
+  finally{if(fr)fr.remove();btn.disabled=false;btn.innerHTML=old}}
 async function downloadReport(p,e,btn){
   const old=btn.innerHTML;btn.disabled=true;btn.textContent='جارٍ إعداد الملف…';
   const box=document.getElementById('sheet');
@@ -2159,6 +2180,7 @@ function bindDetail(p){
   const b=document.getElementById('addEx');if(b)b.onclick=()=>execForm(p);
   document.querySelectorAll('[data-addex]').forEach(x=>x.onclick=()=>execForm(p));
   const du=document.getElementById('delUP');if(du)du.onclick=()=>delUnplanned(p,du);
+  document.querySelectorAll('[data-pdf]').forEach(x=>x.onclick=()=>directPdf(p,EX.find(e=>String(e.id)===x.dataset.pdf),x));
   document.querySelectorAll('[data-rep]').forEach(x=>x.onclick=()=>reportPdf(p,EX.find(e=>String(e.id)===x.dataset.rep),x));
   document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>delExec(EX.find(e=>String(e.id)===x.dataset.del),x));
 }
@@ -2312,7 +2334,7 @@ function reportsNews(p,exs){const ed=DB&&ASSETS;exs.forEach(e=>{LBS['e'+e.id]=(e
     <div class="rn-b"><div class="rn-top">${e.approved_at?`<span class="rn-ok">${ic('check')} تقرير معتمد</span>`:'<span class="rn-wait">بانتظار الاعتماد • لا يظهر للزوار</span>'}<span class="rn-no">التنفيذ ${fmt(e.no||1)} • ${esc(greg(e.date))}</span></div>
      <h4><a href="#news-${id}">${esc(p.name)}${exs.length>1?` — التنفيذ ${fmt(e.no||1)}`:''}</a></h4>
      <p>${esc(newsText(p,e))}</p>
-     <div class="rn-a"><a class="btn soft" href="#news-${id}">${ic('news')} الخبر</a><a class="btn soft" href="#report-${id}">${ic('rep')} التقرير</a>${im.length?`<button class="btn soft" type="button" data-lbset="e${id}" data-lbi="0">${ic('grid')} الصور (${fmt(im.length)})</button>`:''}${editRepBtn(e,'soft')}${ed?`<button class="btn" type="button" data-del="${id}">حذف</button>`:''}</div></div></article>`}).join('')}</div></section>`}
+     <div class="rn-a"><a class="btn soft" href="#news-${id}">${ic('news')} الخبر</a><a class="btn soft" href="#report-${id}">${ic('rep')} التقرير</a><button class="btn pri" type="button" data-pdf="${id}">${ic('download')} تنزيل PDF</button>${im.length?`<button class="btn soft" type="button" data-lbset="e${id}" data-lbi="0">${ic('grid')} الصور (${fmt(im.length)})</button>`:''}${editRepBtn(e,'soft')}${ed?`<button class="btn" type="button" data-del="${id}">حذف</button>`:''}</div></div></article>`}).join('')}</div></section>`}
 
 function exLog(p,exs){const ed=DB&&ASSETS;
   const head=`<div class="exh"><h3>${ic('clock')} سجل التنفيذ والتقارير</h3>${ed?`<span class="exh-a">${p.unplanned?'<button class="btn" type="button" id="delUP">حذف البرنامج</button>':''}<button class="btn pri" type="button" id="addEx">${ic('plus')} تسجيل تنفيذ</button></span>`:''}</div>`;
@@ -2669,7 +2691,7 @@ addEventListener('hashchange',()=>route());route();initRuntime();
 <script src="assets/qr.js?v=20261208a"></script>
 <script src="assets/achievement-report.js?v=20261214d"></script>
 <script src="assets/semester-report.js?v=20261214a"></script>
-<script src="assets/pdf-export.js?v=20261214a"></script>
+<script src="assets/pdf-export.js?v=20261214f"></script>
 <script src="assets/plans.js?v=20261124a"></script>
 <script src="assets/executor.js?v=20261120u"></script>
 <script src="assets/deeplink.js?v=20261214a"></script>
