@@ -358,13 +358,19 @@ function buildDash(view){
     else{
       const days=[];for(let d=dw.start_date;d<=dw.end_date&&days.length<7;d=addDays(d,1))days.push(d);
       const span=p=>{const sd=startOf(p),ed=endOf(p)||sd;return {sd,ed}};
-      const dated=wkL.filter(p=>startOf(p)),undated=wkL.filter(p=>!startOf(p));
+      /* فرز برامج الأسبوع بالحالة */
+      const WF=[['','layers','الكل','var(--brand)'],['مكتمل','check','مكتملة',SC['مكتمل']],['قيد التنفيذ','clock','جارية',SC['قيد التنفيذ']],['متعثر','x','متعثرة',SC['متعثر']]];
+      if(!WF.some(f=>f[0]===D.wf))D.wf='';
+      const wkC=countBy(wkL),wkS=D.wf?wkL.filter(p=>ds(p)===D.wf):wkL,wfName=D.wf?WF.find(f=>f[0]===D.wf)[2]:'';
+      const wfHTML=`<div class="dk-wf" role="group" aria-label="فرز برامج الأسبوع">${WF.map(([k,i,t,c])=>{const n=k?wkC[k]||0:wkL.length;return `<button type="button" class="dk-tab${(D.wf||'')===k?' on':''}" style="--sc:${c}" data-wf="${k}" aria-pressed="${(D.wf||'')===k}"><i>${ic(i)}</i><span>${t}</span><b class="${n?'':'z'}">${n}</b></button>`}).join('')}</div>`;
+      const dated=wkS.filter(p=>startOf(p)),undated=wkS.filter(p=>!startOf(p));
       const cell=d=>{const ps=dated.filter(p=>{const x=span(p);return x.sd<=d&&d<=x.ed}),isT=d===today,wk=/^(5|6)$/.test(String(new Date(d+'T12:00:00').getDay()));
         return `<div class="dk-day${isT?' today':''}${wk?' off':''}"><div class="dk-dh"><b>${esc(dayName(d))}</b><small>${dmy(d)}</small></div>${ps.length?ps.map(p=>{const sd=span(p).sd,ed=span(p).ed;return `<button type="button" class="dk-ev" style="--sc:${SC[ds(p)]}" data-edit="${pid(p)}" title="${esc(p.name)} — اضغط للتفاصيل والتعديل"><b>${esc(p.name)}</b><small>${plbl(p)?esc(plbl(p))+' • ':''}${esc(ownerOf(p))}${ed!==sd?' • يمتد حتى '+dmy(ed):''}</small></button>`}).join(''):'<span class="dk-none">—</span>'}</div>`};
       body=`<div class="dk-wnav"><button type="button" class="btn cd-sm" data-dkwstep="-1" aria-label="الأسبوع السابق">‹ السابق</button><span class="dk-wt"><b>الأسبوع ${dw.number}${cw&&cw.number===dw.number?' (الحالي)':''}</b><small>${dmy(dw.start_date)} – ${dmy(dw.end_date)} • ${wkL.length} برامج</small></span><button type="button" class="btn cd-sm" data-dkwstep="1" aria-label="الأسبوع التالي">التالي ›</button>${cw&&cw.number!==dw.number?'<button type="button" class="btn soft cd-sm" data-dkwnow>الأسبوع الحالي</button>':''}<button type="button" class="btn pri cd-sm" id="dk-add" data-dkadd="${dw.start_date}|${dw.end_date}">${ic('plus')} برنامج في هذا الأسبوع</button></div>
+      ${wfHTML}
       <div class="dk-cal" style="--n:${days.length}">${days.map(cell).join('')}</div>
       ${undated.length?`<p class="muted small" style="margin:10px 0 4px">برامج الأسبوع بلا يوم محدد (${undated.length}): ${undated.map(p=>`<a href="#p-${pid(p)}">${esc(p.name)}</a>`).join('، ')}</p>`:''}
-      <h3 class="dk-h">برامج الأسبوع ${dw.number}</h3>${wkL.length?wkL.map(p=>prog(p)).join(''):'<p class="muted cp-empty">لا برامج مجدولة في هذا الأسبوع.</p>'}`}
+      <h3 class="dk-h">برامج الأسبوع ${dw.number}${wfName?' • '+wfName:''}</h3>${wkS.length?wkS.map(p=>prog(p)).join(''):`<p class="muted cp-empty">${wfName?'لا توجد برامج '+wfName+' في هذا الأسبوع.':'لا برامج مجدولة في هذا الأسبوع.'}</p>`}`}
   }else if(D.dk==='late')body=need.length?`<p class="muted small dk-note">برامج انتهت فترتها دون توثيق. ذكّر المنفذ أو راسل المنسق أو سجّل التعثر.</p>`+need.map(p=>lateRow(p).replace('</span></div>',`${wc(p)}</span></div>`)).join(''):'<p class="muted cp-empty">لا توجد برامج متأخرة. كل ما انتهت فترته موثق أو مسجّلة حالته.</p>';
   else if(D.dk==='done')body=doneL.length?`<p class="muted small dk-note">تقارير معتمدة ومنشورة. افتح أي تقرير لتصحيح أخطائه، ويبقى معتمدًا ويظهر التعديل في الموقع فور الحفظ.</p>`+doneL.map(doneRow).join(''):'<p class="muted cp-empty">لا توجد تقارير معتمدة بعد.</p>';
   else if(D.dk==='appr')body=appr.length?appr.map(apprRow).join(''):'<p class="muted cp-empty">لا توجد برامج موثقة بانتظار الاعتماد.</p>';
@@ -620,6 +626,7 @@ function bind(v){
   v.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{D.dk=b.dataset.dk;D.all=false;route(true)});
   v.querySelectorAll('[data-fpl]').forEach(b=>b.onclick=()=>{const id=b.dataset.fpl,a=(Array.isArray(D.fpl)?D.fpl:[]).map(String),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);D.fpl=a;D.all=false;saveUI();route(true)});
   const fpa=v.querySelector('[data-fplall]');if(fpa)fpa.onclick=()=>{D.fpl=[];D.all=false;saveUI();route(true)};
+  v.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{D.wf=b.dataset.wf;route(true)});
   v.querySelectorAll('[data-dkwstep]').forEach(b=>b.onclick=()=>{const a=CAL(),i=a.findIndex(w=>w.number===+D.dkw)+ +b.dataset.dkwstep;if(a[i]){D.dkw=a[i].number;route(true)}});
   const dkn=v.querySelector('[data-dkwnow]');if(dkn)dkn.onclick=()=>{const c=curWeek();if(c){D.dkw=c.number;route(true)}};
   v.querySelectorAll('[data-dks]').forEach(b=>b.onclick=()=>{D.dks=D.dks===b.dataset.dks?'':b.dataset.dks;D.all=false;route(true)});
