@@ -93,17 +93,15 @@ function build(list,team){
     ['القراءة','الرياضيات','العلوم','المحاكاة'].map(function(t,i){var a=i*Math.PI/2;return '<span style="left:'+(50+50*Math.cos(a))+'%;top:'+(50+50*Math.sin(a))+'%">'+t+'</span>'}).join('')+
     '</div><div class="emblem"><b>نافس</b><small>لبيد 1448هـ</small></div></div></div>');
 
-  add('b',head('الحصاد حتى اليوم','أرقام تتحدّث مع كل توثيق جديد')+'<div class="hv"><div class="r" style="--d:.2">'+ring(pct,'<span><span data-n="'+pct+'">0</span>٪<small>من البرامج منفّذة</small></span>','xl')+'</div><div class="k4">'+
-    [[list.length,'برنامجًا لنافس'],[done.length,'منفّذة وموثّقة'],[plans.length,'خطط تعمل معًا'],[photos,'صورة توثيق']].map(function(k,i){return '<div class="card r" style="--d:'+(.4+i*.15)+'"><b class="num" data-n="'+k[0]+'">0</b><span>'+k[1]+'</span></div>'}).join('')+'</div></div>');
+  function card(i,cls,d,role){var m=team[i],u=pub(m[2]);return '<figure class="pf r '+cls+'" style="--d:'+d+'"><div class="ph"'+(okImg(u)?' style="background-image:url('+u+')">':'>'+esc(m[0].charAt(0)))+'</div><figcaption><b>'+m[0]+'</b><small>'+(role||m[1])+'</small></figcaption></figure>'}
+  add('d',head('فريق المجتمع','قيادة ومعلمون حول هدف واحد')+'<div class="crew"><div class="lead3">'+card(1,'side',.45)+card(0,'main',.2)+card(2,'side',.6)+'</div><div class="four">'+[3,4,5,6].map(function(i,k){return card(i,'t',.85+k*.14)}).join('')+'</div></div>','',18);
 
   add('c',head('نقطة الانطلاق','من أين بدأنا؟ نتائج الاختبارات الوطنية')+'<div class="g3" style="margin:auto 0">'+NEED.map(function(x,i){return '<div class="gauge r" style="--d:'+(.2+i*.2)+'">'+ring(x[1],x[1]+'٪')+'<h3>'+x[0]+'</h3></div>'}).join('')+'</div><p class="note r" style="--d:.9">مجال نواتج التعلم <b>61٪</b> • معيار التحصيل التعليمي <b>52.25٪</b> وهو الأولوية التطويرية للمدرسة</p>');
 
   add('a',head('لماذا يجتمعون؟','أربعة أهداف يعمل عليها المجتمع')+'<div class="goals">'+GOALS.map(function(g,i){return '<div class="card r" style="--d:'+(.2+i*.2)+'"><b>'+(i+1)+'</b><span>'+g+'</span></div>'}).join('')+'</div>');
 
-  var pos=[[860,380],[1540,120],[1540,400],[1540,660],[180,120],[180,400],[180,660]];
-  add('d',head('فريق المجتمع','قيادة ومعلمون حول هدف واحد')+'<div class="web"><svg viewBox="0 0 1720 760" preserveAspectRatio="none">'+pos.slice(1).map(function(p){return '<line x1="860" y1="380" x2="'+p[0]+'" y2="'+p[1]+'"/>'}).join('')+'</svg>'+team.map(function(m,i){return '<div class="node '+(i?'':'core')+'" style="left:'+pos[i][0]+'px;top:'+pos[i][1]+'px"><div class="r" style="--d:'+(.2+i*.12)+';display:contents"></div>'+av(m[0],m[2])+'<b>'+m[0]+'</b><small>'+m[1]+'</small></div>'}).join('')+'</div>');
-
-  add('e',supportSlide(team),'support',30);
+  add('b',head('الحصاد حتى اليوم','أرقام تتحدّث مع كل توثيق جديد')+'<div class="hv"><div class="r" style="--d:.2">'+ring(pct,'<span><span data-n="'+pct+'">0</span>٪<small>من البرامج منفّذة</small></span>','xl')+'</div><div class="k4">'+
+    [[list.length,'برنامجًا لنافس'],[done.length,'منفّذة وموثّقة'],[plans.length,'خطط تعمل معًا'],[photos,'صورة توثيق']].map(function(k,i){return '<div class="card r" style="--d:'+(.4+i*.15)+'"><b class="num" data-n="'+k[0]+'">0</b><span>'+k[1]+'</span></div>'}).join('')+'</div></div>');
 
   var per=12;
   for(var k=0;k<list.length;k+=per){
@@ -122,13 +120,13 @@ function build(list,team){
     add('d','<div class="pbg"'+(p.imgs[0]?' style="background-image:url('+p.imgs[0]+')"':'')+'></div><div class="veil"></div><div class="sg"><div class="tx"><div class="sec r">من الميدان • '+esc(p.plan)+'</div><h2 class="r" style="--d:.15">'+esc(p.name)+'</h2><div class="stats r" style="--d:.25"><span class="chip">'+date(p.date)+'</span>'+(e.location?'<span class="chip">'+esc(e.location)+'</span>':'')+(ben>0?'<span class="chip">'+ben+' مستفيدًا</span>':'')+'</div><p class="lead r" style="--d:.4">'+esc(e.description)+'</p>'+(outs.length?'<ul class="outs r" style="--d:.6">'+outs.map(function(o){return '<li>'+esc(o)+'</li>'}).join('')+'</ul>':'')+'<div class="who r" style="--d:.75">'+av(p.who,p.photo)+'<div><small>المنفّذ</small><b>'+esc(p.who)+'</b></div></div></div><div class="pols">'+p.imgs.slice(0,3).map(function(u,i){return '<div class="pol" style="--k:'+i+'"><i style="background-image:url('+u+')"></i></div>'}).join('')+'</div></div>','scene',13);
   });
 
-  var seen={},ch=[];done.forEach(function(p){var a=String(p.ex.challenges||'').trim(),b=String(p.ex.corrective||'').trim();if(a&&b&&!/^لا ?يوجد/.test(a)&&!seen[a]){seen[a]=1;ch.push([a,b])}});
-  for(var c=0;c<Math.min(ch.length,8);c+=4)add('c',head('التحسين المستمر','تحدٍّ واجهنا… وإجراء عالجه')+'<div class="ch">'+ch.slice(c,c+4).map(function(x,i){return '<div class="r" style="--d:'+(.2+i*.25)+'"><p>'+esc(x[0])+'</p><span>←</span><p>'+esc(x[1])+'</p></div>'}).join('')+'</div>');
-
   if(open.length)add('a',head('المحطات القادمة','ما بقي لاستكمال الرحلة')+'<div class="pg">'+open.slice(0,5).map(function(p,i){return '<div class="row r '+p.st+'" style="--d:'+(.2+i*.15)+'">'+av(p.who,p.photo)+'<div><b>'+esc(p.name)+'</b><small>'+esc(p.who)+'</small></div><div class="kpi"><small>المستهدف</small>'+esc(p.ind||'—')+'</div><div class="end"><span class="pill '+p.st+'">'+STL[p.st]+'</span><small>'+date(p.date)+'</small></div></div>'}).join('')+'</div>');
 
-  add('a','<div class="msg"><div class="sec r">فريق نافس</div><h2 class="r" style="--d:.1">ماذا <em>نريد؟</em></h2><div class="faces">'+team.map(function(m,i){return '<figure class="r" style="--d:'+(.3+i*.18)+'">'+av(m[0],m[2])+'<figcaption><b>'+m[0]+'</b><small>'+m[1]+'</small></figcaption></figure>'}).join('')+'</div>'+
-    '<p class="pledge r" style="--d:1.6">نعمل جاهدين للرقيّ بمستوى مدرستنا في <em>تحصيل طلابنا</em></p><div class="wants r" style="--d:1.9"><span>تحصيلٌ أعلى لكل طالب</span><span>مهاراتٌ متقنة بلا فجوات</span><span>تقدّمٌ مستمر في نتائج نافس</span></div><p class="lead r" style="--d:2.2">كل حصة دعم خطوة، وكل طالب يتقدّم إنجازٌ لنا جميعًا… ومعًا نصل.</p></div>','end',20);
+  add('e',supportSlide(team),'support',30);
+
+  var words=function(t,from,gold){return t.split(' ').map(function(w,i){return '<span class="w'+(gold?' g':'')+'" style="--d:'+(from+i*.16).toFixed(2)+'">'+w+'</span>'}).join(' ')};
+  add('a','<div class="msg"><div class="sec r">فريق نافس</div><h2 class="r" style="--d:.1">ماذا <em>نريد؟</em></h2><div class="faces">'+team.map(function(m,i){return '<figure style="--i:'+i+';--x:'+((i-3)*243)+'px"><div class="bob"><div class="orb">'+av(m[0],m[2])+'</div><figcaption><b>'+m[0]+'</b><small>'+m[1]+'</small></figcaption></div></figure>'}).join('')+'</div>'+
+    '<p class="pledge">'+words('نعمل جاهدين للرقيّ بمستوى مدرستنا في',2.1)+' '+words('تحصيل طلابنا',3.2,true)+'</p><div class="wants">'+['تحصيلٌ أعلى لكل طالب','مهاراتٌ متقنة بلا فجوات','تقدّمٌ مستمر في نتائج نافس'].map(function(t,i){return '<span style="--i:'+i+'">'+t+'</span>'}).join('')+'</div><p class="lead r" style="--d:4.4">كل حصة دعم خطوة، وكل طالب يتقدّم إنجازٌ لنا جميعًا… ومعًا نصل.</p></div>','end hope',22);
 
   add('b','<div class="thanks"><h1 class="r">شكرًا <em>لكم</em></h1><p class="lead r" style="--d:.3">المرحلة التالية: قياس الأثر — تحليل المحاكي مهارةً مهارة، ومقارنة القياس القبلي بالبعدي.<br>نرحّب بملاحظات فريق الإشراف وتوصياته.</p><div class="duo">'+
     [[team[0],'مدير المدرسة'],[team[1],'قائد المجتمع']].map(function(x,i){return '<figure class="r" style="--d:'+(.6+i*.25)+'">'+av(x[0][0],x[0][2])+'<figcaption><small>'+x[1]+'</small><b>أ. '+x[0][0]+'</b></figcaption></figure>'}).join('')+'</div></div>','end',30);

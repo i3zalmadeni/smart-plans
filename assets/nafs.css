@@ -60,13 +60,15 @@ em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webk
 .note{font-size:27px;line-height:1.8;color:var(--soft);text-align:center}.note b{color:#f3e3a8}
 .goals{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px}.goals .card{display:flex;align-items:center;gap:30px;font-size:36px;line-height:1.7;font-weight:700}.goals b{font-size:130px;color:transparent;-webkit-text-stroke:3px var(--gold-l);line-height:1}
 /* الفريق */
-.web{flex:1;position:relative}.web svg{position:absolute;inset:0;width:100%;height:100%}
-.web line{stroke:rgba(230,207,143,.4);stroke-width:3;stroke-dasharray:8 12;animation:flow 2s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-40}}
-.node{position:absolute;width:380px;margin-inline:-190px;transform:translateY(-50%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.node .av{width:128px;height:128px;font-size:52px;margin-bottom:8px}.node b{font-size:30px}.node small{font-size:21px;color:var(--gold-l);font-weight:700}
-.node.core .av{width:210px;height:210px;border-width:7px;font-size:80px}.node.core b{font-size:38px}
-/* المسار */
+/* الفريق */
+.crew{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.lead3,.four{display:flex;justify-content:center;align-items:flex-end;gap:44px}.four{gap:32px}
+.pf{position:relative;width:250px;height:300px;border-radius:125px 125px 30px 30px;padding:6px;background:linear-gradient(160deg,#f3e3a8,var(--gold) 45%,rgba(201,162,74,.15));box-shadow:0 28px 50px -18px rgba(0,0,0,.6)}
+.pf.main{width:310px;height:370px;border-radius:155px 155px 34px 34px;box-shadow:0 0 70px rgba(230,207,143,.35),0 30px 55px -18px rgba(0,0,0,.6)}
+.pf.t{height:290px;width:270px;border-radius:135px 135px 30px 30px}
+.ph{width:100%;height:100%;border-radius:inherit;overflow:hidden;background:var(--g700) center top/cover;display:grid;place-items:center;font-size:96px;font-weight:800}
+.pf figcaption{position:absolute;inset:auto 6px 6px;padding:34px 8px 12px;text-align:center;border-radius:0 0 26px 26px;background:linear-gradient(transparent,rgba(5,30,22,.88) 35%,rgba(5,30,22,.97))}
+.pf b{display:block;font-size:21px;line-height:1.35}.pf.main b{font-size:27px}.pf small{display:block;font-size:18px;font-weight:800;color:var(--gold-l)}.pf.main small{font-size:22px}
 .road{flex:1;position:relative}.road>svg{position:absolute;inset:0;width:1720px;height:760px;overflow:visible}
 .trk{fill:none;stroke:rgba(255,255,255,.12);stroke-width:34;stroke-linecap:round}
 .trk2{fill:none;stroke:var(--gold-l);stroke-width:6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
@@ -101,8 +103,6 @@ em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webk
 .pol:only-child{width:720px;height:540px;right:30px;top:80px;--r:2deg}
 .scene.on .pol{animation:pol 1.2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.7s + var(--k)*.6s)}
 @keyframes pol{from{opacity:0;transform:translateY(80px) rotate(0) scale(.85)}to{opacity:1;transform:rotate(var(--r))}}
-.ch{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px}
-.ch div{display:grid;grid-template-columns:1fr 70px 1.2fr;align-items:center;gap:20px}.ch p{padding:24px 34px;border-radius:24px;font-size:29px;line-height:1.6;background:rgba(255,180,167,.13);border:1px solid rgba(255,180,167,.35)}.ch p+span+p{background:rgba(127,227,176,.13);border-color:rgba(127,227,176,.35)}.ch span{text-align:center;font-size:44px;color:var(--gold-l)}
 .end{justify-content:center}.thanks{margin:auto;text-align:center;display:flex;flex-direction:column;gap:20px;align-items:center}
 .bar{position:absolute;bottom:20px;left:50%;translate:-50% 0;z-index:20;display:flex;direction:rtl;align-items:center;gap:10px;padding:7px 16px;border-radius:99px;background:rgba(8,18,28,.65);border:1px solid rgba(255,255,255,.2);white-space:nowrap}
 .bar button{width:46px;height:46px;border-radius:50%;font-size:22px;background:rgba(255,255,255,.12)}.bar button:hover{background:var(--gold);color:#2a2208}
@@ -149,4 +149,21 @@ em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webk
 .duo{display:flex;gap:110px;margin-top:14px}.duo figure{display:flex;flex-direction:column;align-items:center;gap:16px}
 .duo .av{width:250px;height:250px;font-size:90px;border-width:8px;box-shadow:0 0 0 14px rgba(230,207,143,.14),0 26px 50px rgba(0,0,0,.4)}
 .duo small{display:block;font-size:24px;color:var(--gold-l);font-weight:800}.duo b{font-size:30px}
+/* حركة «ماذا نريد؟» */
+.slide.hope{transform:scale(1.18);filter:blur(14px)}.slide.hope.on{transform:none;filter:none}
+.faces figure{opacity:0}.slide.on .faces figure{animation:fan 1.3s cubic-bezier(.2,1.25,.35,1) both;animation-delay:calc(.45s + var(--i)*.13s)}
+@keyframes fan{from{opacity:0;transform:translateX(var(--x)) scale(.2) rotate(-220deg)}to{opacity:1;transform:none}}
+.bob{display:flex;flex-direction:column;align-items:center;gap:14px}
+.slide.on .bob{animation:bob 3.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}
+@keyframes bob{0%,100%{transform:translateY(-14px) rotate(-1.5deg)}50%{transform:translateY(14px) rotate(1.5deg)}}
+.orb{position:relative;padding:8px;border-radius:50%}
+.orb::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(transparent,#f3e3a8,transparent 40%,#7fe3b0,transparent 80%);animation:spin 4s linear infinite}
+.orb .av{position:relative;box-shadow:0 22px 44px rgba(0,0,0,.4)}
+.pledge .w{display:inline-block;opacity:0}.slide.on .pledge .w{animation:word .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--d)*1s)}
+@keyframes word{from{opacity:0;transform:translateY(36px) scale(.6);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.pledge .w.g{color:#f3e3a8;text-shadow:0 0 30px rgba(230,207,143,.55)}
+.slide.on .pledge .w.g{animation:word .7s cubic-bezier(.2,1.4,.4,1) both,glow 2.4s ease-in-out infinite;animation-delay:calc(var(--d)*1s),4.2s}
+@keyframes glow{50%{text-shadow:0 0 48px rgba(243,227,168,1)}}
+.wants span{opacity:0}.slide.on .wants span{animation:pop .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(3.7s + var(--i)*.25s)}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
