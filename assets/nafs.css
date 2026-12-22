@@ -103,9 +103,50 @@ em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webk
 @keyframes pol{from{opacity:0;transform:translateY(80px) rotate(0) scale(.85)}to{opacity:1;transform:rotate(var(--r))}}
 .ch{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px}
 .ch div{display:grid;grid-template-columns:1fr 70px 1.2fr;align-items:center;gap:20px}.ch p{padding:24px 34px;border-radius:24px;font-size:29px;line-height:1.6;background:rgba(255,180,167,.13);border:1px solid rgba(255,180,167,.35)}.ch p+span+p{background:rgba(127,227,176,.13);border-color:rgba(127,227,176,.35)}.ch span{text-align:center;font-size:44px;color:var(--gold-l)}
-.end{justify-content:center}.thanks{margin:auto;text-align:center;display:flex;flex-direction:column;gap:26px;align-items:center}
+.end{justify-content:center}.thanks{margin:auto;text-align:center;display:flex;flex-direction:column;gap:20px;align-items:center}
 .bar{position:absolute;bottom:20px;left:50%;translate:-50% 0;z-index:20;display:flex;direction:rtl;align-items:center;gap:10px;padding:7px 16px;border-radius:99px;background:rgba(8,18,28,.65);border:1px solid rgba(255,255,255,.2);white-space:nowrap}
 .bar button{width:46px;height:46px;border-radius:50%;font-size:22px;background:rgba(255,255,255,.12)}.bar button:hover{background:var(--gold);color:#2a2208}
 .cnt{direction:ltr;font-size:17px;font-weight:700;min-width:70px;text-align:center;color:var(--soft)}
 .dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.28);cursor:pointer}.dots i.cur{width:32px;background:var(--gold)}
+/* الدعم التعليمي المكثف — هوية مدرسة البيانات الذكية */
+.bg.e{background:radial-gradient(900px 600px at 15% 15%,rgba(60,196,201,.45),transparent 62%),radial-gradient(700px 500px at 90% 95%,rgba(240,179,74,.2),transparent 62%),linear-gradient(160deg,#0b1a24,#123c43 60%,#0c6f82)}
+.support{padding:112px 70px 92px;gap:20px}
+.support .sec{color:#f0b34a}.support .sec::before{background:#f0b34a}
+.sp-top{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:stretch}
+.sp-title{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.sp-title h2{font-size:48px}.sp-title h2 span{display:block;font-size:30px;color:#62d3d6;font-weight:700}
+.sp-subs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sp-subs div{background:rgba(255,255,255,.07);border:1px solid rgba(98,211,214,.28);border-radius:16px;padding:8px 18px;display:grid;grid-template-columns:1fr auto;align-items:center;font-size:20px}
+.sp-subs b{font-size:28px}.sp-subs i{grid-column:1/-1;height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.sp-subs u{display:block;height:100%;width:0;border-radius:5px}.slide.on .sp-subs u{width:var(--w);transition:width 2s cubic-bezier(.2,.8,.2,1) .6s}
+.sp-total{display:flex;align-items:center;gap:26px;padding:12px 30px;border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(240,179,74,.55)}
+.ring.tot{width:200px;height:200px}.ring.tot b{font-size:48px}.ring.tot .rf{stroke:#f0b34a}
+.sp-total h3{font-size:25px;color:#f0b34a;margin-bottom:4px}.sp-total p{font-size:21px;color:#cfe8ea}.sp-total p b{font-size:34px;color:#fff;display:inline-block;min-width:52px}
+.sp-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;min-height:0}
+.sp-card{display:flex;flex-direction:column;gap:9px;padding:16px 22px;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-top:7px solid var(--c)}
+.sp-who{display:flex;align-items:center;gap:14px}.sp-who .av{width:58px;height:58px;font-size:24px;border-color:var(--c);background-color:#0c6f82}
+.sp-who small{display:block;font-size:17px;color:var(--c);font-weight:800}.sp-who b{font-size:26px}
+.sp-kpi{display:flex;align-items:center;justify-content:center;gap:26px}.ring.sm{width:124px;height:124px}.ring.sm b{font-size:28px}.ring.sm .rf{stroke:var(--c)}
+.sp-kpi p{font-size:19px;color:#cfe8ea;line-height:1.45}.sp-kpi p b{font-size:36px;color:#fff;display:inline-block;min-width:46px}
+.sp-cells{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;min-height:32px;align-content:center}.sp-cells.many{grid-template-columns:repeat(20,1fr);gap:3px}
+.sp-cells i{height:20px;border-radius:4px;background:rgba(255,255,255,.14)}.sp-cells.many i{height:14px}
+.slide.on .sp-cells i.on{animation:cell .4s both;animation-delay:calc(1s + var(--k)*.045s)}@keyframes cell{from{background:rgba(255,255,255,.14);transform:scale(.4)}}
+.sp-cells i.on{background:var(--c)}
+.sp-note{font-size:16px;color:#b7d5d8;text-align:center}
+.sp-card h4{font-size:19px;color:var(--c);border-top:1px solid rgba(255,255,255,.14);padding-top:8px}
+.sp-card ul{list-style:none;display:flex;flex-direction:column;gap:3px}.sp-card ul.two{display:block;columns:2}
+.sp-card li{font-size:18px;line-height:1.5;position:relative;padding-inline-start:18px;break-inside:avoid}.sp-card li::before{content:"";position:absolute;inset-inline-start:0;top:10px;width:8px;height:8px;border-radius:2px;background:var(--c)}
+.sp-empty{flex:1;min-height:90px;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.28);border-radius:16px;font-size:19px;color:#b7d5d8}
+/* رسالة الفريق والختام */
+.msg{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;width:100%}
+.msg h2{font-size:76px}
+.faces{display:flex;justify-content:center;gap:18px;width:100%;margin:6px 0}
+.faces figure{width:225px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.faces .av{width:194px;height:194px;font-size:72px;border-width:6px;box-shadow:0 0 0 10px rgba(230,207,143,.14),0 22px 44px rgba(0,0,0,.4)}
+.faces b{display:block;font-size:21px;line-height:1.45}.faces small{font-size:18px;color:var(--gold-l);font-weight:700}
+.pledge{font-size:46px;font-weight:800;line-height:1.5}
+.wants{display:flex;gap:18px}.wants span{padding:10px 30px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(230,207,143,.5);font-size:28px;font-weight:700}
+.duo{display:flex;gap:110px;margin-top:14px}.duo figure{display:flex;flex-direction:column;align-items:center;gap:16px}
+.duo .av{width:250px;height:250px;font-size:90px;border-width:8px;box-shadow:0 0 0 14px rgba(230,207,143,.14),0 26px 50px rgba(0,0,0,.4)}
+.duo small{display:block;font-size:24px;color:var(--gold-l);font-weight:800}.duo b{font-size:30px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}

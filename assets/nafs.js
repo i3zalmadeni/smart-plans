@@ -6,7 +6,32 @@ var REFRESH=120000,SECONDS=14;
 /* مؤشرات الانطلاق كما وردت في وصف احتياج برامج نافس (1448هـ) */
 var NEED=[['القراءة',38.71],['الرياضيات',53.3],['العلوم',65.06]];
 var GOALS=['رفع التحصيل ونتائج المدرسة في اختبارات نافس','تحليل النتائج وتشخيص الفجوات وتحديد الأولويات','تبادل الخبرات وتطوير استراتيجيات التعليم','تصميم التدخلات وتنفيذها ومتابعة أثرها'];
-var TEAM=[['عبدالعزيز بن يوسف المديني','قائد المجتمع',/المديني/],['خالد بن عبدالرحمن الباش','مدير المدرسة',/الباش/],['منير بن محمد العمير','وكيل المدرسة',/العمير/],['عبدالله فهد الهقيش','الرياضيات',/الهقيش/],['عبدالعزيز محمد الحمدان','العلوم',/الحمدان/],['نايف بن عبدالرحمن العرفج','اللغة العربية',/العرفج/],['فهد بن صالح الصرعاوي','اللغة العربية',/الصرعاوي/]];
+var TEAM=[['خالد بن عبدالرحمن الباش','قائد المدرسة',/الباش/],['عبدالعزيز بن يوسف المديني','قائد المجتمع',/المديني/],['منير بن محمد العمير','وكيل المدرسة',/العمير/],['عبدالله فهد الهقيش','الرياضيات',/الهقيش/],['عبدالعزيز محمد الحمدان','العلوم',/الحمدان/],['نايف بن عبدالرحمن العرفج','اللغة العربية',/العرفج/],['فهد بن صالح الصرعاوي','اللغة العربية',/الصرعاوي/]];
+/* الدعم التعليمي المكثف — الصف الثالث المتوسط. عدّل الأرقام أو المهارات هنا، والنسب والإجمالي تُحسب تلقائيًا.
+   مهارات الرياضيات: أضفها داخل skills:[] كنصوص، وتظهر مكان العبارة المؤقتة. */
+var ARABIC_SKILLS=['الفهم القرائي','تحليل النصوص','تحديد الفكرة الرئيسية والأفكار الفرعية','التضاد والترادف'];
+var SUPPORT=[
+  {subject:'اللغة العربية',name:'نايف العرفج',done:12,target:14,color:'#5fd0d4',skills:ARABIC_SKILLS},
+  {subject:'اللغة العربية',name:'فهد الصرعاوي',done:12,target:14,color:'#8fb1ee',skills:ARABIC_SKILLS},
+  {subject:'الرياضيات',name:'عبدالله الهقيش',done:24,target:40,note:'10 حصص لكل فصل من الفصول الأربعة',color:'#f0b34a',skills:[]},
+  {subject:'العلوم',name:'عبدالعزيز الحمدان',done:8,target:14,note:'7 حصص لكل فصل',color:'#c3a2ec',skills:['تنظيم المخلوقات الحية وتصنيفها','تركيب الخلية ووظائفها','الوراثة','DNA وRNA','الزلازل: أسبابها وأنواعها','البراكين: أسبابها وأنواعها','الصفائح الأرضية: تركيبها وعددها']}
+];
+function pc1(d,t){return t?Math.round(1000*d/t)/10:0}
+function ltr(x){return '<bdi dir="ltr">'+x+'</bdi>'}
+function supportSlide(team){
+  var D=SUPPORT.reduce(function(a,x){return a+x.done},0),T=SUPPORT.reduce(function(a,x){return a+x.target},0),all=pc1(D,T),subs=[];
+  SUPPORT.forEach(function(x){var g=subs.filter(function(y){return y.n===x.subject})[0];if(!g)subs.push(g={n:x.subject,d:0,t:0,c:x.color});g.d+=x.done;g.t+=x.target});
+  return '<header class="sp-top"><div class="sp-title"><div class="sec r">مدرسة البيانات الذكية • لوحة المنجزات</div><h2 class="r" style="--d:.1">منجزات برنامج الدعم التعليمي المكثف<span>الصف الثالث المتوسط</span></h2>'+
+    '<div class="sp-subs r" style="--d:.25">'+subs.map(function(g){return '<div><span>'+g.n+'</span><b>'+ltr(pc1(g.d,g.t)+'%')+'</b><i><u style="--w:'+pc1(g.d,g.t)+'%;background:'+g.c+'"></u></i></div>'}).join('')+'</div></div>'+
+    '<div class="sp-total r" style="--d:.2">'+ring(all,ltr(all+'%'),'tot')+'<div><h3>نسبة التنفيذ الإجمالية</h3><p><b data-n="'+D+'">0</b> حصة منفذة</p><p><b data-n="'+T+'">0</b> حصة مستهدفة</p><p class="rest"><b data-n="'+Math.max(0,T-D)+'">0</b> حصة متبقية</p></div></div></header>'+
+    '<div class="sp-grid">'+SUPPORT.map(function(x,i){
+      var p=pc1(x.done,x.target),m=team.filter(function(t){return t[0].indexOf(x.name.split(' ').pop())>=0})[0],cells='';
+      for(var k=0;k<x.target;k++)cells+='<i class="'+(k<x.done?'on':'')+'" style="--k:'+k+'"></i>';
+      return '<article class="sp-card r" style="--c:'+x.color+';--d:'+(.4+i*.15)+'"><div class="sp-who">'+av(x.name,m&&m[2])+'<div><small>'+x.subject+'</small><b>'+x.name+'</b></div></div>'+
+        '<div class="sp-kpi">'+ring(p,ltr(p+'%'),'sm')+'<div><p><b>'+x.done+'</b> منفذة</p><p><b>'+x.target+'</b> مستهدفة</p></div></div>'+
+        '<div class="sp-cells'+(x.target>20?' many':'')+'">'+cells+'</div><div class="sp-note">'+(x.note||'كل مربع يمثل حصة')+'</div>'+
+        '<h4>المهارات</h4>'+(x.skills.length?'<ul class="'+(x.skills.length>7?'two':'')+'">'+x.skills.map(function(k){return '<li>'+esc(k)+'</li>'}).join('')+'</ul>':'<div class="sp-empty">تُضاف المهارات لاحقًا</div>')+'</article>'}).join('')+'</div>';
+}
 var NAFS=/(^|[^\u0621-\u064A])[وبل]?نافس($|[^\u0621-\u064A])/;
 var STL={done:'منفّذ',soon:'مجدول',wt:'قيد الاستكمال'};
 
@@ -78,6 +103,8 @@ function build(list,team){
   var pos=[[860,380],[1540,120],[1540,400],[1540,660],[180,120],[180,400],[180,660]];
   add('d',head('فريق المجتمع','قيادة ومعلمون حول هدف واحد')+'<div class="web"><svg viewBox="0 0 1720 760" preserveAspectRatio="none">'+pos.slice(1).map(function(p){return '<line x1="860" y1="380" x2="'+p[0]+'" y2="'+p[1]+'"/>'}).join('')+'</svg>'+team.map(function(m,i){return '<div class="node '+(i?'':'core')+'" style="left:'+pos[i][0]+'px;top:'+pos[i][1]+'px"><div class="r" style="--d:'+(.2+i*.12)+';display:contents"></div>'+av(m[0],m[2])+'<b>'+m[0]+'</b><small>'+m[1]+'</small></div>'}).join('')+'</div>');
 
+  add('e',supportSlide(team),'support',30);
+
   var per=12;
   for(var k=0;k<list.length;k+=per){
     var part=list.slice(k,k+per),cols=4,pts=part.map(function(p,i){var row=Math.floor(i/cols),c=i%cols;if(row%2)c=cols-1-c;return [1500-c*426,70+row*240]});
@@ -100,7 +127,11 @@ function build(list,team){
 
   if(open.length)add('a',head('المحطات القادمة','ما بقي لاستكمال الرحلة')+'<div class="pg">'+open.slice(0,5).map(function(p,i){return '<div class="row r '+p.st+'" style="--d:'+(.2+i*.15)+'">'+av(p.who,p.photo)+'<div><b>'+esc(p.name)+'</b><small>'+esc(p.who)+'</small></div><div class="kpi"><small>المستهدف</small>'+esc(p.ind||'—')+'</div><div class="end"><span class="pill '+p.st+'">'+STL[p.st]+'</span><small>'+date(p.date)+'</small></div></div>'}).join('')+'</div>');
 
-  add('b','<div class="thanks"><h1 class="r">شكرًا <em>لكم</em></h1><p class="lead r" style="--d:.3">المرحلة التالية: قياس الأثر — تحليل المحاكي مهارةً مهارة، ومقارنة القياس القبلي بالبعدي.<br>نرحّب بملاحظات فريق الإشراف وتوصياته.</p><span class="chip r" style="--d:.6">مدير المدرسة: أ. خالد بن عبدالرحمن الباش • قائد المجتمع: أ. عبدالعزيز بن يوسف المديني</span></div>','end');
+  add('a','<div class="msg"><div class="sec r">فريق نافس</div><h2 class="r" style="--d:.1">ماذا <em>نريد؟</em></h2><div class="faces">'+team.map(function(m,i){return '<figure class="r" style="--d:'+(.3+i*.18)+'">'+av(m[0],m[2])+'<figcaption><b>'+m[0]+'</b><small>'+m[1]+'</small></figcaption></figure>'}).join('')+'</div>'+
+    '<p class="pledge r" style="--d:1.6">نعمل جاهدين للرقيّ بمستوى مدرستنا في <em>تحصيل طلابنا</em></p><div class="wants r" style="--d:1.9"><span>تحصيلٌ أعلى لكل طالب</span><span>مهاراتٌ متقنة بلا فجوات</span><span>تقدّمٌ مستمر في نتائج نافس</span></div><p class="lead r" style="--d:2.2">كل حصة دعم خطوة، وكل طالب يتقدّم إنجازٌ لنا جميعًا… ومعًا نصل.</p></div>','end',20);
+
+  add('b','<div class="thanks"><h1 class="r">شكرًا <em>لكم</em></h1><p class="lead r" style="--d:.3">المرحلة التالية: قياس الأثر — تحليل المحاكي مهارةً مهارة، ومقارنة القياس القبلي بالبعدي.<br>نرحّب بملاحظات فريق الإشراف وتوصياته.</p><div class="duo">'+
+    [[team[0],'مدير المدرسة'],[team[1],'قائد المجتمع']].map(function(x,i){return '<figure class="r" style="--d:'+(.6+i*.25)+'">'+av(x[0][0],x[0][2])+'<figcaption><small>'+x[1]+'</small><b>أ. '+x[0][0]+'</b></figcaption></figure>'}).join('')+'</div></div>','end',30);
   return S;
 }
 
