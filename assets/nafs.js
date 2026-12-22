@@ -93,7 +93,7 @@ function build(list,team){
     ['القراءة','الرياضيات','العلوم','المحاكاة'].map(function(t,i){var a=i*Math.PI/2;return '<span style="left:'+(50+50*Math.cos(a))+'%;top:'+(50+50*Math.sin(a))+'%">'+t+'</span>'}).join('')+
     '</div><div class="emblem"><b>نافس</b><small>لبيد 1448هـ</small></div></div></div>');
 
-  function card(i,cls,d,role){var m=team[i],u=pub(m[2]);return '<figure class="pf r '+cls+'" style="--d:'+d+'"><div class="ph"'+(okImg(u)?' style="background-image:url('+u+')">':'>'+esc(m[0].charAt(0)))+'</div><figcaption><b>'+m[0]+'</b><small>'+(role||m[1])+'</small></figcaption></figure>'}
+  function card(i,cls,d){var m=team[i];return '<figure class="pf r '+cls+'" style="--d:'+d+'">'+av(m[0],m[2])+'<figcaption><b>'+m[0]+'</b><small>'+m[1]+'</small></figcaption></figure>'}
   add('d',head('فريق المجتمع','قيادة ومعلمون حول هدف واحد')+'<div class="crew"><div class="lead3">'+card(1,'side',.45)+card(0,'main',.2)+card(2,'side',.6)+'</div><div class="four">'+[3,4,5,6].map(function(i,k){return card(i,'t',.85+k*.14)}).join('')+'</div></div>','',18);
 
   add('c',head('نقطة الانطلاق','من أين بدأنا؟ نتائج الاختبارات الوطنية')+'<div class="g3" style="margin:auto 0">'+NEED.map(function(x,i){return '<div class="gauge r" style="--d:'+(.2+i*.2)+'">'+ring(x[1],x[1]+'٪')+'<h3>'+x[0]+'</h3></div>'}).join('')+'</div><p class="note r" style="--d:.9">مجال نواتج التعلم <b>61٪</b> • معيار التحصيل التعليمي <b>52.25٪</b> وهو الأولوية التطويرية للمدرسة</p>');
@@ -125,7 +125,7 @@ function build(list,team){
   add('e',supportSlide(team),'support',30);
 
   var words=function(t,from,gold){return t.split(' ').map(function(w,i){return '<span class="w'+(gold?' g':'')+'" style="--d:'+(from+i*.16).toFixed(2)+'">'+w+'</span>'}).join(' ')};
-  add('a','<div class="msg"><div class="sec r">فريق نافس</div><h2 class="r" style="--d:.1">ماذا <em>نريد؟</em></h2><div class="faces">'+team.map(function(m,i){return '<figure style="--i:'+i+';--x:'+((i-3)*243)+'px"><div class="bob"><div class="orb">'+av(m[0],m[2])+'</div><figcaption><b>'+m[0]+'</b><small>'+m[1]+'</small></figcaption></div></figure>'}).join('')+'</div>'+
+  add('a','<div class="msg"><div class="sec r">فريق نافس</div><h2 class="r" style="--d:.1">ماذا <em>نريد؟</em></h2><div class="faces">'+[0,2,1,3,4,5,6].map(function(k,i){var m=team[k];return '<figure style="--i:'+i+';--x:'+((i-3)*243)+'px"><div class="bob"><div class="orb">'+av(m[0],m[2])+'</div><figcaption><b>'+m[0]+'</b><small>'+m[1]+'</small></figcaption></div></figure>'}).join('')+'</div>'+
     '<p class="pledge">'+words('نعمل جاهدين للرقيّ بمستوى مدرستنا في',2.1)+' '+words('تحصيل طلابنا',3.2,true)+'</p><div class="wants">'+['تحصيلٌ أعلى لكل طالب','مهاراتٌ متقنة بلا فجوات','تقدّمٌ مستمر في نتائج نافس'].map(function(t,i){return '<span style="--i:'+i+'">'+t+'</span>'}).join('')+'</div><p class="lead r" style="--d:4.4">كل حصة دعم خطوة، وكل طالب يتقدّم إنجازٌ لنا جميعًا… ومعًا نصل.</p></div>','end hope',22);
 
   add('b','<div class="thanks"><h1 class="r">شكرًا <em>لكم</em></h1><p class="lead r" style="--d:.3">المرحلة التالية: قياس الأثر — تحليل المحاكي مهارةً مهارة، ومقارنة القياس القبلي بالبعدي.<br>نرحّب بملاحظات فريق الإشراف وتوصياته.</p><div class="duo">'+

@@ -61,14 +61,12 @@ em{font-style:normal;background:linear-gradient(90deg,var(--gold),#f3e3a8);-webk
 .goals{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px}.goals .card{display:flex;align-items:center;gap:30px;font-size:36px;line-height:1.7;font-weight:700}.goals b{font-size:130px;color:transparent;-webkit-text-stroke:3px var(--gold-l);line-height:1}
 /* الفريق */
 /* الفريق */
-.crew{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
-.lead3,.four{display:flex;justify-content:center;align-items:flex-end;gap:44px}.four{gap:32px}
-.pf{position:relative;width:250px;height:300px;border-radius:125px 125px 30px 30px;padding:6px;background:linear-gradient(160deg,#f3e3a8,var(--gold) 45%,rgba(201,162,74,.15));box-shadow:0 28px 50px -18px rgba(0,0,0,.6)}
-.pf.main{width:310px;height:370px;border-radius:155px 155px 34px 34px;box-shadow:0 0 70px rgba(230,207,143,.35),0 30px 55px -18px rgba(0,0,0,.6)}
-.pf.t{height:290px;width:270px;border-radius:135px 135px 30px 30px}
-.ph{width:100%;height:100%;border-radius:inherit;overflow:hidden;background:var(--g700) center top/cover;display:grid;place-items:center;font-size:96px;font-weight:800}
-.pf figcaption{position:absolute;inset:auto 6px 6px;padding:34px 8px 12px;text-align:center;border-radius:0 0 26px 26px;background:linear-gradient(transparent,rgba(5,30,22,.88) 35%,rgba(5,30,22,.97))}
-.pf b{display:block;font-size:21px;line-height:1.35}.pf.main b{font-size:27px}.pf small{display:block;font-size:18px;font-weight:800;color:var(--gold-l)}.pf.main small{font-size:22px}
+.crew{flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.lead3,.four{display:flex;justify-content:center;align-items:flex-end;gap:120px}.four{gap:80px}
+.pf{width:300px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.pf .av{width:220px;height:220px;font-size:80px;border-width:5px;background-position:center top}
+.pf.main .av{width:270px;height:270px;font-size:100px}
+.pf b{display:block;font-size:24px;line-height:1.4}.pf.main b{font-size:30px}.pf small{display:block;font-size:20px;font-weight:700;color:var(--gold-l)}
 .road{flex:1;position:relative}.road>svg{position:absolute;inset:0;width:1720px;height:760px;overflow:visible}
 .trk{fill:none;stroke:rgba(255,255,255,.12);stroke-width:34;stroke-linecap:round}
 .trk2{fill:none;stroke:var(--gold-l);stroke-width:6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
