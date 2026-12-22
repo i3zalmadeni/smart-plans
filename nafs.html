@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a3d2e">
+<title>مجتمع نافس — يحدث في لبيد</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5/arabic-800.css">
+<link rel="stylesheet" href="assets/nafs.css?v=1">
+</head>
+<body>
+<div id="stage">
+  <div class="bgs" id="bgs"><i class="bg a"></i><i class="bg b"></i><i class="bg c"></i><i class="bg d"></i></div>
+  <canvas id="net" width="1920" height="1080"></canvas>
+  <div id="prog"></div>
+  <header class="brand"><span class="lg">ل</span><div><h3>يحدث في لبيد</h3><p>مجتمع نافس</p></div><div class="org"><b>متوسطة لبيد بن ربيعة</b>وزارة التعليم • 1448هـ</div></header>
+  <div class="live" id="live"><i></i><span>جارٍ التحديث…</span></div>
+  <main id="slides"><section class="slide on"><div class="wait">نجمع آخر ما حدث في مجتمع نافس…</div></section></main>
+  <nav class="bar" aria-label="التحكم في العرض">
+    <button type="button" id="bPrev" aria-label="السابق">→</button>
+    <button type="button" id="bPlay" aria-label="إيقاف أو تشغيل">❚❚</button>
+    <button type="button" id="bNext" aria-label="التالي">←</button>
+    <span class="cnt" id="cnt"></span><span class="dots" id="dots"></span>
+    <button type="button" id="bFs" aria-label="ملء الشاشة">⛶</button>
+  </nav>
+</div>
+<script src="assets/config.js"></script>
+<script src="assets/nafs.js?v=1"></script>
+</body>
+</html>
