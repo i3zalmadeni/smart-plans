@@ -261,7 +261,7 @@
       if (SP.signedIn) { location.replace('#dashboard'); return; }
       SP.ready.then(function () { if (SP.signedIn && location.hash === '#login') location.replace('#dashboard'); });
       v.innerHTML = '<div class="sp-login"><img class="lgi" src="assets/core-logo.svg" alt="" width="84" height="84">' +
-        '<h2>النواة الرقمية</h2><p class="to">الخطط الذكية</p><p class="sub">تسجيل الدخول · متوسطة لبيد بن ربيعة</p>' +
+        '<h2>النواة الرقمية</h2><p class="to">الخطط الذكية</p><p class="sub">تسجيل دخول المنسوبين · متوسطة لبيد بن ربيعة</p>' +
         '<form id="lg-f"><label for="lg-e">معرّف الدخول</label><input id="lg-e" type="text" required autocomplete="username" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="أرقام أو حروف إنجليزية">' +
         '<label for="lg-p">كلمة المرور</label><input id="lg-p" type="password" required autocomplete="current-password" dir="ltr">' +
         '<label class="lgchk" for="lg-rm"><input id="lg-rm" type="checkbox"><span>حفظ معلوماتي<small>يحفظ معرّف الدخول على هذا الجهاز فقط، ولا تُحفظ كلمة المرور.</small></span></label>' +

@@ -60,7 +60,7 @@ function pageMe(){
       <span class="pb-ra">${chip(p)}${k==='x'?'':docBtn(p)}${openBtn(p)}</span></div>`};
   return `<div class="cd cp-board pb">${head}${tiles}${spot}<section class="panel pb-list"><div class="pb-lh"><h3>${lbl}<b>${list.length}</b></h3></div>${list.length?list.map(item).join(''):`<p class="muted cp-empty">${S.f==='due'?'لا توجد برامج بانتظار التوثيق. أحسنت.':'لا توجد برامج في هذا التصنيف.'}</p>`}</section></div>`}
 
-function lock(sg){return `<div class="wrap"><div class="ex-lock">${ic('user')}<h2>${sg?'حسابك غير مرتبط بمنسوبي النواة':'سجّل الدخول لعرض مكتبك'}</h2><p class="muted">${sg?'يلزم أن يكون حسابك منسوبًا نشطًا في النواة الرقمية لتظهر برامجك. راجع مدير النواة.':'الدخول موحد بمعرّف الدخول نفسه في النواة الرقمية.'}</p>${sg?'':'<button class="btn pri" type="button" id="ex-login">دخول</button>'}</div></div>`}
+function lock(sg){return `<div class="wrap"><div class="ex-lock">${ic('user')}<h2>${sg?'حسابك غير مرتبط بمنسوبي النواة':'سجّل الدخول لعرض مكتبك'}</h2><p class="muted">${sg?'يلزم أن يكون حسابك منسوبًا نشطًا في النواة الرقمية لتظهر برامجك. راجع مدير النواة.':'الدخول موحد بمعرّف الدخول نفسه في النواة الرقمية.'}</p>${sg?'':'<button class="btn pri" type="button" id="ex-login">دخول المنسوبين</button>'}</div></div>`}
 
 const _route=route;
 route=function(keep){
