@@ -2032,6 +2032,13 @@ let DB=null, ASSETS=null, DL=null, USER=null, EX=[], EXRAW=[], READY=false;
 /* النشر بعد الاعتماد فقط: غير المعتمد يراه أصحاب صلاحية الإضافة/التعديل والمنفذ صاحب التقرير، ولا يراه الزوار */
 const execVisible=e=>!e||!!e.approved_at||e.kind==='coordinator'||!!(window.SP&&((SP.can&&(SP.can('add')||SP.can('edit')))||(e.executor_staff_id&&SP.access&&SP.access.staff_id===e.executor_staff_id)));
 const syncEX=()=>{EX=EXRAW.filter(execVisible)};
+/* الأخبار والتقارير لمنسوبي المدرسة بعد تسجيل الدخول؛ والزائر يرى الخبر المنشور للعامة فقط (public مع الاعتماد) */
+const isStaff=()=>!window.SP||!!(SP.signedIn&&SP.access&&(SP.access.executor||SP.access.admin||SP.access.view));
+const canRead=e=>!!e&&(isStaff()||(!!e.public&&!!e.approved_at));
+const visTag=e=>isStaff()&&e.approved_at?`<span class="tag">${e.public?'منشور للعامة':'خاص بالمنسوبين'}</span>`:'';
+const staffBtn=()=>window.SP&&!SP.signedIn?'<button class="btn pri" type="button" data-stafflogin>دخول المنسوبين</button>':'';
+const staffGate=t=>`<div class="empty"><p style="margin:0 0 6px"><b>${t}</b></p><p style="margin:0 0 12px">متاح لمنسوبي المدرسة بعد تسجيل الدخول.</p>${staffBtn()}</div>`;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-stafflogin]')&&window.SP&&SP.login)SP.login()});
 const exFor=id=>EX.filter(e=>e.programId===id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 const done=p=>exFor(p.id).length>0;
 const stat=p=>window.CD_DS?window.CD_DS(p):(done(p)?'مكتمل':p.status);
@@ -2129,6 +2136,7 @@ function reportSheets(p,e){
   return p1+p2}
 function reportPage(id){
   if(!READY)return '<div class="empty">جارٍ تحميل التقرير…</div>';
+  if(!isStaff())return staffGate('تقرير التنفيذ الموثّق');
   const e=EX.find(x=>String(x.id)===String(id)),p=e&&P.find(x=>x.id===e.programId);
   if(!e||!p)return '<div class="empty">التقرير غير موجود. <a href="#reports">البرامج المنفذة</a></div>';
   return `<div class="rpv-bar"><a class="btn soft" href="#news-${esc(e.id)}">${ic('arrow')} صفحة الخبر</a><span class="rpv-t">${ic('rep')} تقرير تنفيذ: ${esc(p.name)}</span><span class="rpv-a">${editRepBtn(e)}<button class="btn pri" type="button" id="rpv-print">${ic('rep')} طباعة / حفظ PDF</button><button class="btn" type="button" id="rpv-dl">${ic('download')} تنزيل PDF</button></span></div>
@@ -2136,6 +2144,7 @@ function reportPage(id){
   <div class="rpv-wrap"><div class="rpv" id="rpv"><div class="rpv-load" id="rpv-load">جارٍ إعداد المعاينة…</div><iframe id="rpv-f" title="معاينة التقرير" hidden></iframe></div></div>`}
 function fitReport(){const w=document.querySelector('.rpv-wrap'),r=document.getElementById('rpv');if(!w||!r)return;r.style.transform='';const s=Math.min(1,(w.clientWidth-4)/r.offsetWidth);r.style.transform=s<1?`scale(${s})`:'';w.style.height=s<1?(r.offsetHeight*s+8)+'px':''}
 function bindReport(id){
+  if(!isStaff())return;
   const e=EX.find(x=>String(x.id)===String(id)),p=e&&P.find(x=>x.id===e.programId);
   fitReport();setTimeout(fitReport,300);
   const fr=document.getElementById('rpv-f'),ld=document.getElementById('rpv-load');
@@ -2388,7 +2397,8 @@ function heroV2(){const tot=P.length,dn=P.filter(p=>stat(p)==='مكتمل').leng
  `}
 
 /* صفحة البرنامج: معرض الصور والمرفقات في البداية */
-function galleryTop(p,exs){const ed=DB&&ASSETS,imgs=[],atts=[];
+function galleryTop(p,all){const ed=DB&&ASSETS,imgs=[],atts=[],exs=all.filter(canRead);
+  if(READY&&!exs.length&&all.length&&!isStaff())return '';
   exs.slice().reverse().forEach(e=>{(e.images||[]).forEach(a=>imgs.push({...a,date:e.date}));(e.attachments||[]).forEach(a=>atts.push(a))});
   const key='p'+p.id;LBS[key]=imgs;const show=imgs.slice(0,5);
   return `<section class="panel gtop hlike" style="--hf:var(--c${PC(p.plan_id)%6}f)"><div class="gtop-h"><h3>${ic('rep')} صور التنفيذ والمرفقات</h3><span class="muted small">${fmt(imgs.length)} صورة</span>${ed?`<button class="btn pri" type="button" data-addex>${ic('plus')} إضافة صور ومرفقات</button>`:''}</div>
@@ -2401,16 +2411,17 @@ function factsHTML(rows){const r=rows.filter(x=>x[1]!=null&&x[1]!=='');return `<
 
 /* سجل التنفيذ والتقارير: بطاقات مصورة */
 /* صفحة البرنامج: التقارير والأخبار */
-function reportsNews(p,exs){const ed=DB&&ASSETS;exs.forEach(e=>{LBS['e'+e.id]=(e.images||[]).map(a=>({...a,date:e.date}))});
+function reportsNews(p,all){const ed=DB&&ASSETS,staff=isStaff(),exs=all.filter(canRead),closed=!staff&&exs.length<all.length;exs.forEach(e=>{LBS['e'+e.id]=(e.images||[]).map(a=>({...a,date:e.date}))});
   const head=`<div class="rn-h"><h3>${ic('news')} التقارير والأخبار</h3><span class="muted small">${fmt(exs.length)} تنفيذ موثّق</span>${ed?`<span style="display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap">${p.unplanned?'<button class="btn" type="button" id="delUP">حذف البرنامج</button>':''}<button class="btn pri" type="button" id="addEx">${ic('plus')} تسجيل تنفيذ</button></span>`:''}</div>`;
   if(!READY)return `<section class="panel rn-sec hlike" id="exsec" style="${C(PC(p.plan_id))};--hf:var(--c${PC(p.plan_id)%6}f)">${head}<div class="empty" style="padding:16px">جارٍ التحميل…</div></section>`;
+  if(!exs.length&&closed)return `<section class="panel rn-sec hlike" id="exsec" style="${C(PC(p.plan_id))};--hf:var(--c${PC(p.plan_id)%6}f)">${head.replace(/<span class="muted small">.*?<\/span>/,'')}${staffGate('خبر التنفيذ وتقريره')}</section>`;
   if(!exs.length)return `<section class="panel rn-sec hlike" id="exsec" style="${C(PC(p.plan_id))};--hf:var(--c${PC(p.plan_id)%6}f)">${head}<div class="empty" style="padding:20px">لم يُوثَّق تنفيذ لهذا البرنامج بعد.${ed?' سجّل التنفيذ وأرفق الصور، فيُنشأ له خبر وتقرير جاهز للطباعة.':' يظهر هنا خبر التنفيذ وتقريره بعد توثيقه.'}</div></section>`;
   return `<section class="panel rn-sec hlike" id="exsec" style="${C(PC(p.plan_id))};--hf:var(--c${PC(p.plan_id)%6}f)">${head}<div class="rn-list">${exs.slice().reverse().map(e=>{const im=e.images||[],id=esc(e.id);
-    return `<article class="rn"><a class="rn-thumb" href="#report-${id}" aria-label="عرض تقرير التنفيذ ${esc(e.no||1)}"><i></i><b>${esc(p.name)}</b>${im[0]?`<img src="${esc(imgUrl(im[0]))}" alt="" loading="lazy">`:''}<em></em><em></em><em></em></a>
-    <div class="rn-b"><div class="rn-top">${e.approved_at?`<span class="rn-ok">${ic('check')} تقرير معتمد</span>`:'<span class="rn-wait">بانتظار الاعتماد • لا يظهر للزوار</span>'}<span class="rn-no">التنفيذ ${fmt(e.no||1)} • ${esc(greg(e.date))}</span></div>
+    return `<article class="rn"><a class="rn-thumb" href="#${staff?'report':'news'}-${id}" aria-label="${staff?'عرض تقرير التنفيذ':'عرض خبر التنفيذ'} ${esc(e.no||1)}"><i></i><b>${esc(p.name)}</b>${im[0]?`<img src="${esc(imgUrl(im[0]))}" alt="" loading="lazy">`:''}<em></em><em></em><em></em></a>
+    <div class="rn-b"><div class="rn-top">${e.approved_at?`<span class="rn-ok">${ic('check')} تقرير معتمد</span>`:'<span class="rn-wait">بانتظار الاعتماد • لا يظهر للزوار</span>'}${visTag(e)}<span class="rn-no">التنفيذ ${fmt(e.no||1)} • ${esc(greg(e.date))}</span></div>
      <h4><a href="#news-${id}">${esc(p.name)}${exs.length>1?` — التنفيذ ${fmt(e.no||1)}`:''}</a></h4>
      <p>${esc(newsText(p,e))}</p>
-     <div class="rn-a"><a class="btn soft" href="#news-${id}">${ic('news')} الخبر</a><a class="btn soft" href="#report-${id}">${ic('rep')} التقرير</a><button class="btn pri" type="button" data-pdf="${id}">${ic('download')} تنزيل PDF</button>${im.length?`<button class="btn soft" type="button" data-lbset="e${id}" data-lbi="0">${ic('grid')} الصور (${fmt(im.length)})</button>`:''}${editRepBtn(e,'soft')}${ed?`<button class="btn" type="button" data-del="${id}">حذف</button>`:''}</div></div></article>`}).join('')}</div></section>`}
+     <div class="rn-a"><a class="btn soft" href="#news-${id}">${ic('news')} الخبر</a>${staff?`<a class="btn soft" href="#report-${id}">${ic('rep')} التقرير</a><button class="btn pri" type="button" data-pdf="${id}">${ic('download')} تنزيل PDF</button>`:''}${im.length?`<button class="btn soft" type="button" data-lbset="e${id}" data-lbi="0">${ic('grid')} الصور (${fmt(im.length)})</button>`:''}${editRepBtn(e,'soft')}${ed?`<button class="btn" type="button" data-del="${id}">حذف</button>`:''}</div></div></article>`}).join('')}</div>${closed?`<p class="muted small" style="margin:12px 0 0">تقارير التنفيذ لمنسوبي المدرسة بعد تسجيل الدخول. ${staffBtn()}</p>`:''}</section>`}
 
 function exLog(p,exs){const ed=DB&&ASSETS;
   const head=`<div class="exh"><h3>${ic('clock')} سجل التنفيذ والتقارير</h3>${ed?`<span class="exh-a">${p.unplanned?'<button class="btn" type="button" id="delUP">حذف البرنامج</button>':''}<button class="btn pri" type="button" id="addEx">${ic('plus')} تسجيل تنفيذ</button></span>`:''}</div>`;
@@ -2481,16 +2492,16 @@ function bindInsights(v){
 function reportsPage(){
   if(!READY)return '<div class="empty">جارٍ تحميل البرامج المنفذة…</div>';
   if(!['time','plan','owner','domain'].includes(RF.g))RF.g='time';
-  const all=EX.filter(e=>e&&e.programId!=null&&(e.images||[]).length).map(e=>({e,p:P.find(x=>x.id===e.programId)})).filter(x=>x.p).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||'')||(b.e.createdAt||'').localeCompare(a.e.createdAt||''));
+  const all=EX.filter(e=>e&&e.programId!=null&&(e.images||[]).length&&canRead(e)).map(e=>({e,p:P.find(x=>x.id===e.programId)})).filter(x=>x.p).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||'')||(b.e.createdAt||'').localeCompare(a.e.createdAt||''));
   const q=RF.q.trim(),list=all.filter(x=>(!RF.plan||String(x.p.plan_id)===RF.plan)&&(!q||(x.p.name+(x.e.executor||'')+(x.p.owner_name||'')+(x.e.description||'')).includes(q)));
   const nProg=new Set(all.map(x=>x.p.id)).size,nImg=all.reduce((s,x)=>s+x.e.images.length,0),nOwn=new Set(all.map(x=>(x.p.owner_name||x.e.executor||'').trim()).filter(Boolean)).size,nBen=all.reduce((s,x)=>s+(+x.e.beneficiaries||0),0);
   const card=(x,feat)=>{const {e,p}=x,im=e.images,key='r'+e.id;LBS[key]=im.map(a=>({...a,date:e.date}));
     return `<article class="nw${feat?' feat':''}" style="${C(PC(p.plan_id))}"><button type="button" class="nw-img" data-lbset="${key}" data-lbi="0" aria-label="عرض صور ${esc(p.name)}"><img src="${esc(imgUrl(im[0]))}" alt="${esc(im[0].caption||p.name)}" loading="lazy"><span class="nw-cnt">${ic('rep')} ${fmt(im.length)}</span><span class="nw-date"><b>${esc(e.date?String(+e.date.slice(8,10)):'')}</b><small>${esc(e.date?monthName(e.date.slice(0,7)).split(' ')[0]:'')}</small></span></button>
-    <div class="nw-b"><div class="nw-tags"><span class="nw-tag">${esc(p.plan_name)}</span>${p.domain?`<span class="nw-tag2">${esc(p.domain)}</span>`:''}</div>
+    <div class="nw-b"><div class="nw-tags"><span class="nw-tag">${esc(p.plan_name)}</span>${visTag(e)}${p.domain?`<span class="nw-tag2">${esc(p.domain)}</span>`:''}</div>
      <h3><a href="#news-${esc(e.id)}">${esc(p.name)}</a></h3>
      <p class="nw-t">${esc(newsText(p,e))}</p>
      ${im.length>1?`<div class="nw-th">${im.slice(1,feat?6:4).map((a,i)=>`<button type="button" data-lbset="${key}" data-lbi="${i+1}" aria-label="عرض الصورة ${i+2}"><img src="${esc(imgUrl(a))}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
-     <div class="nw-f"><span class="meta">${(p.owner_name||e.executor)?`<span>${ic('user')}${esc(p.owner_name||e.executor)}</span>`:''}</span><span class="nw-a"><a class="btn soft" href="#news-${esc(e.id)}">${ic('news')} صفحة الخبر</a><a class="btn soft" href="#p-${esc(p.id)}">${ic('plan')} صفحة البرنامج</a><button class="btn" type="button" data-nrep="${esc(e.id)}">${ic('download')} تنزيل التقرير</button></span></div></div></article>`};
+     <div class="nw-f"><span class="meta">${(p.owner_name||e.executor)?`<span>${ic('user')}${esc(p.owner_name||e.executor)}</span>`:''}</span><span class="nw-a"><a class="btn soft" href="#news-${esc(e.id)}">${ic('news')} صفحة الخبر</a><a class="btn soft" href="#p-${esc(p.id)}">${ic('plan')} صفحة البرنامج</a>${isStaff()?`<button class="btn" type="button" data-nrep="${esc(e.id)}">${ic('download')} تنزيل التقرير</button>`:''}</span></div></div></article>`};
   // التجميع
   const groups=[];const add=(k,label,extra,x)=>{let g=groups.find(z=>z.k===k);if(!g){g={k,label,extra,items:[]};groups.push(g)}g.items.push(x)};
   if(RF.g==='time')list.forEach(x=>add((x.e.date||'').slice(0,7)||'—',monthName((x.e.date||'').slice(0,7)),{},x));
@@ -2498,22 +2509,23 @@ function reportsPage(){
   else if(RF.g==='owner'){list.forEach(x=>{const n=(x.p.owner_name||x.e.executor||'غير محدد').trim();add(n,n,{},x)});groups.sort((a,b)=>b.items.length-a.items.length||a.label.localeCompare(b.label,'ar'))}
   else{list.forEach(x=>add(x.p.domain||'أخرى',x.p.domain||'مجالات أخرى',{},x));groups.sort((a,b)=>b.items.length-a.items.length)}
   const gHead=g=>{const progs=new Set(g.items.map(x=>x.p.id)).size,imgs=g.items.reduce((s,x)=>s+x.e.images.length,0);
-    if(RF.g==='plan'){const tot=P.filter(p=>String(p.plan_id)===g.k).length,pc=tot?Math.round(progs/tot*100):0;return `<div class="rg-h rg-plan" style="${C(g.extra.ci)}"><i>${ic('plan')}</i><div><h2>${esc(g.label)}</h2><small>${fmt(progs)} من ${fmt(tot)} برنامجًا نُفّذ • ${fmt(g.items.length)} تقرير • ${fmt(imgs)} صورة</small><em class="rg-bar"><span style="width:${pc}%"></span></em></div><b class="rg-pc">${pc}%</b></div>`}
+    if(RF.g==='plan'&&isStaff()){const tot=P.filter(p=>String(p.plan_id)===g.k).length,pc=tot?Math.round(progs/tot*100):0;return `<div class="rg-h rg-plan" style="${C(g.extra.ci)}"><i>${ic('plan')}</i><div><h2>${esc(g.label)}</h2><small>${fmt(progs)} من ${fmt(tot)} برنامجًا نُفّذ • ${fmt(g.items.length)} تقرير • ${fmt(imgs)} صورة</small><em class="rg-bar"><span style="width:${pc}%"></span></em></div><b class="rg-pc">${pc}%</b></div>`}
     if(RF.g==='owner')return `<div class="rg-h rg-own"><span class="big">${ic('user')}${esc(g.label)}</span><small>${fmt(progs)} برنامج • ${fmt(g.items.length)} تقرير • ${fmt(imgs)} صورة</small></div>`;
     if(RF.g==='domain')return `<div class="rg-h rg-dom"><i>${ic('layers')}</i><h2>${esc(g.label)}</h2><small>${fmt(progs)} برنامج • ${fmt(imgs)} صورة</small></div>`;
+    if(RF.g==='plan')return `<div class="rg-h rg-dom"><i>${ic('plan')}</i><h2>${esc(g.label)}</h2><small>${fmt(g.items.length)} خبر</small></div>`;
     return `<div class="rg-h rg-time"><span class="rg-dot"></span><h2>${esc(g.label)}</h2><small>${fmt(g.items.length)} تقرير تنفيذ</small></div>`};
-  const body=!list.length?`<div class="empty">${all.length?'لا توجد برامج منفذة مطابقة للبحث.':'لم يُوثَّق تنفيذ أي برنامج بالصور بعد. تظهر هنا البرامج المنفذة فور توثيقها.'}</div>`
+  const body=!list.length?`<div class="empty">${!all.length&&!isStaff()?'لا توجد أخبار منشورة للعامة بعد.':all.length?'لا توجد برامج منفذة مطابقة للبحث.':'لم يُوثَّق تنفيذ أي برنامج بالصور بعد. تظهر هنا البرامج المنفذة فور توثيقها.'}</div>`
     :RF.g==='time'?`${card(list[0],true)}<div class="rg-tl">${groups.map(g=>{const items=g===groups[0]?g.items.slice(1):g.items;return items.length?`<section class="rg">${gHead(g)}<div class="nw-grid">${items.map(x=>card(x,false)).join('')}</div></section>`:''}).join('')}</div>`
     :groups.map(g=>`<section class="rg">${gHead(g)}<div class="nw-grid">${g.items.map(x=>card(x,false)).join('')}</div></section>`).join('');
   const totP=P.length,rate=totP?Math.round(nProg/totP*100):0,last=all[0],r=58,cc=2*Math.PI*r;
   const G=[['time','cal','حسب التنفيذ'],['plan','plan','حسب الخطة'],['owner','user','حسب المنفذ'],['domain','layers','حسب المجال']];
-  return `${pgHero({chip:`${ic('check')} منجزات مدرسة لبيد بن ربيعة المتوسطة 1448هـ`,t1:'البرامج',t2:'المنفذة',desc:'برامج نُفّذت ووُثّقت بالصور؛ لكل منها خبر وصور وتقرير رسمي جاهز للطباعة.',extra:`<div class="hv-stats">${[[nProg,'برنامجًا منفذًا','check'],[all.length,'تقرير تنفيذ','rep'],[nImg,'صورة توثيق','grid'],[nOwn,'منفذًا','users']].map(([v,l,i])=>`<div><i>${ic(i)}</i><b>${fmt(v)}</b><span>${l}</span></div>`).join('')}</div>${last?`<a class="pgh-last" href="#news-${esc(last.e.id)}" style="margin-top:12px">${ic('news')}<span><small>أحدث تنفيذ</small><b>${esc(last.p.name)}</b></span><em>${esc(greg(last.e.date))}</em></a>`:''}`,art:PGART.rep(),float:pgRing(rate,'نُفّذ من البرامج',`${fmt(nProg)} من ${fmt(totP)} برنامجًا`)})}
-  ${reportsInsights(all)}
+  return `${pgHero({chip:`${ic('check')} منجزات مدرسة لبيد بن ربيعة المتوسطة 1448هـ`,t1:'البرامج',t2:'المنفذة',desc:'برامج نُفّذت ووُثّقت بالصور؛ لكل منها خبر وصور وتقرير رسمي جاهز للطباعة.',extra:`<div class="hv-stats">${[[nProg,'برنامجًا منفذًا','check'],[all.length,'تقرير تنفيذ','rep'],[nImg,'صورة توثيق','grid'],[nOwn,'منفذًا','users']].map(([v,l,i])=>`<div><i>${ic(i)}</i><b>${fmt(v)}</b><span>${l}</span></div>`).join('')}</div>${last?`<a class="pgh-last" href="#news-${esc(last.e.id)}" style="margin-top:12px">${ic('news')}<span><small>أحدث تنفيذ</small><b>${esc(last.p.name)}</b></span><em>${esc(greg(last.e.date))}</em></a>`:''}`,art:PGART.rep(),float:isStaff()?pgRing(rate,'نُفّذ من البرامج',`${fmt(nProg)} من ${fmt(totP)} برنامجًا`):''})}
+  ${isStaff()?reportsInsights(all):`<div class="empty" style="padding:16px">تظهر هنا الأخبار المنشورة للعامة. سجل البرامج المنفذة كاملًا وتقاريرها الموثقة لمنسوبي المدرسة.<div style="margin-top:10px">${staffBtn()}</div></div>`}
   <div class="sec ri-lh"><h2>${ic('news')} سجل البرامج المنفذة</h2></div>
   <div class="rg-bar2"><div class="seg rg-seg" role="tablist" aria-label="طريقة العرض">${G.map(([k,i,t])=>`<button type="button" role="tab" aria-selected="${RF.g===k}" class="${RF.g===k?'on':''}" data-rg="${k}">${ic(i)} ${t}</button>`).join('')}</div>
    <form class="filters" id="rf"><label class="fld s">${ic('search')}<input id="rq" type="search" placeholder="ابحث باسم البرنامج أو المنفذ…" value="${esc(RF.q)}" aria-label="بحث في البرامج المنفذة"></label><label class="fld">${ic('plan')}<select id="rpl" aria-label="الخطة"><option value="">كل الخطط</option>${PL.map(x=>`<option value="${x.id}"${String(x.id)===RF.plan?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></form></div>
   <div class="rg-wrap">${body}</div>
-  ${riOwners(all)}`}/* صفحة الخبر المستقلة لكل تنفيذ موثّق */
+  ${isStaff()?riOwners(all):''}`}/* صفحة الخبر المستقلة لكل تنفيذ موثّق */
 Object.assign(IC,{download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',news:'<rect x="3" y="5" width="14" height="15" rx="2"/><path d="M17 9h3v9a2 2 0 0 1-2 2M7 9h6M7 13h6M7 17h4"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'});
 function bindNews(){
   document.querySelectorAll('[data-nrep]').forEach(b=>b.onclick=()=>{const e=EX.find(x=>String(x.id)===b.dataset.nrep),p=e&&P.find(x=>x.id===e.programId);if(p)reportPdf(p,e,b)});
@@ -2622,8 +2634,8 @@ const viewBar=(extra='')=>`<div class="sx-bar">${extra}<div class="sx-vt" role="
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cv]');if(!b)return;CVIEW=b.dataset.cv;try{localStorage.setItem('sp-cview',CVIEW)}catch(err){}route(true)});
 /* عرض القائمة: بطاقة أفقية صغيرة برسم البرنامج، وصورة التنفيذ مصغّرة في آخرها.
    القائمة ظاهرة للجميع: لا تعرض تأخرًا ولا عدم توثيق. */
-function hcard(p){const ex=exFor(p.id),imgs=ex.slice().reverse().flatMap(e=>e.images||[]),s=stat(p);
-  return `<article class="card hcard" role="listitem" style="${C(PC(p.plan_id))}"><span class="cov" aria-hidden="true">${art(p)}</span><div class="body"><h3><a class="hc-go" href="#p-${p.id}">${esc(p.name)}</a>${s==='مكتمل'||s==='قيد التنفيذ'?pill(s):''}</h3><div class="hc-pl">${ic('plan')}<span>${esc(p.plan_name||'برنامج غير مدرج')}${p.domain?' • '+esc(p.domain):''}</span></div><div class="meta"><span>${ic('user')}${esc(p.owner_name||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('cal')}${esc(when(p))}</span></div></div>${ex.length?`<a class="hc-doc" ${ex.length===1?`href="#report-${esc(ex[0].id)}"`:`href="#p-${p.id}" data-doc="${esc(String(p.id))}"`} aria-label="اطلع على تقرير ${esc(p.name)}"><span class="hc-th">${imgs.length?`<img src="${esc(imgUrl(imgs[0]))}" alt="" loading="lazy">${imgs.length>1?`<em>${fmt(imgs.length)}</em>`:''}`:ic('check')}</span><b>اطلع على التقرير</b></a>`:''}</article>`}
+function hcard(p){const ex=exFor(p.id).filter(canRead),imgs=ex.slice().reverse().flatMap(e=>e.images||[]),s=stat(p);
+  return `<article class="card hcard" role="listitem" style="${C(PC(p.plan_id))}"><span class="cov" aria-hidden="true">${art(p)}</span><div class="body"><h3><a class="hc-go" href="#p-${p.id}">${esc(p.name)}</a>${s==='مكتمل'||s==='قيد التنفيذ'?pill(s):''}</h3><div class="hc-pl">${ic('plan')}<span>${esc(p.plan_name||'برنامج غير مدرج')}${p.domain?' • '+esc(p.domain):''}</span></div><div class="meta"><span>${ic('user')}${esc(p.owner_name||'—')}</span><span>${ic('users')}${esc(p.beneficiary||'—')}</span><span>${ic('cal')}${esc(when(p))}</span></div></div>${ex.length?`<a class="hc-doc" ${ex.length===1?`href="#${isStaff()?'report':'news'}-${esc(ex[0].id)}"`:`href="#p-${p.id}" data-doc="${esc(String(p.id))}"`} aria-label="اطلع على تقرير ${esc(p.name)}"><span class="hc-th">${imgs.length?`<img src="${esc(imgUrl(imgs[0]))}" alt="" loading="lazy">${imgs.length>1?`<em>${fmt(imgs.length)}</em>`:''}`:ic('check')}</span><b>اطلع على التقرير</b></a>`:''}</article>`}
 function progList(items){return `<div class="hl" role="list">${items.map(hcard).join('')}</div>`}
 /* «اطلع على التقرير» عند تعدد التنفيذات: يفتح صفحة البرنامج عند سجل التنفيذ مباشرة */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-doc]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();location.hash='p-'+a.dataset.doc;
@@ -2678,10 +2690,11 @@ function newsPage(id){
   if(!READY)return '<div class="empty">جارٍ تحميل الخبر…</div>';
   const e=EX.find(x=>String(x.id)===String(id)),p=e&&P.find(x=>x.id===e.programId);
   if(!e||!p)return `<div class="empty">الخبر غير موجود أو حُذف برنامجه. <a href="#reports">العودة إلى البرامج المنفذة</a></div>`;
-  const im=e.images||[],key='n'+e.id,owner=(p.owner_name||e.executor||'').trim();LBS[key]=im.map(a=>({...a,date:e.date}));
-  const all=EX.filter(x=>x&&x.programId!=null&&P.some(y=>y.id===x.programId)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.id).localeCompare(String(b.id)));
+  if(!canRead(e))return staffGate('خبر التنفيذ');
+  const staff=isStaff(),im=e.images||[],key='n'+e.id,owner=(p.owner_name||e.executor||'').trim();LBS[key]=im.map(a=>({...a,date:e.date}));
+  const all=EX.filter(x=>canRead(x)&&x.programId!=null&&P.some(y=>y.id===x.programId)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.id).localeCompare(String(b.id)));
   const ix=all.findIndex(x=>x===e),prv=all[ix-1],nxt=all[ix+1],pOf=x=>P.find(y=>y.id===x.programId);
-  const others=EX.filter(x=>x!==e&&x&&x.programId!=null&&(x.images||[]).length).map(x=>({e:x,p:pOf(x)})).filter(x=>x.p).sort((a,b)=>((b.p.plan_id===p.plan_id)-(a.p.plan_id===p.plan_id))||(b.e.date||'').localeCompare(a.e.date||'')).slice(0,3);
+  const others=EX.filter(x=>x!==e&&canRead(x)&&x.programId!=null&&(x.images||[]).length).map(x=>({e:x,p:pOf(x)})).filter(x=>x.p).sort((a,b)=>((b.p.plan_id===p.plan_id)-(a.p.plan_id===p.plan_id))||(b.e.date||'').localeCompare(a.e.date||'')).slice(0,3);
   const sameP=exFor(p.id),nth=sameP.indexOf(e)+1,s=stat(p);
   const url=location.href.split('#')[0]+'#news-'+e.id,waTxt=encodeURIComponent(`خبر من مدرسة لبيد بن ربيعة المتوسطة: تنفيذ برنامج «${p.name}»\n${url}`);
   const words=newsText(p,e).split(/\s+/).length+[e.participants,e.outputs,e.challenges,e.corrective].join(' ').split(/\s+/).filter(Boolean).length,mins=Math.max(1,Math.round(words/180));
@@ -2708,7 +2721,7 @@ function newsPage(id){
      <p class="nx-lead">${esc(newsText(p,e))}</p>
      ${sec('المشاركون والمساندون','users',para(e.participants))}
      ${sec('النتائج والمخرجات','target',para(e.outputs))}
-     ${e.challenges||e.corrective?`<section class="nx-sec nx-two">${e.challenges?`<div class="nx-ch"><h3><i>${ic('bell')}</i>التحديات</h3>${para(e.challenges)}</div>`:''}${e.corrective?`<div class="nx-co"><h3><i>${ic('check')}</i>الإجراءات التصحيحية</h3>${para(e.corrective)}</div>`:''}</section>`:''}
+     ${staff&&(e.challenges||e.corrective)?`<section class="nx-sec nx-two">${e.challenges?`<div class="nx-ch"><h3><i>${ic('bell')}</i>التحديات</h3>${para(e.challenges)}</div>`:''}${e.corrective?`<div class="nx-co"><h3><i>${ic('check')}</i>الإجراءات التصحيحية</h3>${para(e.corrective)}</div>`:''}</section>`:''}
      ${im.length>1?sec(`صور التنفيذ (${fmt(im.length)})`,'grid',`<div class="nx-gal${im.length===2?' two':''}">${im.map((a,i)=>`<button type="button" data-lbset="${key}" data-lbi="${i}" aria-label="عرض الصورة ${i+1}"><img src="${esc(imgUrl(a))}" alt="${esc(a.caption||'')}" loading="lazy">${a.caption?`<span>${esc(a.caption)}</span>`:''}</button>`).join('')}</div>`):''}
      <div class="nx-att"><div class="attl" data-attx="${esc(e.id)}" data-atth="1" hidden></div></div>
     </div>
@@ -2717,7 +2730,7 @@ function newsPage(id){
    </div>
    <aside class="nx-side">
     ${owner?`<div class="nx-box nx-own"><small>منفذ البرنامج</small><div class="meta big"><span>${ic('user')}${esc(owner)}</span></div>${e.executor&&e.executor!==owner?`<small style="margin-top:6px">نفّذه: ${esc(e.executor)}</small>`:''}</div>`:''}
-    <div class="nx-box nx-act"><a class="btn pri" href="#report-${esc(e.id)}">${ic('rep')} التقرير (طباعة / PDF)</a>${editRepBtn(e)}<a class="btn" href="#p-${esc(p.id)}">${ic('plan')} صفحة البرنامج</a><div class="nx-share"><a class="btn" href="https://wa.me/?text=${waTxt}" target="_blank" rel="noopener">${ic('phone')} واتساب</a><button class="btn" type="button" id="art-copy">${ic('link')} نسخ الرابط</button></div></div>
+    <div class="nx-box nx-act">${staff?`<a class="btn pri" href="#report-${esc(e.id)}">${ic('rep')} التقرير (طباعة / PDF)</a>`:''}${editRepBtn(e)}<a class="btn" href="#p-${esc(p.id)}">${ic('plan')} صفحة البرنامج</a><div class="nx-share"><a class="btn" href="https://wa.me/?text=${waTxt}" target="_blank" rel="noopener">${ic('phone')} واتساب</a><button class="btn" type="button" id="art-copy">${ic('link')} نسخ الرابط</button></div></div>
     <div class="nx-box art-facts">${fact('الخطة',p.plan_name,'plan')}${fact('المجال',p.domain,'layers')}${fact('المجال الفرعي',p.subdomain,'layers')}${fact('الفئة المستفيدة',p.beneficiary,'users')}${fact('المكان',e.location,'pin')}${fact('الوقت / المدة',e.time,'clock')}</div>
    </aside>
   </div>
@@ -2763,7 +2776,7 @@ addEventListener('hashchange',()=>route());route();initRuntime();
 <script src="https://i3zalmadeni.github.io/digital-core/assets/report-kit.js?v=20261122nb"></script>
 <script src="assets/unified-bar.js?v=20261229a"></script>
 <script src="assets/unified-kit.js?v=20261117a"></script>
-<script src="assets/coordinator.js?v=20261225"></script>
+<script src="assets/coordinator.js?v=20261229b"></script>
 <script src="assets/qr.js?v=20261208a"></script>
 <script src="assets/achievement-report.js?v=20261215b"></script>
 <script src="assets/semester-report.js?v=20261215b"></script>

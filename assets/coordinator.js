@@ -153,7 +153,7 @@ function reviewReport(eid){
   let imgs=(e.images||[]).map(a=>({...a})),removed=[];
   const ok=!!e.approved_at,CA=canApprove();
   const {m,close}=openModal(`<div class="cd-mh"><h3>${ok?'تعديل تقرير معتمد':'مراجعة تقرير'}: ${esc(p.name)}</h3><button class="btn cd-sm" data-x aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;display:block"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-   <p class="cx-intro" style="margin:0 0 10px">${ok?'هذا التقرير معتمد ومنشور. يمكنك تصحيح أي خطأ فيه، ويبقى معتمدًا ويظهر التعديل للزوار فور الحفظ. ويمكنك سحب الاعتماد لإخفائه.':'هذا التقرير غير منشور. عدّل ما يلزم ثم اعتمده لينشر في الموقع و«يحدث في لبيد».'}</p>
+   <p class="cx-intro" style="margin:0 0 10px">${ok?'هذا التقرير معتمد ومنشور. يمكنك تصحيح أي خطأ فيه، ويبقى معتمدًا ويظهر التعديل فور الحفظ. ويمكنك سحب الاعتماد لإخفائه.':'هذا التقرير غير منشور. عدّل ما يلزم ثم اعتمده لينشر في الموقع و«يحدث في لبيد».'}</p>
    <div class="cd-form cd-rvf">
     <div class="f"><label for="rv-date">تاريخ التنفيذ</label><input id="rv-date" type="date" value="${esc(e.date||'')}"></div>
     <div class="f"><label for="rv-exec">المنفذ</label>${ownerSelect(e.executor||p.owner_name||'','id="rv-exec"')}</div>
@@ -167,6 +167,7 @@ function reviewReport(eid){
     <div class="f"><label for="rv-co">الإجراءات التصحيحية / التوصيات</label><textarea id="rv-co" rows="2">${esc(e.corrective||'')}</textarea></div>
     <div class="f full"><label>صور التنفيذ <small id="rv-n"></small></label><div class="rv-th" id="rv-th"></div><div class="rv-add"><input type="file" id="rv-file" accept="image/*" multiple hidden><button type="button" class="btn" id="rv-addb">${ic('rep')} إضافة صور</button><small class="muted">الصور الجديدة تُرفع عند الحفظ، ويمكنك حذف أي صورة واستبدالها بغيرها.</small></div></div>
     <div class="f full"><label>المرفقات الخاصة</label><div class="attl" data-attx="${esc(e.id)}" hidden></div><small class="muted">لا يراها إلا منفذ البرنامج ومنسق الخطة والمعتمدون، ولا تُنشر.</small></div>
+    ${CA?`<div class="f full"><label for="rv-vis">نشر الخبر</label><select id="rv-vis"><option value="">خاص بمنسوبي المدرسة (بعد تسجيل الدخول)</option><option value="1"${e.public?' selected':''}>منشور للعامة</option></select><small class="muted">للعامة يظهر الخبر وصوره فقط؛ والتقرير الموثّق يبقى للمنسوبين.</small></div>`:''}
    </div><div class="cd-err" id="rv-err"></div>
    <div class="cd-ma"><span>${ok&&CA?'<button class="btn cd-bad" id="rv-un">سحب الاعتماد</button>':''}</span><span><button class="btn" data-x>إلغاء</button><button class="btn" id="rv-save">حفظ التعديلات</button>${!ok&&CA?`<button class="btn pri" id="rv-ap">${ic('check')} حفظ واعتماد</button>`:''}</span></div>`);
   const $=s=>m.querySelector(s);
@@ -185,7 +186,8 @@ function reviewReport(eid){
       images:imgs.map(a=>({id:a.id,url:a.url,caption:(a.caption||'').trim()})),edited_at:new Date().toISOString(),edited_by:meName()};
     if(!patch.description){er.textContent='وصف ما تم تنفيذه مطلوب.';return}
     if(mode==='approve'){patch.approved_at=T();patch.approved_by=meName()}
-    if(mode==='revoke'){patch.approved_at=null;patch.approved_by=null}
+    if(CA)patch.public=$('#rv-vis').value?true:null;
+    if(mode==='revoke'){patch.approved_at=null;patch.approved_by=null;patch.public=null}
     btn.disabled=true;
     try{const ups=imgs.filter(a=>a._f);
       if(ups.length){const AS=window.ASSETS||(typeof ASSETS!=='undefined'?ASSETS:null);if(!AS)throw new Error('سجّل الدخول لرفع الصور');
